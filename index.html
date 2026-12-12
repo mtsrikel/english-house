@@ -93,8 +93,8 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
  </main>
 
 <style>
-#tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--deep);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:6}
-#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;color:#a9b3ae;font-size:11.5px;font-weight:700;padding:6px 0}
+#tabs{display:grid;grid-template-columns:repeat(6,1fr);background:var(--deep);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:6}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;color:#a9b3ae;font-size:11px;font-weight:700;padding:6px 0}
 #tabs button[aria-current=page]{color:var(--butter)}
 #tabs svg{width:24px;height:24px}
 </style>
@@ -102,14 +102,16 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
   <button data-tab="house" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>Explorar</button>
   <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="2.2"/></svg>Fases</button>
   <button data-tab="game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Jogo</button>
+  <button data-tab="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Palavras</button>
   <button data-tab="translate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M8 3v2m3 0c-1 5-4 8-7 9m2-6c1 3 4 5 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 21 4.5-10L21 21m-7.5-3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tradutor</button>
   <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12m6 8V6m6 14v-9m5 9H2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Progresso</button>
  </nav>
 </div>
 
 <style>
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sheet);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
+.sheet{position:fixed;left:0;right:0;bottom:var(--tabh,0px);z-index:20;background:var(--sheet);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:10px 18px 18px;max-height:calc(100dvh - var(--tabh,0px) - 70px - env(safe-area-inset-top));overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
 .sheet.open{transform:none}
+.sheet:not(.open){visibility:hidden;transition:transform .28s,visibility 0s .28s}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
 .x{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .word{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-right:40px}
@@ -215,7 +217,28 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .lv .bar i{display:block;height:100%;background:var(--sage)}
 .lv.cur{outline:3px solid var(--butter)}
 .lv.lock{opacity:.75}
-.lv .go{margin-left:auto;font-weight:800;color:var(--coral);white-space:nowrap}
+.lv .go{margin-left:auto;font-weight:800;color:var(--coral);white-space:nowrap;padding:0 4px}
+.qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;font-weight:800}
+.okq{color:#2e7d4f}
+.mini{min-height:36px;border-radius:99px;padding:0 14px;background:var(--line);font-weight:800;font-size:13px}
+.mini.pri{background:var(--coral);color:#fff}
+.qtop{display:flex;justify-content:space-between;color:var(--mute);font-weight:800;gap:8px;padding-right:44px}
+.qbar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:8px}.qbar i{display:block;height:100%;background:var(--coral);transition:width .3s}
+.qimg{margin:12px auto;width:min(240px,62vw);aspect-ratio:1;border-radius:24px;background:radial-gradient(circle at 50% 40%,#fffaf2,#e9dfcd);display:grid;place-items:center;overflow:hidden}
+.qimg img{width:100%;height:100%;object-fit:contain}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qopt{background:var(--chip);border-radius:16px;font-weight:800;font-size:16px;padding:10px;min-height:56px;border:2px solid transparent}
+.qopt.right{background:#d8f0dd;border-color:#2e7d4f;color:#1d2421}.qopt.wrong{background:#fde2dc;border-color:#d62828;color:#1d2421}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px -18px 4px;padding:0 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;border-radius:99px;padding:0 13px;background:var(--chip);font-weight:800;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+.chips .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.wlist{display:grid;gap:6px;margin-top:8px}
+.wrow{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:14px;padding:6px 10px 6px 6px}
+.wrow .wtxt{flex:1;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:44px;padding:0}
+.wrow .wtxt b{font-size:16px}.wrow .wtxt span{font-size:13px;color:var(--mute);font-weight:600}
+.wrow .ck{font-style:normal;color:#2e7d4f;font-weight:800}
 </style>
 <div id="quest" aria-live="polite"><div class="q"><small id="qNum">ENCONTRE</small><h3 id="qWord"></h3><div class="bar"><i id="qBar"></i></div></div>
  <button class="say sm" id="qSay" aria-label="Ouvir"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -230,15 +253,19 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const APP_URL = 'https://claude.ai/artifact/DKyJNwoxZSWoL7q7VyMzAv';
-const UNLOCK_OFFICE = 10;
+const QUIZ_MIN = 10, QUIZ_N = 10, QUIZ_PASS = 7;
 const PWA = true;
 const AUDIO_BASE = 'audio/';
 
 /* ---------- worlds & rooms ---------- */
 const WORLDS = {
- house:{n:1,title:'The House',pt:'A casa',rooms:['L','K','B','W']},
- office:{n:2,title:'The Office',pt:'O escritório',rooms:['D','M','C','R']}
+ house:{n:1,title:'The House',pt:'A casa',sub:'Palavras de casa e rotina',rooms:['L','K','B','W']},
+ office:{n:2,title:'The Office',pt:'O escritório',sub:'Inglês para o trabalho',rooms:['D','M','C','R']},
+ cafe:{n:3,title:'The Café',pt:'O café',sub:'Pedir, pagar e conversar',rooms:['A','S','Q','E']},
+ market:{n:4,title:'The Supermarket',pt:'O supermercado',sub:'Compras do dia a dia',rooms:['P','Y','H','X']},
+ street:{n:5,title:'The Street',pt:'A rua',sub:'Transporte, lojas e parque',rooms:['U','Z','O','N']}
 };
+const ORDER=['house','office','cafe','market','street'];
 const ROOMS = {
  L:{w:'house',name:'Sala',en:'Living room',c:[-4,3]},
  K:{w:'house',name:'Cozinha',en:'Kitchen',c:[4,3]},
@@ -247,7 +274,19 @@ const ROOMS = {
  D:{w:'office',name:'Mesas',en:'Open-plan office',c:[-4,3]},
  M:{w:'office',name:'Reunião',en:'Meeting room',c:[4,3]},
  C:{w:'office',name:'Copa',en:'Break room',c:[-4,-3]},
- R:{w:'office',name:'Recepção',en:'Reception',c:[4,-3]}
+ R:{w:'office',name:'Recepção',en:'Reception',c:[4,-3]},
+ A:{w:'cafe',name:'Balcão',en:'Counter',c:[-4,3]},
+ S:{w:'cafe',name:'Mesas',en:'Seating area',c:[4,3]},
+ Q:{w:'cafe',name:'Cozinha',en:'Café kitchen',c:[-4,-3]},
+ E:{w:'cafe',name:'Terraço',en:'Terrace',c:[4,-3]},
+ P:{w:'market',name:'Hortifrúti',en:'Fruit and veg',c:[-4,3]},
+ Y:{w:'market',name:'Padaria',en:'Bakery',c:[4,3]},
+ H:{w:'market',name:'Frios',en:'Dairy and deli',c:[-4,-3]},
+ X:{w:'market',name:'Caixa',en:'Checkout',c:[4,-3]},
+ U:{w:'street',name:'Ponto',en:'Bus stop',c:[-4,3]},
+ Z:{w:'street',name:'Faixa',en:'Crossing',c:[4,3]},
+ O:{w:'street',name:'Lojas',en:'Shops',c:[-4,-3]},
+ N:{w:'street',name:'Parque',en:'Park',c:[4,-3]}
 };
 /* id, room, en, us, pt, es, fr, example en, example pt, note (pt) */
 const VH = [
@@ -362,7 +401,118 @@ const VO = [
 ['o_exit','R','exit sign','','placa de saída','señal de salida','panneau de sortie','Follow the exit signs to leave the building.','Siga as placas de saída para sair do prédio.'],
 ['o_parcel','R','parcel','package','encomenda','paquete','colis','A parcel arrived for you at reception.','Chegou uma encomenda pra você na recepção.']
 ];
-const V = VH.concat(VO);
+const VC = [
+['c_counter','A','counter','','balcão','barra','comptoir','Please order at the counter.','Por favor, peça no balcão.'],
+['c_till','A','till','cash register','caixa registradora','caja registradora','caisse','The till is next to the cakes.','A caixa fica ao lado dos bolos.'],
+['c_card','A','card machine','card reader','maquininha de cartão','datáfono','terminal de paiement','Just tap your card on the card machine.','É só encostar o cartão na maquininha.','Tap = pagar por aproximação. Muito usado: "Can I tap?"'],
+['c_menu','A','menu','','cardápio','carta','carte','Could I have a look at the menu?','Posso dar uma olhada no cardápio?'],
+['c_espresso','A','espresso machine','','máquina de espresso','cafetera espresso','machine à expresso','The espresso machine is making a strange noise.','A máquina de espresso está fazendo um barulho estranho.'],
+['c_cake','A','cake','','bolo','tarta','gâteau','Can I have a slice of chocolate cake?','Pode me ver uma fatia de bolo de chocolate?','A slice of = uma fatia de.'],
+['c_tipjar','A','tip jar','','pote de gorjetas','bote de propinas','pot à pourboires','Leave a euro in the tip jar if you like.','Deixa um euro no pote de gorjetas se quiser.','Na Irlanda a gorjeta (tip) não é obrigatória, mas é comum deixar uns 10% em restaurantes.'],
+['c_croissant','A','croissant','','croissant','cruasán','croissant','A croissant and a flat white, please.','Um croissant e um flat white, por favor.','Flat white: café com leite vaporizado, muito pedido na Irlanda.'],
+['c_napkins','A','napkins','','guardanapos','servilletas','serviettes','Could you grab some napkins?','Você pode pegar uns guardanapos?'],
+['c_takeaway','A','takeaway cup','to-go cup','copo para viagem','vaso para llevar','gobelet à emporter','Is that for here or to take away?','É pra tomar aqui ou pra levar?','Na Irlanda: "to take away". Nos EUA: "to go".'],
+['c_table','S','table for two','','mesa para dois','mesa para dos','table pour deux','Have you got a table for two?','Vocês têm uma mesa para dois?'],
+['c_cup','S','cup and saucer','','xícara e pires','taza y platillo','tasse et soucoupe','She put the cup back on the saucer.','Ela colocou a xícara de volta no pires.'],
+['c_sugar','S','sugar','','açúcar','azúcar','sucre','Do you take sugar?','Você coloca açúcar?','Do you take sugar/milk? é o jeito comum de perguntar como a pessoa toma o café ou chá.'],
+['c_salt','S','salt and pepper','','sal e pimenta','sal y pimienta','sel et poivre','Could you pass the salt and pepper?','Pode me passar o sal e a pimenta?'],
+['c_teapot','S','teapot','','bule','tetera','théière','Shall I pour you some tea from the teapot?','Quer que eu te sirva chá do bule?'],
+['c_bill','S','bill','check','conta','cuenta','addition','Could we have the bill, please?','Pode trazer a conta, por favor?'],
+['c_wifi','S','Wi-Fi password','','senha do Wi-Fi','contraseña del wifi','mot de passe wifi','What’s the Wi-Fi password?','Qual é a senha do Wi-Fi?','Pronúncia: "uai-fai".'],
+['c_booth','S','booth','','mesa de canto com sofá','reservado','banquette','Shall we grab that booth in the corner?','Vamos pegar aquela mesa com sofá no canto?'],
+['c_stool','S','stool','','banqueta','taburete','tabouret','I’ll sit on the stool by the window.','Vou sentar na banqueta perto da janela.'],
+['c_pendant','S','pendant light','','luminária pendente','lámpara colgante','suspension','The pendant lights make the café feel cosy.','As luminárias pendentes deixam o café aconchegante.','Cosy = aconchegante (nos EUA: cozy).'],
+['c_press','Q','sandwich press','panini press','sanduicheira','sandwichera','presse à panini','Pop the toastie in the sandwich press.','Coloca o misto na sanduicheira.','Toastie = misto quente. Pop = colocar rapidinho.'],
+['c_blender','Q','blender','','liquidificador','licuadora','blender','The blender is too loud in the morning.','O liquidificador é barulhento demais de manhã.'],
+['c_beans','Q','coffee beans','','grãos de café','granos de café','grains de café','We grind the coffee beans fresh every day.','A gente mói os grãos de café todo dia.'],
+['c_milk','Q','milk jug','','jarra de leite','jarra de leche','pot à lait','Steam the milk in the milk jug.','Vaporize o leite na jarra.'],
+['c_board','Q','chopping board','cutting board','tábua de corte','tabla de cortar','planche à découper','Use the green chopping board for vegetables.','Use a tábua verde para os legumes.'],
+['c_knife','Q','knife','','faca','cuchillo','couteau','Be careful, that knife is very sharp.','Cuidado, essa faca está muito afiada.','O k é mudo: "naif".'],
+['c_tray','Q','tray','','bandeja','bandeja','plateau','Careful, the tray is heavy.','Cuidado, a bandeja está pesada.'],
+['c_order','Q','order','','pedido / comanda','comanda','commande','Table five’s order is ready!','O pedido da mesa cinco está pronto!'],
+['c_apron','Q','apron','','avental','delantal','tablier','Put your apron on before you start.','Coloca o avental antes de começar.'],
+['c_awning','E','awning','','toldo','toldo','store','The awning keeps the rain off the tables.','O toldo protege as mesas da chuva.'],
+['c_parasol','E','parasol','patio umbrella','guarda-sol','sombrilla','parasol','Let’s sit under the parasol.','Vamos sentar debaixo do guarda-sol.'],
+['c_heater','E','patio heater','','aquecedor externo','estufa de terraza','chauffage d’extérieur','It’s chilly, let’s sit near the patio heater.','Está friozinho, vamos sentar perto do aquecedor.','Chilly = friozinho. Palavra muito usada na Irlanda.'],
+['c_aboard','E','A-board','sandwich board','cavalete de calçada','pizarra de pie','chevalet','The A-board says the soup of the day is tomato.','O cavalete diz que a sopa do dia é de tomate.'],
+['c_flowerpot','E','flower pot','','vaso de flores','maceta','pot de fleurs','Someone knocked over the flower pot.','Alguém derrubou o vaso de flores.'],
+['c_dogbowl','E','dog bowl','','tigela de água para cães','cuenco para perros','gamelle','Dogs are welcome, there’s a dog bowl outside.','Cachorros são bem-vindos, tem uma tigela de água lá fora.'],
+['c_bench','E','bench','','banco','banco','banc','We sat on the bench and drank our coffee.','Sentamos no banco e tomamos nosso café.'],
+['c_blanket','E','blanket','','manta','manta','plaid','They leave blankets on the chairs for cold days.','Eles deixam mantas nas cadeiras para os dias frios.']
+];
+const VM = [
+['m_apples','P','apples','','maçãs','manzanas','pommes','These apples are from a farm in Wexford.','Essas maçãs são de uma fazenda em Wexford.'],
+['m_bananas','P','bananas','','bananas','plátanos','bananes','A bunch of bananas, please.','Um cacho de bananas, por favor.','A bunch of = um cacho/maço de.'],
+['m_potatoes','P','potatoes','','batatas','patatas','pommes de terre','We need a bag of potatoes for dinner.','Precisamos de um saco de batatas para o jantar.','Na Irlanda é comum ouvir "spuds" para batatas.'],
+['m_carrots','P','carrots','','cenouras','zanahorias','carottes','Can you peel the carrots?','Você pode descascar as cenouras?'],
+['m_tomatoes','P','tomatoes','','tomates','tomates','tomates','The tomatoes are on special offer this week.','Os tomates estão em promoção esta semana.','UK/Irlanda: "to-MAH-toes". EUA: "to-MAY-toes".'],
+['m_lettuce','P','lettuce','','alface','lechuga','laitue','Wash the lettuce before you make the salad.','Lave a alface antes de fazer a salada.','Pronúncia: "LÉ-tis".'],
+['m_onions','P','onions','','cebolas','cebollas','oignons','Chopping onions always makes me cry.','Cortar cebola sempre me faz chorar.'],
+['m_peppers','P','peppers','bell peppers','pimentões','pimientos','poivrons','I’ll take one red pepper and one green one.','Vou levar um pimentão vermelho e um verde.'],
+['m_basket','P','shopping basket','','cesta de compras','cesta de la compra','panier','Grab a shopping basket, we only need a few things.','Pega uma cesta, só precisamos de poucas coisas.'],
+['m_loaf','Y','loaf of bread','','pão (de forma)','barra de pan','pain','Could you pick up a loaf of bread on your way home?','Você pode comprar um pão no caminho pra casa?'],
+['m_brown','Y','brown bread','','pão integral','pan integral','pain complet','Irish brown bread is great with butter.','Pão integral irlandês fica ótimo com manteiga.','Brown bread / soda bread é um clássico da Irlanda.'],
+['m_scones','Y','scones','','scones','scones','scones','Scones with jam and cream are my favourite.','Scones com geleia e creme são meus favoritos.'],
+['m_doughnut','Y','doughnut','donut','rosquinha / donut','dónut','beignet','I couldn’t resist a doughnut.','Não resisti a uma rosquinha.'],
+['m_rolls','Y','bread rolls','','pãezinhos','panecillos','petits pains','Six bread rolls for the barbecue, please.','Seis pãezinhos para o churrasco, por favor.'],
+['m_tongs','Y','tongs','','pegador','pinzas','pince','Use the tongs, don’t touch the bread.','Use o pegador, não encoste no pão.'],
+['m_bag','Y','paper bag','','saco de papel','bolsa de papel','sac en papier','Would you like a paper bag for that?','Quer um saco de papel pra isso?'],
+['m_bcake','Y','birthday cake','','bolo de aniversário','tarta de cumpleaños','gâteau d’anniversaire','We ordered a birthday cake for Friday.','Encomendamos um bolo de aniversário para sexta.'],
+['m_milk','H','milk','','leite','leche','lait','We’re out of milk again.','Acabou o leite de novo.','We’re out of... = acabou o/a...'],
+['m_cheese','H','cheese','','queijo','queso','fromage','This cheddar cheese is really strong.','Esse queijo cheddar é bem forte.'],
+['m_eggs','H','eggs','','ovos','huevos','œufs','A dozen eggs, please.','Uma dúzia de ovos, por favor.'],
+['m_butter','H','butter','','manteiga','mantequilla','beurre','Irish butter is famous all over the world.','A manteiga irlandesa é famosa no mundo todo.'],
+['m_yoghurt','H','yoghurt','yogurt','iogurte','yogur','yaourt','I have yoghurt and granola for breakfast.','Tomo iogurte com granola no café da manhã.'],
+['m_ham','H','ham','','presunto','jamón','jambon','Ham and cheese sandwich, please.','Um sanduíche de presunto e queijo, por favor.'],
+['m_chicken','H','chicken','','frango','pollo','poulet','Is this chicken free-range?','Esse frango é caipira?','Free-range = criado solto (caipira).'],
+['m_juice','H','orange juice','','suco de laranja','zumo de naranja','jus d’orange','Do you want orange juice with your breakfast?','Quer suco de laranja no café da manhã?'],
+['m_freezer','H','freezer','','freezer','congelador','congélateur','The ice cream is in the freezer.','O sorvete está no freezer.'],
+['m_trolley','X','trolley','shopping cart','carrinho de compras','carrito','chariot','You need a euro coin for the trolley.','Você precisa de uma moeda de um euro para o carrinho.'],
+['m_checkout','X','checkout','','caixa (do mercado)','caja','caisse','There’s a long queue at the checkout.','Tem uma fila grande no caixa.','Queue = fila (UK/Irlanda). Nos EUA: line.'],
+['m_belt','X','conveyor belt','','esteira do caixa','cinta transportadora','tapis roulant','Put your shopping on the conveyor belt.','Coloca suas compras na esteira.'],
+['m_receipt','X','receipt','','recibo / nota','recibo','ticket de caisse','Do you need the receipt?','Você precisa do recibo?','O p é mudo: "ri-SIIT".'],
+['m_bagforlife','X','bag for life','reusable bag','sacola retornável','bolsa reutilizable','sac réutilisable','I always forget to bring my bag for life.','Sempre esqueço de trazer minha sacola retornável.','Na Irlanda as sacolas plásticas são pagas.'],
+['m_self','X','self-checkout','','caixa de autoatendimento','caja de autopago','caisse automatique','Unexpected item in the bagging area!','Item inesperado na área de embalagem!','Frase famosa (e irritante) das máquinas de autoatendimento.'],
+['m_wallet','X','wallet','','carteira','cartera','portefeuille','I think I left my wallet at home.','Acho que esqueci a carteira em casa.'],
+['m_coins','X','coins','','moedas','monedas','pièces','Have you got any coins for the trolley?','Você tem moedas pro carrinho?'],
+['m_offers','X','special offers','','promoções','ofertas','promotions','Check the special offers before you buy.','Olha as promoções antes de comprar.']
+];
+const VS = [
+['s_bus','U','bus','','ônibus','autobús','bus','The bus is running ten minutes late.','O ônibus está dez minutos atrasado.','Em Dublin os ônibus são de dois andares (double-decker).'],
+['s_busstop','U','bus stop','','ponto de ônibus','parada de autobús','arrêt de bus','I’ll meet you at the bus stop.','Te encontro no ponto de ônibus.'],
+['s_timetable','U','timetable','schedule','quadro de horários','horario','horaires','Check the timetable, the next bus is at six.','Olha o quadro de horários, o próximo ônibus é às seis.'],
+['s_card','U','travel card','','cartão de transporte','tarjeta de transporte','carte de transport','Top up your travel card before you get on.','Recarregue o cartão de transporte antes de embarcar.','Em Dublin o cartão se chama Leap Card. Top up = recarregar.'],
+['s_bin','U','litter bin','trash can','lixeira de rua','papelera','poubelle','Please put your rubbish in the litter bin.','Por favor, jogue o lixo na lixeira.','Rubbish = lixo (UK/Irlanda). Nos EUA: trash.'],
+['s_bike','U','bike','','bicicleta','bici','vélo','I cycle to work on my bike.','Vou de bicicleta para o trabalho.'],
+['s_lamp','U','street light','','poste de luz','farola','lampadaire','The street lights come on at five in winter.','Os postes acendem às cinco no inverno.'],
+['s_postbox','U','postbox','mailbox','caixa de correio','buzón','boîte aux lettres','Can you drop this letter in the postbox?','Você pode colocar essa carta na caixa de correio?','Na Irlanda as caixas de correio são verdes.'],
+['s_road','Z','road','','rua / estrada','carretera','route','Look both ways before you cross the road.','Olhe para os dois lados antes de atravessar a rua.','Na Irlanda os carros andam pela esquerda: olhe primeiro para a direita!'],
+['s_crossing','Z','pedestrian crossing','crosswalk','faixa de pedestres','paso de peatones','passage piéton','Always use the pedestrian crossing.','Use sempre a faixa de pedestres.','Também se diz zebra crossing.'],
+['s_lights','Z','traffic lights','','semáforo','semáforo','feux','Turn left at the traffic lights.','Vire à esquerda no semáforo.'],
+['s_car','Z','car','','carro','coche','voiture','Where did you park the car?','Onde você estacionou o carro?'],
+['s_taxi','Z','taxi','cab','táxi','taxi','taxi','Let’s get a taxi, it’s raining.','Vamos pegar um táxi, está chovendo.'],
+['s_pavement','Z','pavement','sidewalk','calçada','acera','trottoir','Walk on the pavement, not on the road.','Ande na calçada, não na rua.','Falso amigo: pavement é calçada, não pavimento.'],
+['s_cone','Z','traffic cone','','cone','cono','cône','There are traffic cones because of the roadworks.','Tem cones por causa das obras na rua.','Roadworks = obras na rua.'],
+['s_sign','Z','road sign','','placa de trânsito','señal de tráfico','panneau','The road sign says Dublin is 20 kilometres away.','A placa diz que Dublin fica a 20 quilômetros.'],
+['s_shop','O','shop','store','loja','tienda','magasin','The shop closes at six on Sundays.','A loja fecha às seis aos domingos.'],
+['s_window','O','shop window','store window','vitrine','escaparate','vitrine','I saw a nice jacket in the shop window.','Vi uma jaqueta bonita na vitrine.'],
+['s_chemist','O','chemist','pharmacy','farmácia','farmacia','pharmacie','I need to go to the chemist to get some paracetamol.','Preciso ir à farmácia comprar paracetamol.','Na Irlanda e no Reino Unido, farmácia é "chemist" ou "pharmacy".'],
+['s_post','O','post office','','correios','oficina de correos','bureau de poste','I have to post a parcel at the post office.','Tenho que mandar uma encomenda nos correios.'],
+['s_pub','O','pub','','pub / bar','pub','pub','Let’s meet at the pub at eight.','Vamos nos encontrar no pub às oito.','Na Irlanda o pub é ponto de encontro social, não só pra beber.'],
+['s_atm','O','cash machine','ATM','caixa eletrônico','cajero automático','distributeur','Is there a cash machine near here?','Tem um caixa eletrônico aqui perto?'],
+['s_tree','N','tree','','árvore','árbol','arbre','We had a picnic under the big tree.','Fizemos um piquenique debaixo da árvore grande.'],
+['s_parkbench','N','park bench','','banco de praça','banco del parque','banc public','An old man was feeding birds from the park bench.','Um senhor dava comida aos pássaros do banco da praça.'],
+['s_fountain','N','fountain','','chafariz / fonte','fuente','fontaine','Kids love throwing coins into the fountain.','As crianças adoram jogar moedas no chafariz.'],
+['s_swings','N','swings','','balanço','columpios','balançoire','My niece wants to go on the swings.','Minha sobrinha quer andar no balanço.'],
+['s_slide','N','slide','','escorregador','tobogán','toboggan','Be careful going down the slide!','Cuidado ao descer no escorregador!'],
+['s_grass','N','grass','','grama','césped','pelouse','Keep off the grass, please.','Não pise na grama, por favor.'],
+['s_pond','N','pond','','lago (pequeno)','estanque','étang','There are ducks swimming in the pond.','Tem patos nadando no lago.'],
+['s_duck','N','duck','','pato','pato','canard','Don’t feed bread to the ducks.','Não dê pão para os patos.'],
+['s_dog','N','dog','','cachorro','perro','chien','She walks her dog in the park every morning.','Ela passeia com o cachorro no parque toda manhã.'],
+['s_flowers','N','flowers','','flores','flores','fleurs','The flowers in the park look beautiful in spring.','As flores do parque ficam lindas na primavera.']
+];
+
+const V = VH.concat(VO,VC,VM,VS);
 const W = {}; V.forEach(r=>W[r[0]]={id:r[0],room:r[1],w:ROOMS[r[1]].w,en:r[2],us:r[3],pt:r[4],es:r[5],fr:r[6],exEn:r[7],exPt:r[8],note:r[9]||''});
 const idsOf = (pred) => V.filter(r=>pred(W[r[0]])).map(r=>r[0]);
 
@@ -382,7 +532,7 @@ use('downloads').then(d=>{cap.downloads=d;});
 
 /* ---------- progress state ---------- */
 const KEY='englishHouse.v1';
-let S = {learned:{},seen:{},xp:0,streak:0,lastDay:'',days:{},remind:'19:00',voice:'rounded',world:'house'};
+let S = {learned:{},seen:{},xp:0,streak:0,lastDay:'',days:{},remind:'19:00',voice:'rounded',world:'house',passed:{}};
 try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j) S=Object.assign(S,j); }catch(e){}
 let dbDoc=null, dbReady=false, saveT;
 function save(){
@@ -403,7 +553,7 @@ function merge(a,b){
  dbDoc=db.doc('data/users/'+id+'/progress');
  try{
   const snap=await dbDoc.get();
-  if(snap.exists){ S=merge(S,snap.data()); dbReady=true; save(); renderTop(); refreshMarks(); }
+  if(snap.exists){ S=merge(S,snap.data()); S.passed={...(snap.data().passed||{}),...(S.passed||{})}; migrate(); dbReady=true; save(); renderTop(); refreshMarks(); }
   else if(!(snap.metadata&&snap.metadata.fromCache)){ dbReady=true; save(); }
  }catch(e){}
 })();
@@ -418,7 +568,10 @@ const GOAL=30;
 function renderTop(){ $('#streak').textContent=curStreak(); $('#xp').textContent=S.xp; }
 renderTop();
 const learnedIn = w => idsOf(x=>x.w===w&&S.learned[x.id]).length;
-const officeOpen = () => S.unlockedOffice || learnedIn('house')>=UNLOCK_OFFICE;
+function migrate(){ S.passed=S.passed||{}; if(S.unlockedOffice&&!S.passed.house) S.passed.house=10; }
+migrate();
+const isOpen = w => { const i=ORDER.indexOf(w); return i<=0 || !!S.passed[ORDER[i-1]]; };
+const canQuiz = w => isOpen(w) && learnedIn(w)>=QUIZ_MIN;
 
 /* ---------- speech: Claude narrator first, device male voice as backup ---------- */
 const VOICES=[['rounded','Narrador 1','grave e calmo'],['buttery','Narrador 2','suave'],['glassy','Narrador 3','claro'],['airy','Narrador 4','leve'],['device','Voz do celular','voz masculina inglesa do aparelho']];
@@ -661,11 +814,163 @@ item('o_umbrella',2.7,2.55,0,g=>{ C(g,.13,.12,.5,0x5c6670,0,.25,0,{},16); C(g,.0
 item('o_fire',-3.86,-2.2,Math.PI/2,g=>{ C(g,.08,.08,.45,0xd62828,0,.55,0,{},14); B(g,.06,.06,.08,dark,0,.82,0); C(g,.012,.012,.25,dark,.06,.68,0,{},6); });
 item('o_exit',-.9,2.92,Math.PI,g=>{ B(g,.5,.22,.03,0x2bb673,0,2.35,0); B(g,.14,.12,.01,white,-.12,2.35,.02); B(g,.15,.03,.01,white,.1,2.35,.02); });
 
+/* ===== WORLD 3: THE CAFÉ ===== */
+startWorld('cafe');
+floors('cafe',{A:0x9b6b45,S:0xb98a6a,Q:0xd9dde0,E:0xa47148},{Q:0xc3c9cd});
+{ const cw=0xefe4d2;
+ wall('cafe','z',6,-8,8,[],cw); wall('cafe','x',-8,-6,6,[],cw); wall('cafe','z',-6,-8,0,[],cw); wall('cafe','x',8,0,6,[],cw);
+ wall('cafe','z',0,-8,0,[[-4,1.4]],cw); wall('cafe','x',0,-6,0,[[-3,1.4]],cw); wall('cafe','z',0,0,8,[[4,1.4]],glass,.38);
+ /* terrace railing */
+ for(const [ax,p,a,b] of [['z',-6,0,8],['x',8,-6,0]]){ const g=new THREE.Group(); const len=b-a, mid=(a+b)/2;
+  const top=new THREE.Mesh(ax==='z'?new THREE.BoxGeometry(len,.06,.06):new THREE.BoxGeometry(.06,.06,len),M(dark)); top.position.set(ax==='z'?mid:p,.9,ax==='z'?p:mid); g.add(top);
+  for(let t=a;t<=b;t+=1){ const post=new THREE.Mesh(new THREE.BoxGeometry(.05,.9,.05),M(dark)); post.position.set(ax==='z'?t:p,.45,ax==='z'?p:t); g.add(post); }
+  WG.cafe.add(g); } }
+/* counter */
+item('c_counter',-1.2,-1.6,0,g=>{ B(g,5,1.05,.7,0x6d4c33,0,.525,0); B(g,5.1,.06,.8,0xf2f2f2,0,1.08,0); for(let i=0;i<6;i++) B(g,.03,.9,.01,0x5a3d29,-2.2+i*.88,.5,.355); });
+deco('A',-2.25,-2.72,0,g=>{ B(g,2.9,.95,.5,0x6d4c33,0,.475,0); B(g,2.95,.05,.55,0xf2f2f2,0,.97,0); B(g,2.6,.04,.25,0x8b5a2b,0,1.75,.1); });
+item('c_till',-.2,-1.65,0,g=>{ B(g,.38,.2,.3,dark,0,1.21,0); const s=B(g,.3,.2,.02,0x2f6f9f,0,1.4,-.08); s.rotation.x=-.4; });
+item('c_card',.35,-1.42,0,g=>{ B(g,.09,.03,.16,dark,0,1.125,0); B(g,.07,.005,.06,0x9cc5a1,0,1.143,-.03); });
+item('c_cake',-2.6,-1.55,0,g=>{ C(g,.04,.12,.08,white,0,1.15,0,{},16); C(g,.17,.17,.02,white,0,1.2,0,{},20); C(g,.14,.14,.14,0x5b3a29,0,1.28,0,{},20); C(g,.142,.142,.03,0xf2d6c4,0,1.35,0,{},20); const d=add(g,new THREE.SphereGeometry(.2,20,12,0,Math.PI*2,0,Math.PI/2),glass,0,1.2,0,{t:.3,r:.05}); });
+item('c_tipjar',-1.4,-1.42,0,g=>{ C(g,.07,.07,.17,glass,0,1.195,0,{t:.45,r:.1},16); C(g,.05,.05,.03,0xd4a017,0,1.13,0,{m:.6},12); });
+item('c_croissant',-3.2,-1.5,0,g=>{ C(g,.15,.12,.02,white,0,1.12,0,{},20); const t=new THREE.Mesh(new THREE.TorusGeometry(.07,.035,8,14,Math.PI*1.2),M(0xd9a05b)); t.rotation.x=-Math.PI/2; t.position.set(0,1.16,0); g.add(t); });
+item('c_napkins',.9,-1.5,0,g=>{ B(g,.14,.12,.12,dark,0,1.17,0); B(g,.12,.04,.1,white,0,1.25,0); });
+item('c_takeaway',1.15,-1.72,0,g=>{ for(let i=0;i<3;i++){ C(g,.055,.042,.16,white,i*.13-.13,1.19,0,{},14); C(g,.056,.05,.06,0xc8a26b,i*.13-.13,1.18,0,{},14); C(g,.058,.058,.02,dark,i*.13-.13,1.28,0,{},14); } });
+item('c_espresso',-2.2,-2.72,0,g=>{ B(g,.75,.45,.42,steel,0,1.2,0,{m:.6,r:.3}); B(g,.75,.05,.42,dark,0,1.45,0); [-.18,.18].forEach(x=>{ C(g,.045,.045,.1,dark,x,1.03,.18,{},10); C(g,.04,.035,.07,white,x,.99,.2,{},10); }); C(g,.012,.012,.15,steel,.3,1.1,.22,{m:.8},6); });
+item('c_menu',-2.3,-2.95,0,g=>{ B(g,1.7,.85,.04,0x8b5a2b,0,2.05,0); B(g,1.58,.73,.02,0x2b2b2b,0,2.05,.02,{r:.9}); for(let i=0;i<4;i++){ B(g,.5,.035,.01,white,-.45,2.27-i*.15,.035); B(g,.15,.035,.01,0xffd166,.55,2.27-i*.15,.035); } });
+/* seating */
+const cChair=(c)=>g=>{ B(g,.42,.05,.42,c,0,.46,0); B(g,.42,.45,.05,c,0,.7,-.19); [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]].forEach(([x,z])=>B(g,.035,.45,.035,dark,x,.22,z)); };
+const rTable=g=>{ C(g,.45,.45,.04,0xf2f2f2,0,.74,0,{},28); C(g,.04,.04,.72,dark,0,.36,0,{},8); C(g,.22,.22,.03,dark,0,.015,0,{},16); };
+item('c_table',-1.5,.8,0,rTable);
+deco('S',-1.5,0,0,cChair(0x4f7cac)); deco('S',-1.5,1.6,Math.PI,cChair(0x4f7cac));
+deco('S',1.5,.8,0,rTable); deco('S',.7,.8,Math.PI/2,cChair(0xff7a59)); deco('S',2.3,.8,-Math.PI/2,cChair(0xff7a59));
+item('c_cup',-1.65,.65,0,g=>{ C(g,.09,.07,.015,white,0,.77,0,{},18); C(g,.05,.04,.07,white,0,.81,0,{},16); const h=new THREE.Mesh(new THREE.TorusGeometry(.025,.008,6,10),M(white)); h.position.set(.055,.81,0); g.add(h); });
+item('c_sugar',-1.3,.95,0,g=>{ C(g,.05,.045,.07,white,0,.795,0,{},14); Sph(g,.02,white,0,.84,0); });
+item('c_salt',-1.5,1.05,0,g=>{ C(g,.022,.025,.09,white,-.04,.805,0,{},10); C(g,.022,.025,.09,dark,.04,.805,0,{},10); });
+item('c_teapot',1.35,.75,0,g=>{ const b=Sph(g,.11,0xff7a59,0,.86,0); b.scale.set(1,.8,1); C(g,.04,.04,.03,0xff7a59,0,.95,0,{},10); const s=C(g,.015,.025,.12,0xff7a59,.13,.88,0,{},8); s.rotation.z=-Math.PI/3; const h=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,12),M(0xff7a59)); h.position.set(-.11,.87,0); g.add(h); });
+item('c_bill',1.75,.95,0,g=>{ B(g,.12,.01,.2,dark,0,.765,0); B(g,.09,.004,.16,white,0,.773,0); });
+item('c_wifi',1.6,.55,0,g=>{ B(g,.12,.16,.02,white,0,.84,0); B(g,.08,.03,.005,0x2f6f9f,0,.87,.012); B(g,.1,.015,.06,white,0,.765,.02); });
+item('c_booth',3.5,1.6,-Math.PI/2,g=>{ B(g,2,.45,.6,0x6d597a,0,.225,0); B(g,2,.8,.2,0x5a4766,0,.75,-.3); B(g,1.2,.04,.6,0xf2f2f2,0,.74,.7); C(g,.04,.04,.72,dark,0,.36,.7,{},8); });
+deco('S',-2.2,-2.75,0,g=>{ B(g,2.4,.05,.4,0x6d4c33,0,1.05,0); });
+item('c_stool',-2.2,-2.2,0,g=>{ [-.6,.6].forEach(x=>{ C(g,.17,.17,.05,0x2b2b2b,x,.78,0,{},16); C(g,.025,.025,.76,steel,x,.38,0,{m:.6},8); const r=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,6,16),M(steel)); r.rotation.x=Math.PI/2; r.position.set(x,.3,0); g.add(r); }); });
+item('c_pendant',-1.5,.8,0,g=>{ C(g,.006,.006,.6,dark,0,2.3,0,{},4); C(g,.06,.22,.2,0xffd166,0,1.9,0,{},18); Sph(g,.05,0xfff1c1,0,1.79,0); });
+/* kitchen */
+deco('Q',-.5,-2.65,0,g=>{ B(g,6.4,.9,.65,steel,0,.45,0,{m:.5,r:.35}); B(g,6.45,.04,.7,0xdfe3e6,0,.92,0,{m:.4}); });
+deco('Q',0,-.2,0,g=>{ B(g,2.2,.9,1,steel,0,.45,0,{m:.5,r:.35}); B(g,2.25,.04,1.05,0xdfe3e6,0,.92,0,{m:.4}); });
+item('c_press',-2.8,-2.65,0,g=>{ B(g,.42,.1,.36,dark,0,.99,0); const l=B(g,.42,.06,.36,0x444444,0,1.08,-.02); l.rotation.x=-.25; B(g,.08,.03,.1,steel,0,1.06,.2); });
+item('c_blender',-1.9,-2.65,0,g=>{ B(g,.2,.15,.2,dark,0,1.015,0); C(g,.08,.06,.3,glass,0,1.24,0,{t:.45,r:.1},14); C(g,.085,.085,.03,dark,0,1.4,0,{},14); });
+item('c_beans',-1.1,-2.7,0,g=>{ B(g,.32,.38,.2,0x8b6b4a,0,1.11,0); B(g,.32,.06,.2,0x6f4e37,0,1.31,0); for(let i=0;i<5;i++) Sph(g,.025,0x3b2414,-.1+i*.05,.955,.13); });
+item('c_milk',-.3,-2.65,0,g=>{ C(g,.07,.08,.17,steel,0,1.025,0,{m:.8,r:.2},14); B(g,.02,.1,.03,steel,-.09,1.03,0,{m:.8}); const s=B(g,.04,.02,.05,steel,.08,1.11,0,{m:.8}); s.rotation.z=.4; });
+item('c_board',.75,-2.6,0,g=>{ B(g,.48,.03,.32,0x9cc5a1,0,.955,0); });
+item('c_knife',.8,-2.45,.4,g=>{ B(g,.2,.006,.035,steel,.05,.975,0,{m:.8,r:.2}); B(g,.1,.02,.03,dark,-.1,.98,0); });
+item('c_tray',-.35,-.2,0,g=>{ B(g,.55,.02,.38,0x5a3d29,0,.95,0); B(g,.55,.04,.02,0x5a3d29,0,.97,.19); B(g,.55,.04,.02,0x5a3d29,0,.97,-.19); C(g,.04,.035,.08,white,.1,1,.05,{},10); });
+item('c_order',1.9,-2.95,0,g=>{ B(g,1.2,.03,.05,steel,0,1.55,0,{m:.8}); [-.4,-.1,.25].forEach((x,i)=>B(g,.16,.24,.005,i===1?0xffd166:white,x,1.42,.03)); });
+item('c_apron',-3.93,.9,Math.PI/2,g=>{ B(g,.42,.7,.03,0x24435c,0,1.3,0); B(g,.3,.02,.035,0xffd166,0,1.55,0); C(g,.02,.02,.06,steel,0,1.7,-.02,{},6).rotation.x=Math.PI/2; });
+/* terrace */
+item('c_awning',-3.55,-.3,Math.PI/2,g=>{ for(let i=0;i<6;i++){ const s=B(g,.5,.03,1,i%2?white:0xff7a59,-1.25+i*.5,2.25,.35); s.rotation.x=.35; } B(g,3,.04,.04,dark,0,2.07,.82); });
+deco('E',1.5,-.4,0,rTable); deco('E',.75,-.4,Math.PI/2,cChair(0x2d6a4f)); deco('E',2.25,-.4,-Math.PI/2,cChair(0x2d6a4f));
+item('c_parasol',1.5,-.4,0,g=>{ C(g,.025,.025,2.1,white,0,1.3,0,{},8); for(let i=0;i<8;i++){ const seg=add(g,new THREE.CylinderGeometry(0,1.15,.4,8,1,true,i*Math.PI/4,Math.PI/4),i%2?white:0x2d6a4f,0,2.25,0); seg.material.side=THREE.DoubleSide; } });
+item('c_heater',3.2,-2.3,0,g=>{ C(g,.22,.25,.06,dark,0,.03,0,{},16); C(g,.04,.04,1.9,steel,0,1,0,{m:.6},10); C(g,.4,.1,.15,steel,0,2.05,0,{m:.6},16); C(g,.09,.09,.18,0xff7a59,0,1.85,0,{},12); });
+item('c_aboard',-2.4,1.9,.3,g=>{ const a=B(g,.55,.8,.03,0x2b2b2b,0,.4,.12); a.rotation.x=-.25; const b=B(g,.55,.8,.03,0x2b2b2b,0,.4,-.12); b.rotation.x=.25; B(g,.4,.04,.01,white,0,.6,.17).rotation.x=-.25; B(g,.3,.04,.01,0xffd166,0,.45,.2).rotation.x=-.25; });
+item('c_flowerpot',3.4,2.2,0,g=>{ C(g,.25,.18,.4,0xc76b3c,0,.2,0,{},16); Sph(g,.18,0x3f7a3d,0,.48,0); [[.08,.6,.05,0xff7a59],[-.09,.58,.03,0xffd166],[0,.62,-.08,0xd62828],[.1,.55,-.1,white]].forEach(([x,y,z,c])=>Sph(g,.05,c,x,y,z)); });
+item('c_dogbowl',-2.9,2.5,0,g=>{ C(g,.13,.1,.06,steel,0,.03,0,{m:.7,r:.3},16); C(g,.11,.11,.01,0x7cc4e4,0,.055,0,{t:.8},16); });
+item('c_bench',0,-2.55,0,g=>{ B(g,1.8,.06,.42,0x8b5a2b,0,.45,0); B(g,1.8,.4,.05,0x8b5a2b,0,.7,-.2); [-.8,.8].forEach(x=>B(g,.06,.45,.4,dark,x,.22,0)); });
+item('c_blanket',.45,-2.5,0,g=>{ B(g,.55,.06,.38,0xc4554d,0,.51,0); B(g,.55,.065,.04,0xffd166,0,.51,-.08); B(g,.55,.065,.04,0xffd166,0,.51,.08); });
+
+/* ===== WORLD 4: THE SUPERMARKET ===== */
+startWorld('market');
+floors('market',{P:0xe9edd9,Y:0xf1e3cc,H:0xe4ecf0,X:0xdedad3},{P:0xd7dcc4,H:0xd2dde3});
+{ const mw=0xf4f1ea; wall('market','z',-6,-8,8,[],mw); wall('market','z',6,-8,8,[[4,2]],mw); wall('market','x',-8,-6,6,[],mw); wall('market','x',8,-6,6,[],mw); }
+const stand=(g)=>{ B(g,.95,.55,.65,0x8b5a2b,0,.275,0); };
+const crate=(g,fill)=>{ const c=new THREE.Group(); B(c,.85,.2,.55,0xc8a26b,0,0,0); fill(c); c.position.y=.68; c.rotation.x=.35; g.add(c); };
+const heap=(c,n,make)=>{ for(let i=0;i<n;i++){ const x=-.3+(i%5)*.15, z=-.15+Math.floor(i/5)*.15; make(c,x,z,i); } };
+item('m_apples',-3,-2.3,0,g=>{ stand(g); crate(g,c=>heap(c,10,(c,x,z,i)=>Sph(c,.07,i%3?0xd62828:0x7cb342,x,.13,z))); });
+item('m_bananas',-1.8,-2.3,0,g=>{ stand(g); crate(g,c=>{ for(let i=0;i<4;i++){ const b=new THREE.Mesh(new THREE.TorusGeometry(.14,.03,6,12,Math.PI*.7),M(0xffd23f)); b.rotation.set(-Math.PI/2,0,i*.3); b.position.set(-.25+i*.17,.14,0); c.add(b);} }); });
+item('m_potatoes',-.6,-2.3,0,g=>{ stand(g); crate(g,c=>heap(c,10,(c,x,z)=>{ const p=Sph(c,.07,0xb08d57,x,.13,z); p.scale.set(1.2,.8,1); })); });
+item('m_carrots',.6,-2.3,0,g=>{ stand(g); crate(g,c=>{ for(let i=0;i<7;i++){ const k=C(c,.028,0,.24,0xf77f00,-.3+i*.1,.14,0,{},8); k.rotation.x=Math.PI/2; } }); });
+item('m_tomatoes',1.8,-2.3,0,g=>{ stand(g); crate(g,c=>heap(c,10,(c,x,z)=>Sph(c,.065,0xe63946,x,.13,z))); });
+item('m_lettuce',3,-2.3,0,g=>{ stand(g); crate(g,c=>{ [-.22,0,.22].forEach(x=>{ const l=Sph(c,.12,0x80b918,x,.16,0); l.scale.set(1,.8,1); }); }); });
+item('m_onions',-2,.2,0,g=>{ stand(g); crate(g,c=>heap(c,10,(c,x,z)=>{ Sph(c,.065,0xd4a373,x,.13,z); })); });
+item('m_peppers',.2,.2,0,g=>{ stand(g); crate(g,c=>heap(c,10,(c,x,z,i)=>Sph(c,.07,[0xd62828,0x2d6a4f,0xffb703][i%3],x,.13,z))); });
+item('m_basket',2.4,1.2,.3,g=>{ B(g,.5,.25,.35,0xd62828,0,.125,0,{r:.5}); const h=new THREE.Mesh(new THREE.TorusGeometry(.18,.015,6,16,Math.PI),M(dark)); h.position.set(0,.25,0); g.add(h); });
+/* bakery */
+deco('Y',-.5,-2.65,0,g=>{ for(let i=0;i<3;i++) B(g,3.2,.04,.5,0xa47148,0,.45+i*.4,0); B(g,3.2,1.3,.04,0x8b5a2b,0,.85,-.25); [-1.58,1.58].forEach(x=>B(g,.04,1.3,.5,0x8b5a2b,x,.85,0)); });
+deco('Y',.4,-1.1,0,g=>{ B(g,3.4,.75,.7,white,0,.375,0); B(g,3.4,.3,.7,glass,0,.9,0,{t:.3,r:.05}); B(g,3.45,.03,.75,0xdfe3e6,0,1.06,0); });
+item('m_loaf',-1.5,-2.62,0,g=>{ [-.2,.2].forEach(x=>{ const b=B(g,.32,.16,.18,0xc68642,x,1.33,0); }); Sph(g,.09,0xc68642,0,1.36,0).scale.set(1.8,.8,1); });
+item('m_brown',-.4,-2.62,0,g=>{ [-.18,.18].forEach(x=>{ const b=Sph(g,.13,0x7f5539,x,1.36,0); b.scale.set(1,.7,1); }); });
+item('m_rolls',.7,-2.62,0,g=>{ for(let i=0;i<6;i++){ const r=Sph(g,.06,0xe0a96d,-.2+(i%3)*.2,.92,(i<3?-.07:.07)); r.scale.set(1,.75,1); } });
+item('m_scones',-.8,-1.05,0,g=>{ for(let i=0;i<4;i++) C(g,.06,.065,.07,0xe8c07d,-.15+i*.1,.8,0,{},14); });
+item('m_doughnut',.2,-1.05,0,g=>{ [-.12,.12].forEach((x,i)=>{ const d=new THREE.Mesh(new THREE.TorusGeometry(.055,.03,8,16),M(0xd9a05b)); d.rotation.x=-Math.PI/2; d.position.set(x,.79,0); g.add(d); const ic=new THREE.Mesh(new THREE.TorusGeometry(.055,.031,8,16,Math.PI*2),M(i?0xff8fab:0x5b3a29)); ic.rotation.x=-Math.PI/2; ic.position.set(x,.8,0); ic.scale.set(1,1,.5); g.add(ic); }); });
+item('m_bcake',1.25,-1.05,0,g=>{ C(g,.17,.17,.1,0xffc8dd,0,.82,0,{},20); C(g,.12,.12,.08,white,0,.91,0,{},20); [-.05,0,.05].forEach(x=>C(g,.006,.006,.06,0x4f7cac,x,.98,0,{},6)); });
+item('m_tongs',1.85,-.85,.4,g=>{ B(g,.22,.012,.025,steel,0,1.09,-.015,{m:.8}); B(g,.22,.012,.025,steel,0,1.09,.015,{m:.8}); });
+item('m_bag',2.6,-1.05,0,g=>{ B(g,.2,.28,.12,0xd9b98a,0,1.21,0); });
+/* deli & dairy */
+deco('H',-1,-2.6,0,g=>{ B(g,5.2,2.1,.8,0x5c6670,0,1.05,0); B(g,5,1.8,.05,glass,0,1.1,.41,{t:.25,r:.05}); [.45,.95,1.45].forEach(y=>B(g,4.9,.03,.6,white,0,y,.05)); });
+const mk=(id,x,y,build)=>item(id,x,-2.35,0,g=>build(g,y));
+mk('m_milk',-3,.45,(g,y)=>{ [-.15,0,.15].forEach(x=>{ C(g,.05,.05,.2,white,x,y+.115,0,{},12); C(g,.025,.025,.03,0x4f7cac,x,y+.23,0,{},10); }); });
+mk('m_cheese',-1.8,.45,(g,y)=>{ const w=C(g,.16,.16,.1,0xf6bd60,0,y+.065,0,{},3); w.rotation.y=.4; C(g,.08,.08,.08,0xffd166,.2,y+.055,0,{},16); });
+mk('m_eggs',-.6,.45,(g,y)=>{ B(g,.3,.06,.15,0xc8b28a,0,y+.045,0); for(let i=0;i<6;i++){ const e=Sph(g,.025,0xf2e8cf,-.1+(i%3)*.1,y+.09,i<3?-.035:.035); e.scale.set(1,1.3,1); } });
+mk('m_butter',.5,.95,(g,y)=>{ B(g,.18,.07,.1,0xffd23f,0,y+.05,0); B(g,.18,.071,.03,0x2d6a4f,0,y+.05,0); });
+mk('m_yoghurt',-2.4,.95,(g,y)=>{ for(let i=0;i<4;i++) C(g,.04,.032,.07,i%2?white:0xffc8dd,-.15+i*.1,y+.05,0,{},12); });
+mk('m_ham',-1.2,.95,(g,y)=>{ B(g,.25,.03,.18,white,0,y+.03,0); B(g,.22,.02,.15,0xf4a6a6,0,y+.055,0); });
+mk('m_chicken',.0,1.45,(g,y)=>{ B(g,.3,.04,.2,white,0,y+.035,0); const c=Sph(g,.08,0xf2cc8f,0,y+.09,0); c.scale.set(1.4,.7,1); });
+mk('m_juice',-2.1,1.45,(g,y)=>{ [-.08,.08].forEach(x=>{ B(g,.1,.24,.08,0xff9f1c,x,y+.135,0); B(g,.1,.06,.081,white,x,y+.2,0); }); });
+item('m_freezer',2.4,-1.2,0,g=>{ B(g,2,.8,.9,white,0,.4,0); B(g,1.9,.02,.8,glass,0,.81,0,{t:.4,r:.05}); [[-.5,0x7cc4e4],[0,0xffc8dd],[.5,0xffd166]].forEach(([x,c])=>B(g,.3,.15,.5,c,x,.7,0)); });
+/* checkout */
+item('m_checkout',.6,-.8,0,g=>{ B(g,2.6,.85,.7,0x2f6f9f,0,.425,0); B(g,.7,.2,.55,0xdfe3e6,.9,.95,0); const s=B(g,.3,.22,.03,dark,.9,1.2,-.15); s.rotation.x=-.3; });
+item('m_belt',.6,-.8,0,g=>{ B(g,1.7,.03,.5,0x2b2b2b,-.4,.865,0,{r:.4}); B(g,1.7,.06,.04,steel,-.4,.88,.27,{m:.6}); });
+item('m_receipt',1.5,-1.1,0,g=>{ B(g,.08,.005,.22,white,0,1.07,0); });
+item('m_bagforlife',-.95,-.8,0,g=>{ B(g,.35,.4,.18,0x2d6a4f,0,1.08,0); const h=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,6,12,Math.PI),M(0x2d6a4f)); h.position.set(0,1.28,0); g.add(h); });
+item('m_wallet',.1,-.7,.3,g=>{ B(g,.16,.03,.11,0x6d4c33,0,.895,0); });
+item('m_coins',.35,-.6,0,g=>{ for(let i=0;i<4;i++) C(g,.025,.025,.008,i%2?0xd4a017:0xc0c4c8,(i-1.5)*.06,.884+i*.002,0,{m:.6},12); });
+item('m_self',2.9,-2.2,0,g=>{ B(g,.7,.9,.5,white,0,.45,0); const s=B(g,.5,.38,.04,dark,0,1.15,.05); s.rotation.x=-.35; B(g,.44,.32,.01,0x2f6f9f,0,1.15,.075).rotation.x=-.35; B(g,.6,.04,.5,0x9cc5a1,-.1,.92,.0); });
+item('m_trolley',-2.5,1.4,.5,g=>{ B(g,.5,.4,.75,steel,0,.75,0,{t:.55,m:.6,r:.3}); B(g,.5,.03,.75,steel,0,.38,0,{m:.6}); B(g,.5,.03,.03,0xd62828,0,1,-.42); [[-.2,-.3],[.2,-.3],[-.2,.3],[.2,.3]].forEach(([x,z])=>C(g,.05,.05,.03,dark,x,.05,z,{},10).rotation.z=Math.PI/2); [-.2,.2].forEach(x=>B(g,.02,.35,.02,steel,x,.2,-.3)); });
+item('m_offers',-2.8,-2.2,0,g=>{ C(g,.015,.015,2.2,dark,0,1.1,0,{},6); B(g,.8,.5,.03,0xffd23f,0,2.25,0); B(g,.4,.12,.01,0xd62828,0,2.3,.02); B(g,.25,.08,.01,0xd62828,0,2.15,.02); });
+
+/* ===== WORLD 5: THE STREET ===== */
+startWorld('street');
+floors('street',{U:0xb8b4ab,Z:0xb8b4ab,O:0xb8b4ab,N:0x6aa84f},{U:0xaaa69d,O:0xaaa69d});
+item('s_busstop',-1.6,-1.6,0,g=>{ B(g,2.2,.06,1,0x2f6f9f,0,2.3,0); B(g,2.1,1.9,.03,glass,0,1.3,-.45,{t:.35,r:.05}); [-1.05,1.05].forEach(x=>B(g,.06,2.3,.06,dark,x,1.15,-.45)); B(g,1.4,.05,.35,steel,0,.5,-.25,{m:.5}); C(g,.035,.035,2.6,dark,1.35,1.3,.4,{},8); C(g,.22,.22,.04,0xffd23f,1.35,2.5,.4,{},20).rotation.x=Math.PI/2; });
+item('s_timetable',-.5,-2.0,0,g=>{ B(g,.5,.7,.04,white,0,1.3,0); B(g,.5,.12,.045,0xffd23f,0,1.62,0); for(let i=0;i<5;i++) B(g,.38,.025,.05,0x9aa3a8,0,1.45-i*.1,0); });
+item('s_card',-1.9,-1.75,.3,g=>{ B(g,.12,.006,.08,0x2bb673,0,.53,0); });
+item('s_bus',.2,2.0,0,g=>{ B(g,3.6,2.25,1.1,0xffd23f,0,1.25,0,{r:.5}); B(g,3.6,.55,1.12,0x24435c,0,.45,0); B(g,3.4,.45,1.12,0x24435c,0,1.4,0,{r:.2}); B(g,3.4,.45,1.12,0x24435c,0,2.05,0,{r:.2}); B(g,.02,.7,.9,0x24435c,1.81,1.6,0); [[-1.2,.56],[1.2,.56],[-1.2,-.56],[1.2,-.56]].forEach(([x,z])=>{ const w=C(g,.3,.3,.15,dark,x,.3,z,{},16); w.rotation.x=Math.PI/2; }); B(g,.8,.18,.02,dark,1.3,2.15,.57); });
+item('s_bin',-3.4,-.4,0,g=>{ C(g,.22,.2,.75,0x2d6a4f,0,.375,0,{},16); C(g,.24,.24,.06,0x1f4d39,0,.78,0,{},16); });
+item('s_bike',2.8,-1.9,.3,g=>{ [-.45,.45].forEach(x=>{ const w=new THREE.Mesh(new THREE.TorusGeometry(.3,.025,8,24),M(dark)); w.position.set(x,.3,0); g.add(w); }); B(g,.75,.04,.04,0xd62828,0,.55,0).rotation.z=-.15; B(g,.04,.5,.04,0xd62828,-.1,.45,0).rotation.z=.3; B(g,.2,.04,.1,dark,-.2,.76,0); B(g,.04,.04,.4,dark,.4,.82,0); });
+item('s_lamp',3.5,.7,0,g=>{ C(g,.12,.15,.2,dark,0,.1,0,{},12); C(g,.05,.06,3,dark,0,1.6,0,{},10); B(g,.6,.05,.05,dark,-.3,3.05,0); C(g,.12,.18,.2,dark,-.55,2.95,0,{},12); Sph(g,.09,0xfff1c1,-.55,2.85,0); });
+item('s_postbox',-3.4,-2.4,0,g=>{ C(g,.22,.22,1.05,0x2d6a4f,0,.525,0,{},20); add(g,new THREE.SphereGeometry(.22,20,10,0,Math.PI*2,0,Math.PI/2),0x2d6a4f,0,1.05,0); B(g,.24,.04,.06,dark,0,.85,.2); B(g,.1,.12,.01,0xffd166,0,.65,.22); });
+/* crossing */
+item('s_road',0,1.5,0,g=>{ B(g,8,.03,2.6,0x3d4247,0,.015,0,{r:.9}); for(let i=0;i<5;i++) B(g,.7,.035,.08,white,-3.2+i*1.6+ (i>0?.6:0),.02,0); });
+item('s_crossing',-1.4,1.5,0,g=>{ for(let i=0;i<6;i++) B(g,.9,.04,.24,white,0,.025,-1.05+i*.42); });
+item('s_pavement',0,-.25,0,g=>{ B(g,8,.12,.9,0xcac6bd,0,.06,0); B(g,8,.13,.08,0x8a8a8a,0,.065,.45); });
+item('s_lights',-2.3,-.4,0,g=>{ C(g,.05,.06,2.4,dark,0,1.2,0,{},10); B(g,.25,.65,.2,dark,0,2.55,.05); [[0xd62828,2.75],[0xffb703,2.55],[0x2bb673,2.35]].forEach(([c,y],i)=>{ const l=C(g,.07,.07,.03,c,0,y,.16,{},14); l.rotation.x=Math.PI/2; if(i===2){ l.material.emissive.setHex(0x2bb673); l.material.emissiveIntensity=.6; } }); B(g,.15,.2,.1,0xffd23f,0,1.1,.06); });
+item('s_car',1.8,2.15,0,g=>{ B(g,1.7,.45,.8,0xd62828,0,.45,0,{r:.4}); B(g,.95,.38,.74,0xd62828,-.1,.86,0); B(g,.9,.3,.76,glass,-.1,.88,0,{t:.6,r:.1}); [[-.55,.4],[.55,.4],[-.55,-.4],[.55,-.4]].forEach(([x,z])=>{ const w=C(g,.18,.18,.12,dark,x,.2,z,{},14); w.rotation.x=Math.PI/2; }); });
+item('s_taxi',-3.2,.85,Math.PI,g=>{ B(g,1.7,.45,.8,0x1b1b1b,0,.45,0,{r:.4}); B(g,.95,.38,.74,0x1b1b1b,-.1,.86,0); B(g,.9,.3,.76,glass,-.1,.88,0,{t:.6,r:.1}); B(g,.3,.1,.12,0xffd23f,-.1,1.1,0); B(g,1.7,.08,.81,0xffd23f,0,.5,0); [[-.55,.4],[.55,.4],[-.55,-.4],[.55,-.4]].forEach(([x,z])=>{ const w=C(g,.18,.18,.12,dark,x,.2,z,{},14); w.rotation.x=Math.PI/2; }); });
+item('s_cone',2.6,-.3,0,g=>{ [0,.45].forEach(x=>{ B(g,.3,.03,.3,0xf77f00,x,.135,0); C(g,.02,.12,.45,0xf77f00,x,.37,0,{},14); C(g,.07,.085,.08,white,x,.4,0,{},14); }); });
+item('s_sign',3.5,-1.6,0,g=>{ C(g,.035,.035,2.2,steel,0,1.1,0,{m:.5},8); B(g,.9,.5,.03,0x2d6a4f,0,2.1,0); B(g,.6,.06,.01,white,0,2.2,.02); B(g,.4,.06,.01,white,-.1,2.05,.02); });
+/* shops */
+const facade=(g,col,trim)=>{ B(g,1.95,2.8,.35,col,0,1.4,0); B(g,1.95,.4,.38,trim,0,2.45,0); B(g,.6,1.4,.37,0x3a2a1f,.55,.7,0); };
+item('s_shop',-3,-2.75,0,g=>{ facade(g,0x2f6f9f,0xffd166); B(g,.7,.1,.39,0x24435c,-.2,2.45,0); });
+item('s_window',-3.2,-2.55,0,g=>{ B(g,.95,1,.04,glass,0,1.05,0,{t:.5,r:.05}); B(g,.2,.5,.1,0xff7a59,-.2,.85,-.08); B(g,.2,.35,.1,0x9cc5a1,.15,.78,-.08); });
+item('s_chemist',-1,-2.75,0,g=>{ facade(g,0xf2f2f2,0x2bb673); B(g,.25,.08,.39,white,-.3,2.45,0); B(g,.08,.25,.39,white,-.3,2.45,0); B(g,.8,.9,.37,0xcfe8ef,-.35,1.2,0,{r:.1}); });
+item('s_post',1,-2.75,0,g=>{ facade(g,0x2d6a4f,0xffd166); B(g,.8,.9,.37,0xcfe8ef,-.35,1.2,0,{r:.1}); });
+item('s_pub',3,-2.75,0,g=>{ facade(g,0x5a1a1a,0x1b1b1b); B(g,.8,.12,.39,0xd4a017,-.1,2.45,0); B(g,.8,.9,.37,0xffd8a8,-.35,1.2,0,{r:.2}); C(g,.02,.02,.4,dark,-.8,2.1,.35,{},6).rotation.x=Math.PI/2; B(g,.3,.4,.03,0xd4a017,-.8,1.85,.55); });
+item('s_atm',1.45,-2.53,0,g=>{ B(g,.4,.55,.1,0x9aa3a8,0,1.2,0,{m:.4}); B(g,.28,.2,.01,0x2f6f9f,0,1.3,.055); B(g,.2,.02,.01,dark,0,1.08,.055); });
+/* park */
+item('s_tree',2.8,-2.1,0,g=>{ C(g,.12,.16,1.5,0x6d4c33,0,.75,0,{},10); Sph(g,.7,0x3f7a3d,0,1.9,0); Sph(g,.5,0x4c8c4a,.4,1.7,.3); Sph(g,.45,0x5fa35c,-.35,2.2,-.2); });
+item('s_parkbench',0,-2.4,0,g=>{ for(let i=0;i<3;i++) B(g,1.6,.04,.12,0x8b5a2b,0,.45,-.13+i*.13); for(let i=0;i<2;i++) B(g,1.6,.1,.04,0x8b5a2b,0,.65+i*.14,-.22); [-.7,.7].forEach(x=>B(g,.05,.45,.45,dark,x,.22,0)); });
+item('s_fountain',-.6,.2,0,g=>{ C(g,.9,.95,.35,0xb8b4ab,0,.175,0,{},28); C(g,.8,.8,.02,0x7cc4e4,0,.34,0,{t:.8,r:.1},28); C(g,.1,.14,.8,0xb8b4ab,0,.7,0,{},12); C(g,.35,.2,.12,0xb8b4ab,0,1.1,0,{},16); C(g,.05,.12,.35,0x7cc4e4,0,1.3,0,{t:.6},10); });
+item('s_swings',2.7,1.4,0,g=>{ [[-.9,-.4],[-.9,.4],[.9,-.4],[.9,.4]].forEach(([x,z])=>{ const l=B(g,.06,2,.06,0xd62828,x,1,z*.5); l.rotation.x=z>0?-.2:.2; }); B(g,1.9,.07,.07,0xd62828,0,1.95,0); [-.35,.35].forEach(x=>{ B(g,.015,1.3,.015,dark,x-.12,1.3,0); B(g,.015,1.3,.015,dark,x+.12,1.3,0); B(g,.32,.04,.16,0x24435c,x,.62,0); }); });
+item('s_slide',-2.7,1.8,.4,g=>{ B(g,.5,.06,.5,0xffd23f,0,1.2,-.6); [-.22,.22].forEach(x=>B(g,.05,1.25,.05,steel,x,.6,-.82)); for(let i=0;i<5;i++) B(g,.44,.03,.03,steel,0,.2+i*.22,-.84); const s=B(g,.45,.04,1.5,0x2f6f9f,0,.65,.05); s.rotation.x=.6; });
+item('s_grass',-2.9,-1.7,0,g=>{ B(g,1.6,.06,1.1,0x52b788,0,.03,0); C(g,.02,.02,.5,dark,.6,.3,.4,{},6); B(g,.35,.2,.02,white,.6,.55,.41); });
+item('s_pond',1.1,2.1,0,g=>{ const p=C(g,.9,.9,.04,0x48a9d6,0,.03,0,{r:.15},28); p.scale.set(1.2,1,.7); });
+item('s_duck',1.2,2.0,.5,g=>{ const b=Sph(g,.12,white,0,.13,0); b.scale.set(1.4,.8,1); Sph(g,.07,0x2d6a4f,.15,.24,0); B(g,.07,.02,.04,0xf77f00,.23,.23,0); });
+item('s_dog',-1.6,-1.0,.6,g=>{ B(g,.45,.2,.18,0xa0522d,0,.3,0); B(g,.17,.15,.14,0xa0522d,.27,.42,0); B(g,.06,.06,.12,0x6d3a1c,.35,.4,0); [[-.18,-.06],[-.18,.06],[.18,-.06],[.18,.06]].forEach(([x,z])=>B(g,.05,.22,.05,0xa0522d,x,.11,z)); B(g,.15,.03,.03,0xa0522d,-.28,.38,0).rotation.z=.6; });
+item('s_flowers',-3.3,.2,0,g=>{ B(g,.8,.15,1.6,0x6d4c33,0,.075,0); for(let i=0;i<14;i++){ const x=-.28+(i%4)*.19, z=-.65+Math.floor(i/4)*.42; C(g,.01,.01,.2,0x2d6a4f,x,.25,z,{},4); Sph(g,.05,[0xff7a59,0xffd166,0xd62828,0xff8fab,white][i%5],x,.36,z); } });
+
 for(const id in groups) addMark(id);
 $('#loading').remove();
 
 /* ---------- worlds, rooms, camera ---------- */
-let world = (S.world==='office'&&officeOpen())?'office':'house', room=WORLDS[world].rooms[0], anim=null;
+let world = (WORLDS[S.world]&&isOpen(S.world))?S.world:'house', room=WORLDS[world].rooms[0], anim=null;
 function viewOf(k){ if(k==='ALL') return {t:[0,0,0],o:[11,15,17]}; const [cx,cz]=ROOMS[k].c; return cz>0?{t:[cx,0,cz-.4],o:[2.5,7,7.5]}:{t:[cx,0,cz-.2],o:[2.5,8,7]}; }
 function fly(k,instant){
  room=k; const v=viewOf(k), asp=camera.aspect, f=asp<1?Math.min(1.9,0.8/asp+.15):1;
@@ -677,7 +982,7 @@ function fly(k,instant){
 function setWorld(w){
  world=w; S.world=w; save(); for(const k in WG) WG[k].visible=(k===w);
  $('#wTitle').textContent=WORLDS[w].title; $('#wSub').textContent='Fase '+WORLDS[w].n+' · '+WORLDS[w].pt;
- $('#logo').innerHTML = w==='house' ? '<path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/>' : '<rect x="5" y="3" width="16" height="20" rx="2" fill="#ffd166"/><path d="M9 7h3M14 7h3M9 11h3M14 11h3M9 15h3M14 15h3" stroke="#16302b" stroke-width="2"/><path d="M11 23v-4h4v4" fill="#ff7a59"/>';
+ $('#logo').innerHTML = LOGO[w];
  if(selId) closeCard();
  fly(WORLDS[w].rooms[0]);
 }
@@ -738,16 +1043,16 @@ function exHTML(en,pt,clip){ return `<div class="ex"><button class="say sm" data
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-say]'); if(b){ speak(b.dataset.say,false,b.classList.contains('say')?b:null,b.dataset.clip); return; }
  if(e.target.closest('[data-close]')){ closeSheets(); return; }
- const wd=e.target.closest('[data-word]'); if(wd){ const id=wd.dataset.word; if(W[id].w!==world){ if(W[id].w==='office'&&!officeOpen()) return; setWorld(W[id].w); } pick(id); return; }
+ const wd=e.target.closest('[data-word]'); if(wd){ const id=wd.dataset.word; if(W[id].w!==world){ if(!isOpen(W[id].w)) return; setWorld(W[id].w); } pick(id); return; }
  const vt=e.target.closest('[data-vtest]'); if(vt){ const v=vt.dataset.vtest, old=S.voice; S.voice=v; ttsBroken=false; speak('Hello! Welcome to English House.',false,vt); S.voice=old; return; }
 });
 $('#cSay').onclick=()=>speak(W[cardId].en,false,$('#cSay'),cardId);
 $('#cSlow').onclick=()=>speak(W[cardId].en,true,$('#cSlow'),cardId);
 function setLearnBtn(){ const b=$('#cLearn'), on=!!S.learned[cardId]; b.textContent=on?'✓ Aprendida':'Já sei essa palavra'; b.classList.toggle('done',on); b.classList.toggle('pri',!on); }
 $('#cLearn').onclick=()=>{
- const wasOpen=officeOpen();
+ const cw=W[cardId].w, had=canQuiz(cw);
  if(S.learned[cardId]){ delete S.learned[cardId]; save(); } else { S.learned[cardId]=Date.now(); addXP(5,'aprendida'); }
- if(!wasOpen&&officeOpen()){ S.unlockedOffice=true; save(); setTimeout(()=>toast('Nova fase desbloqueada: The Office!'),1200); }
+ if(!had&&canQuiz(cw)&&!S.passed[cw]&&ORDER.indexOf(cw)<ORDER.length-1) setTimeout(()=>toast('Prova liberada! Veja em Fases'),1300);
  setLearnBtn(); refreshMarks();
 };
 function refreshAi(){ $('#cMore').style.display=cap.sample?'':'none'; const cc=document.getElementById('cClaude'); if(cc) cc.style.display=(PWA&&!cap.sample)?'':'none'; const tb=document.getElementById('trGo'); if(tb) tb.disabled=!cap.sample; }
@@ -779,28 +1084,123 @@ $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]');
  if(t==='game') openPanel(gameIntro());
  if(t==='translate'){ openPanel(translateHTML()); bindTranslate(); }
  if(t==='progress'){ openPanel(progressHTML()); bindProgress(); }
+ if(t==='words'){ openPanel(wordsHTML()); renderWords(); }
 });
 function openPanel(html){ $('#panelBody').innerHTML=html; $('#panel').classList.add('open'); refreshAi(); }
 
 /* ---------- levels map ---------- */
-const ICON={
- house:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#16302b"/><path d="M12 27 28 13l16 14v17H12z" fill="#ffd166"/><path d="M24 44V33h8v11" fill="#ff7a59"/></svg>',
- office:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#24435c"/><rect x="15" y="10" width="26" height="36" rx="3" fill="#ffd166"/><path d="M20 17h5M31 17h5M20 24h5M31 24h5M20 31h5M31 31h5" stroke="#24435c" stroke-width="3"/><path d="M25 46v-7h6v7" fill="#ff7a59"/></svg>',
- lock:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#5d6762"/><rect x="17" y="25" width="22" height="17" rx="4" fill="#f3efe6"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#f3efe6" stroke-width="4"/></svg>'
+const LOGO={
+ house:'<path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/>',
+ office:'<rect x="5" y="3" width="16" height="20" rx="2" fill="#ffd166"/><path d="M9 7h3M14 7h3M9 11h3M14 11h3M9 15h3M14 15h3" stroke="#16302b" stroke-width="2"/><path d="M11 23v-4h4v4" fill="#ff7a59"/>',
+ cafe:'<path d="M4 9h14v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#ffd166"/><path d="M18 11h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#ffd166" stroke-width="2.2"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4" stroke="#ff7a59" stroke-width="2" fill="none" stroke-linecap="round"/>',
+ market:'<path d="M2 4h4l3 12h12l2-9H8" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-linejoin="round"/><circle cx="10" cy="21" r="2" fill="#ff7a59"/><circle cx="19" cy="21" r="2" fill="#ff7a59"/>',
+ street:'<rect x="4" y="3" width="18" height="16" rx="3" fill="#ffd166"/><rect x="6.5" y="6" width="13" height="6" rx="1" fill="#16302b"/><circle cx="8.5" cy="16" r="1.5" fill="#ff7a59"/><circle cx="17.5" cy="16" r="1.5" fill="#ff7a59"/><path d="M7 19v3M19 19v3" stroke="#ffd166" stroke-width="2.4"/>'
 };
-const SOON=[['The Café','Pedir comida e bebida'],['The Supermarket','Compras do dia a dia'],['The Street','Direções e transporte']];
+const ICONBG={house:'#16302b',office:'#24435c',cafe:'#6d4c33',market:'#2d6a4f',street:'#5a4766'};
+const bigIcon=w=>`<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="${ICONBG[w]}"/><g transform="translate(9 9) scale(1.46)">${LOGO[w]}</g></svg>`;
+const LOCK='<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#5d6762"/><rect x="17" y="25" width="22" height="17" rx="4" fill="#f3efe6"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#f3efe6" stroke-width="4"/></svg>';
 function mapHTML(){
- const hl=learnedIn('house'), ht=idsOf(x=>x.w==='house').length, ol=learnedIn('office'), ot=idsOf(x=>x.w==='office').length, open=officeOpen();
- return `<div class="pg"><h2>Fases</h2><p class="muted">Cada fase é um lugar novo para explorar. Aprenda ${UNLOCK_OFFICE} palavras da casa para abrir o escritório.</p>
- <div class="lvl">
-  <button class="lv ${world==='house'?'cur':''}" data-world="house">${ICON.house}<div style="flex:1"><small>Fase 1</small><b>The House</b><small>${hl} de ${ht} palavras</small><div class="bar"><i style="width:${hl/ht*100}%"></i></div></div><span class="go">${world==='house'?'Aqui':'Entrar'}</span></button>
-  <button class="lv ${open?'':'lock'} ${world==='office'?'cur':''}" data-world="office">${open?ICON.office:ICON.lock}<div style="flex:1"><small>Fase 2</small><b>The Office</b><small>${open?ol+' de '+ot+' palavras · inglês para o trabalho':'Faltam '+Math.max(0,UNLOCK_OFFICE-hl)+' palavras da casa'}</small><div class="bar"><i style="width:${open?ol/ot*100:Math.min(100,hl/UNLOCK_OFFICE*100)}%"></i></div></div><span class="go">${open?(world==='office'?'Aqui':'Entrar'):''}</span></button>
-  ${SOON.map((s,i)=>`<div class="lv lock">${ICON.lock}<div><small>Fase ${i+3} · em breve</small><b>${s[0]}</b><small>${s[1]}</small></div></div>`).join('')}
- </div></div>`;
+ return `<div class="pg"><h2>Fases</h2><p class="muted">Aprenda ${QUIZ_MIN} palavras de uma fase para liberar a prova. Acertando ${QUIZ_PASS} de ${QUIZ_N}, a próxima fase abre.</p>
+ <div class="lvl">${ORDER.map((w,i)=>{
+  const tot=idsOf(x=>x.w===w).length, got=learnedIn(w), open=isOpen(w), last=i===ORDER.length-1, prev=ORDER[i-1];
+  let quiz='';
+  if(open&&!last){
+   if(S.passed[w]) quiz=`<div class="qrow"><span class="okq">Prova aprovada · ${S.passed[w]}/${QUIZ_N}</span><button class="mini" data-quiz="${w}">Refazer</button></div>`;
+   else if(got>=QUIZ_MIN) quiz=`<div class="qrow"><span>Prova liberada!</span><button class="mini pri" data-quiz="${w}">Fazer a prova</button></div>`;
+   else quiz=`<div class="qrow"><span class="muted">Prova: aprenda mais ${QUIZ_MIN-got} palavra${QUIZ_MIN-got>1?'s':''}</span></div>`;
+  }
+  return `<div class="lv ${open?'':'lock'} ${world===w?'cur':''}">${open?bigIcon(w):LOCK}<div style="flex:1"><small>Fase ${i+1}${open?'':' · bloqueada'}</small><b>${WORLDS[w].title}</b><small>${open?got+' de '+tot+' palavras · '+WORLDS[w].sub:'Passe na prova de '+WORLDS[prev].title}</small><div class="bar"><i style="width:${got/tot*100}%"></i></div>${quiz}</div>${open?`<button class="go" data-world="${w}">${world===w?'Aqui':'Entrar'}</button>`:''}</div>`;
+ }).join('')}</div></div>`;
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-world]'); if(!b) return; const w=b.dataset.world;
- if(w==='office'&&!officeOpen()){ toast('Aprenda mais '+(UNLOCK_OFFICE-learnedIn('house'))+' palavras da casa'); return; }
+ if(!isOpen(w)){ toast('Fase bloqueada'); return; }
  closePanel(); setTab('house'); if(w!==world) setWorld(w); });
+
+/* ---------- object pictures (for the quiz) ---------- */
+let tR=null, tScene=null, tCam=null; const thumbs={};
+function thumb(id){
+ if(thumbs[id]) return thumbs[id];
+ try{
+  if(!tR){ tR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); tR.setSize(320,320); tR.setPixelRatio(1); tR.outputColorSpace=THREE.SRGBColorSpace;
+   tScene=new THREE.Scene(); tScene.add(new THREE.HemisphereLight(0xffffff,0x6b7b77,2.2)); const d=new THREE.DirectionalLight(0xffffff,1.6); d.position.set(3,5,4); tScene.add(d); tCam=new THREE.PerspectiveCamera(32,1,.01,100); }
+  glow(id,false);
+  const src=groups[id][0], c=src.clone(true); c.position.set(0,0,0); tScene.add(c);
+  const box=new THREE.Box3().setFromObject(c), ctr=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3());
+  const r=Math.max(sz.x,sz.y,sz.z)*.62+.04, dist=r/Math.sin(THREE.MathUtils.degToRad(16));
+  const dir=new THREE.Vector3(.55,.5,1).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),src.rotation.y);
+  tCam.position.copy(ctr).addScaledVector(dir,dist); tCam.lookAt(ctr); tCam.updateProjectionMatrix();
+  tR.render(tScene,tCam); thumbs[id]=tR.domElement.toDataURL('image/png'); tScene.remove(c);
+  return thumbs[id];
+ }catch(e){ return ''; }
+}
+
+/* ---------- phase quiz ---------- */
+let quiz=null;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function startQuiz(w){
+ const ids=idsOf(x=>x.w===w), learned=shuffle(ids.filter(i=>S.learned[i])), rest=shuffle(ids.filter(i=>!S.learned[i]));
+ const qs=learned.slice(0,7).concat(rest).concat(learned.slice(7)).slice(0,QUIZ_N);
+ quiz={w,qs:shuffle(qs),i:0,score:0,done:false};
+ closeCard(); openPanel('<div class="pg"><p class="muted"><span class="spin"></span> Preparando a prova…</p></div>'); setTab('map');
+ setTimeout(renderQ,30);
+}
+function renderQ(){
+ const id=quiz.qs[quiz.i], ids=idsOf(x=>x.w===quiz.w&&x.id!==id);
+ const wrong=shuffle(ids.filter(o=>W[o].en!==W[id].en)).slice(0,3), opts=shuffle([id,...wrong]);
+ quiz.answered=false;
+ $('#panelBody').innerHTML=`<div class="pg quiz"><div class="qtop"><small>PROVA · ${esc(WORLDS[quiz.w].title)}</small><small>${quiz.i+1} de ${quiz.qs.length} · ${quiz.score} acertos</small></div>
+  <div class="qbar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
+  <h3 style="font-size:20px;margin:12px 0 6px">What is this?</h3><p class="muted" style="margin:0">Escolha o nome certo em inglês.</p>
+  <div class="qimg"><img alt="Objeto da pergunta" src="${thumb(id)}"></div>
+  <div class="qopts">${opts.map(o=>`<button class="qopt" data-qa="${o}">${esc(W[o].en)}</button>`).join('')}</div>
+  <div id="qfb"></div></div>`;
+}
+document.addEventListener('click',e=>{
+ const q=e.target.closest('[data-quiz]'); if(q){ startQuiz(q.dataset.quiz); return; }
+ const a=e.target.closest('[data-qa]'); if(a&&quiz&&!quiz.answered){
+  quiz.answered=true; const id=quiz.qs[quiz.i], ok=a.dataset.qa===id;
+  document.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; if(b.dataset.qa===id) b.classList.add('right'); });
+  if(ok) quiz.score++; else a.classList.add('wrong');
+  playClip(id,false,null);
+  $('#qfb').innerHTML=`<div class="tip" style="margin-top:12px"><b>${ok?'Correct!':'Not quite.'}</b> ${esc(W[id].en)} = ${esc(W[id].pt)}</div><div class="row"><button class="btn pri" id="qNext">${quiz.i+1<quiz.qs.length?'Próxima':'Ver resultado'}</button></div>`;
+  $('#qNext').onclick=()=>{ quiz.i++; if(quiz.i<quiz.qs.length) renderQ(); else endQuiz(); };
+ }
+});
+function endQuiz(){
+ const {w,score,qs}=quiz, pass=score>=QUIZ_PASS, i=ORDER.indexOf(w), next=ORDER[i+1], wasOpen=next&&isOpen(next);
+ if(pass){ S.passed[w]=Math.max(S.passed[w]||0,score); addXP(30,'prova aprovada'); } else save();
+ quiz=null;
+ $('#panelBody').innerHTML=`<div class="pg"><h2>${pass?'You passed!':'Almost there!'}</h2>
+  <p style="font-size:18px">Você acertou <b>${score} de ${qs.length}</b>.</p>
+  <p class="muted">${pass?(next?(wasOpen?'Você já tinha liberado '+WORLDS[next].title+'.':'Nova fase liberada: <b>'+WORLDS[next].title+'</b>!'):'Você completou todas as fases!'):'Precisa de '+QUIZ_PASS+' acertos. Revise as palavras e tente de novo quando quiser.'}</p>
+  <div class="row">${pass&&next?`<button class="btn pri" data-world="${next}">Ir para ${WORLDS[next].title}</button>`:`<button class="btn pri" data-quiz="${w}">Tentar de novo</button>`}<button class="btn" data-tabgo="words">Revisar palavras</button></div></div>`;
+}
+
+/* ---------- my words ---------- */
+let wf={q:'',w:'all',only:true};
+function wordsHTML(){
+ const tot=Object.keys(S.learned).filter(i=>W[i]).length;
+ return `<div class="pg"><h2>Minhas palavras</h2><p class="muted" id="wCount"></p>
+ <input type="search" id="wQ" placeholder="Buscar em inglês ou português" value="${esc(wf.q)}" style="width:100%" aria-label="Buscar palavra">
+ <div class="chips" id="wChips"><button data-wf-only="1" aria-pressed="${wf.only}">Aprendidas (${tot})</button><button data-wf-only="0" aria-pressed="${!wf.only}">Todas</button><span class="sep"></span>${['all',...ORDER].map(w=>`<button data-wf-w="${w}" aria-pressed="${wf.w===w}">${w==='all'?'Todas as fases':WORLDS[w].title.replace('The ','')}</button>`).join('')}</div>
+ <div id="wList" class="wlist"></div></div>`;
+}
+function renderWords(){
+ const q=wf.q.trim().toLowerCase();
+ const ids=V.map(r=>r[0]).filter(i=>(!wf.only||S.learned[i])&&(wf.w==='all'||W[i].w===wf.w)&&(!q||W[i].en.toLowerCase().includes(q)||W[i].pt.toLowerCase().includes(q)));
+ if(wf.only) ids.sort((a,b)=>S.learned[b]-S.learned[a]);
+ $('#wCount').textContent= wf.only ? (ids.length? ids.length+' palavra'+(ids.length>1?'s':'')+' aprendida'+(ids.length>1?'s':'') : '') : ids.length+' palavras';
+ $('#wList').innerHTML= ids.length ? ids.map(i=>{ const lock=!isOpen(W[i].w);
+  return `<div class="wrow ${S.learned[i]?'ok':''}"><button class="say sm" data-say="${esc(W[i].en)}" data-clip="${i}" aria-label="Ouvir ${esc(W[i].en)}">${SPK}</button><button class="wtxt" ${lock?'disabled':''} data-word="${i}"><b>${esc(W[i].en)}</b><span>${esc(W[i].pt)} · ${esc(WORLDS[W[i].w].title.replace('The ',''))}</span></button>${S.learned[i]?'<i class="ck" aria-label="aprendida">✓</i>':''}</div>`; }).join('')
+  : `<div class="tip">${wf.only?'Você ainda não marcou palavras aqui. Toque num objeto e em "Já sei essa palavra".':'Nada encontrado.'}</div>`;
+}
+document.addEventListener('input',e=>{ if(e.target.id==='wQ'){ wf.q=e.target.value; renderWords(); } });
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-wf-only]'), w=e.target.closest('[data-wf-w]'), t=e.target.closest('[data-tabgo]');
+ if(o){ wf.only=o.dataset.wfOnly==='1'; document.querySelectorAll('[data-wf-only]').forEach(b=>b.setAttribute('aria-pressed',b===o)); renderWords(); }
+ if(w){ wf.w=w.dataset.wfW; document.querySelectorAll('[data-wf-w]').forEach(b=>b.setAttribute('aria-pressed',b===w)); renderWords(); }
+ if(t){ const b=document.querySelector(`#tabs [data-tab="${t.dataset.tabgo}"]`); if(b) b.click(); }
+});
 
 /* ---------- game ---------- */
 let game=null;
@@ -869,8 +1269,7 @@ function progressHTML(){
   <div><h3 style="font-size:20px">${pct>=1?'Meta de hoje batida!':'Meta de hoje: '+GOAL+' XP'}</h3><p class="muted" style="margin:4px 0 0">${pct>=1?'Volte amanhã para manter a sequência.':'Faltam '+(GOAL-done)+' XP. Uma rodada do jogo já resolve.'}</p></div></div>
  <div class="stats"><div><b>${curStreak()}</b><small>dias seguidos</small></div><div><b>${learned}</b><small>palavras aprendidas</small></div><div><b>${S.xp}</b><small>XP total</small></div></div>
  <h3 style="font-size:16px;margin-top:6px">Últimos 7 dias</h3><div class="week">${wk}</div>
- <h3 style="font-size:16px;margin-top:14px">The House</h3>${bars('house')}
- <h3 style="font-size:16px;margin-top:14px">The Office ${officeOpen()?'':'· bloqueado'}</h3>${bars('office')}
+ ${ORDER.map(w=>`<h3 style="font-size:16px;margin-top:14px">${WORLDS[w].title}${isOpen(w)?'':' · bloqueada'}</h3>${bars(w)}`).join('')}
  <h3 style="font-size:16px;margin-top:18px">Narrador</h3>
  <div class="tip" style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Alan, inglês britânico.</b> Todas as palavras e frases do app foram gravadas com ele e funcionam até sem internet. Frases novas da IA usam a voz do Claude ou do celular.</span><button class="say sm" type="button" data-say="sofa" data-clip="sofa" aria-label="Ouvir o narrador">${SPK}</button></div>
  <h3 style="font-size:16px;margin-top:18px">Lembrete diário</h3>
@@ -895,7 +1294,7 @@ function bindProgress(){
 }
 
 /* ---------- loop ---------- */
-function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function resize(){ document.documentElement.style.setProperty('--tabh',$('#tabs').offsetHeight+'px'); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
 setWorld(world); fly(room,true);
 const ease=t=>1-(1-t)**3;

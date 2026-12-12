@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>English House</title>
+<meta name="claude:search" content="Um app para aprender inglês explorando ambientes 3D em fases: uma casa com sala, cozinha, quarto e banheiro, e um escritório com mesas, sala de reunião, copa e recepção. Toque nos objetos ou na faixa de palavras para ouvir a pronúncia com narrador, ver a tradução em português, espanhol e francês e frases de exemplo. Inclui jogo de encontrar objetos, tradutor com IA, sequência diária e lembrete no calendário. Parecido com um app de idiomas tipo Duolingo.">
+<meta name="theme-color" content="#16302b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English House">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#16302b;--deep:#0f221e;--sheet:light-dark(#fffaf2,#1d2a27);--ink:light-dark(#1d2421,#f3efe6);--mute:light-dark(#5d6762,#a9b3ae);--line:light-dark(#e8e0d2,#33433f);--coral:#ff7a59;--butter:#ffd166;--sage:#9cc5a1;--chip:light-dark(#f3ece0,#26332f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;color:#f3efe6;z-index:5}
+header .t{flex:1;display:flex;align-items:center;gap:8px}
+header h1{font-size:21px}
+header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-family:Nunito}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:99px;padding:5px 11px;font-weight:800;font-size:15px}
+.pill b{font-family:Fredoka;font-weight:600}
+#rooms{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 8px;scrollbar-width:none;z-index:5}
+#rooms::-webkit-scrollbar{display:none}
+#rooms button{flex:none;background:rgba(255,255,255,.1);color:#f3efe6;border-radius:99px;padding:0 15px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px}
+#rooms button[aria-pressed=true]{background:var(--butter);color:#1d2421}
+#rooms small{opacity:.7;font-weight:600}
+</style>
+<div id="app">
+ <div>
+  <header>
+   <div class="t"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" id="logo"><path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/></svg><div><h1 id="wTitle">The House</h1><small id="wSub">Fase 1 · English House</small></div></div>
+   <span class="pill" title="Sequência de dias"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 3 3 3S9 4 8 0z" fill="#ff7a59"/></svg><b id="streak">0</b></span>
+   <span class="pill" title="Pontos (XP)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l2.3 5 5.7.6-4.3 3.8L13 15 8 12l-5 3 1.3-5.6L0 5.6 5.7 5z" fill="#ffd166"/></svg><b id="xp">0</b></span>
+  </header>
+  <nav id="rooms" aria-label="Cômodos"></nav>
+ </div>
+
+<style>
+#stage{position:relative;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.dot{pointer-events:auto;position:relative;width:16px;height:16px;border-radius:50%;background:var(--coral);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;display:grid;place-items:center;transition:width .2s,height .2s,border-radius .2s}
+.dot::before{content:"";position:absolute;inset:-14px}
+.dot.new::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--coral);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.dot.ok{background:#3c9a5f}
+.dot.ok i::before{content:"✓";color:#fff;font:800 9px/1 Nunito;font-style:normal}
+.dot.sel{width:auto;height:auto;border-radius:99px;padding:5px 10px;background:var(--coral);color:#fff;font:800 13px/1 Nunito,sans-serif;white-space:nowrap}
+.dot.sel i{display:none}
+.dot span{display:none}.dot.sel span{display:inline}
+.hide-dots .dot{display:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#f3efe6;font-family:Fredoka;font-size:20px;text-align:center;padding:20px}
+#hint{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);background:rgba(15,34,30,.85);color:#f3efe6;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:700;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+#tools{position:absolute;right:12px;top:8px;display:flex;flex-direction:column;gap:8px}
+#tools button{width:44px;height:44px;border-radius:14px;background:rgba(15,34,30,.75);color:#f3efe6;display:grid;place-items:center}
+#tools button[aria-pressed=false]{opacity:.55}
+#strip{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;padding:10px 12px 12px;scrollbar-width:none;background:linear-gradient(transparent,rgba(15,34,30,.85) 45%);scroll-snap-type:x proximity}
+#strip::-webkit-scrollbar{display:none}
+#strip button{flex:none;scroll-snap-align:start;background:#fffaf2;color:#1d2421;border-radius:14px;padding:0 13px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#strip button.ok{background:var(--sage)}
+#strip button.sel{background:var(--coral);color:#fff}
+#strip button i{width:8px;height:8px;border-radius:50%;background:var(--coral);flex:none}
+#strip button.ok i{background:#2e7d4f}#strip button.sel i{background:#fff}
+.gaming #strip,.gaming #hint{display:none}
+</style>
+ <main id="stage">
+  <div id="loading">Montando a casa…</div>
+  <div id="labels"></div>
+  <div id="tools">
+   <button id="tglDots" aria-pressed="true" title="Mostrar marcadores nos objetos"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="7" r="3" fill="currentColor"/><circle cx="14" cy="13" r="3" fill="currentColor"/></svg></button>
+   <button id="resetCam" title="Recentralizar"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="currentColor"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+  <div id="hint">Toque num objeto ou numa palavra</div>
+  <div id="strip" aria-label="Palavras deste cômodo"></div>
+ </main>
+
+<style>
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--deep);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:6}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;color:#a9b3ae;font-size:11.5px;font-weight:700;padding:6px 0}
+#tabs button[aria-current=page]{color:var(--butter)}
+#tabs svg{width:24px;height:24px}
+</style>
+ <nav id="tabs" aria-label="Seções">
+  <button data-tab="house" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>Explorar</button>
+  <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="2.2"/></svg>Fases</button>
+  <button data-tab="game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Jogo</button>
+  <button data-tab="translate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M8 3v2m3 0c-1 5-4 8-7 9m2-6c1 3 4 5 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 21 4.5-10L21 21m-7.5-3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tradutor</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12m6 8V6m6 14v-9m5 9H2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Progresso</button>
+ </nav>
+</div>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sheet);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:82dvh;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
+.sheet.open{transform:none}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.x{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.word{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-right:40px}
+.word h2{font-size:38px;color:var(--ink)}
+.say{width:48px;height:48px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none}
+.say.sm{width:40px;height:40px;min-height:40px;background:var(--chip);color:var(--coral)}
+.say.slow{background:var(--chip);color:var(--ink);font-size:12px;font-weight:800;width:auto;padding:0 12px;border-radius:99px;height:40px}
+.say.playing{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--coral) 30%,transparent)}}
+.us{color:var(--mute);font-size:14px;margin:4px 0 0}
+.note{background:color-mix(in srgb,var(--coral) 14%,var(--sheet));border-radius:12px;padding:8px 12px;font-size:14px;margin-top:10px}
+.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.tr div{background:var(--chip);border-radius:14px;padding:9px 11px}
+.tr small{display:block;color:var(--mute);font-size:12px;font-weight:800}
+.tr span{font-weight:700;font-size:15px}
+.tr .pt{grid-column:1/-1;background:color-mix(in srgb,var(--butter) 35%,var(--sheet))}
+.tr .pt span{font-size:20px;font-family:Fredoka}
+.ex{border-left:4px solid var(--coral);padding:4px 0 4px 12px;margin:10px 0;display:flex;gap:10px;align-items:flex-start}
+.ex p{margin:0}.ex .en{font-weight:700;font-size:17px}.ex .ptx{color:var(--mute);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 150px;border-radius:14px;padding:0 16px;font-weight:800;background:var(--chip);display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.btn.pri{background:var(--coral);color:#fff}
+.btn.done{background:var(--sage);color:#1d2421}
+.btn:disabled{opacity:.5}
+.tip{background:var(--chip);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px}
+.muted{color:var(--mute);font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section class="sheet" id="card" aria-label="Palavra" role="dialog">
+ <div class="grab"></div>
+ <button class="x" data-close aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 18 18"><path d="m3 3 12 12M15 3 3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <div class="word"><h2 id="cWord"></h2>
+  <button class="say" id="cSay" aria-label="Ouvir pronúncia"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8m2.5-10.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="say slow" id="cSlow">devagar</button>
+ </div>
+ <p class="us" id="cUs"></p>
+ <div id="cNote"></div>
+ <div class="tr"><div class="pt"><small>Português</small><span id="cPt"></span></div><div><small>Español</small><span id="cEs"></span></div><div><small>Français</small><span id="cFr"></span></div><div><small>Lugar</small><span id="cRoom"></span></div></div>
+ <h3 style="font-size:16px">Em uma frase</h3>
+ <div id="cEx"></div>
+ <div id="cAi"></div>
+ <div class="row">
+  <button class="btn" id="cMore"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l1.8 5.2L16 8l-5.2 1.8L9 15l-1.8-5.2L2 8l5.2-1.8z" fill="currentColor"/></svg>Mais frases com IA</button>
+  <button class="btn pri" id="cLearn">Já sei essa palavra</button>
+ </div>
+ <p class="muted" id="cClaude" style="display:none;margin:12px 0 0">Quer mais frases com IA? <a href="https://claude.ai/artifact/DKyJNwoxZSWoL7q7VyMzAv" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">Abrir no Claude</a></p>
+</section>
+
+<section class="sheet" id="panel" role="dialog" aria-label="Painel">
+ <div class="grab"></div>
+ <button class="x" data-close aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 18 18"><path d="m3 3 12 12M15 3 3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <div id="panelBody"></div>
+</section>
+
+<style>
+#quest{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 108px);z-index:15;max-width:520px;margin:0 auto;background:var(--sheet);color:var(--ink);border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;align-items:center;gap:12px}
+#quest.on{display:flex}
+#quest .q{flex:1}
+#quest small{color:var(--mute);font-weight:800;font-size:12px}
+#quest h3{font-size:26px}
+#quest .bar{height:6px;background:var(--chip);border-radius:9px;margin-top:6px;overflow:hidden}
+#quest .bar i{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+#quest.good{animation:pop .4s}#quest.bad{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-20px);opacity:0;z-index:30;background:var(--butter);color:#1d2421;font-weight:800;padding:9px 16px;border-radius:99px;transition:.25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pg h2{font-size:28px;margin-bottom:4px}
+.goal{display:flex;gap:16px;align-items:center;margin:14px 0}
+.ring{width:96px;height:96px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--chip);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-family:Fredoka;font-size:26px;font-weight:600}
+.stats small{color:var(--mute);font-weight:700;font-size:12px}
+.rbar{margin:8px 0}
+.rbar div{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.rbar span{display:block;height:10px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:4px}
+.rbar i{display:block;height:100%;background:var(--sage);border-radius:9px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.week div{text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
+.week i{display:block;height:34px;border-radius:10px;background:var(--chip);margin-bottom:4px}
+.week i.on{background:var(--coral)}
+.field{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px}
+textarea{width:100%;resize:vertical;min-height:110px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.words button{background:var(--chip);border-radius:99px;padding:0 12px;min-height:36px;font-weight:700;font-size:14px}
+.out{background:var(--chip);border-radius:16px;padding:14px;margin-top:12px}
+.out .big{font-size:20px;font-weight:800;font-family:Fredoka;display:flex;gap:10px;align-items:flex-start}
+.out ul{margin:6px 0 0;padding-left:20px}
+.voices{display:grid;gap:8px;margin-top:8px}
+.voices label{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:14px;padding:6px 8px 6px 12px;font-weight:700;min-height:52px;cursor:pointer}
+.voices input{min-height:0;width:20px;height:20px;accent-color:var(--coral)}
+.voices label span{flex:1}
+.voices small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.lvl{display:grid;gap:12px;margin-top:12px}
+.lv{display:flex;gap:14px;align-items:center;border-radius:20px;padding:14px;background:var(--chip);text-align:left;width:100%}
+.lv svg{flex:none}
+.lv b{font-family:Fredoka;font-weight:600;font-size:19px;display:block}
+.lv small{color:var(--mute);font-weight:700;font-size:13px;display:block}
+.lv .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.lv .bar i{display:block;height:100%;background:var(--sage)}
+.lv.cur{outline:3px solid var(--butter)}
+.lv.lock{opacity:.75}
+.lv .go{margin-left:auto;font-weight:800;color:var(--coral);white-space:nowrap}
+</style>
+<div id="quest" aria-live="polite"><div class="q"><small id="qNum">ENCONTRE</small><h3 id="qWord"></h3><div class="bar"><i id="qBar"></i></div></div>
+ <button class="say sm" id="qSay" aria-label="Ouvir"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+ <button class="say sm" id="qQuit" aria-label="Sair do jogo"><svg width="16" height="16" viewBox="0 0 18 18"><path d="m3 3 12 12M15 3 3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</div>
+<div id="toast"></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const APP_URL = 'https://claude.ai/artifact/DKyJNwoxZSWoL7q7VyMzAv';
+const UNLOCK_OFFICE = 10;
+const PWA = true;
+const AUDIO_BASE = 'audio/';
+
+/* ---------- worlds & rooms ---------- */
+const WORLDS = {
+ house:{n:1,title:'The House',pt:'A casa',rooms:['L','K','B','W']},
+ office:{n:2,title:'The Office',pt:'O escritório',rooms:['D','M','C','R']}
+};
+const ROOMS = {
+ L:{w:'house',name:'Sala',en:'Living room',c:[-4,3]},
+ K:{w:'house',name:'Cozinha',en:'Kitchen',c:[4,3]},
+ B:{w:'house',name:'Quarto',en:'Bedroom',c:[-4,-3]},
+ W:{w:'house',name:'Banheiro',en:'Bathroom',c:[4,-3]},
+ D:{w:'office',name:'Mesas',en:'Open-plan office',c:[-4,3]},
+ M:{w:'office',name:'Reunião',en:'Meeting room',c:[4,3]},
+ C:{w:'office',name:'Copa',en:'Break room',c:[-4,-3]},
+ R:{w:'office',name:'Recepção',en:'Reception',c:[4,-3]}
+};
+/* id, room, en, us, pt, es, fr, example en, example pt, note (pt) */
+const VH = [
+['sofa','L','sofa','couch','sofá','sofá','canapé','Let’s sit on the sofa and watch a film.','Vamos sentar no sofá e ver um filme.'],
+['cushion','L','cushion','throw pillow','almofada','cojín','coussin','Can you pass me that cushion?','Você pode me passar aquela almofada?'],
+['coffeetable','L','coffee table','','mesa de centro','mesa de centro','table basse','I left my keys on the coffee table.','Deixei minhas chaves na mesa de centro.'],
+['remote','L','remote control','remote','controle remoto','mando a distancia','télécommande','Where’s the remote control? I can’t find it anywhere.','Cadê o controle remoto? Não acho em lugar nenhum.'],
+['rug','L','rug','','tapete','alfombra','tapis','Take your shoes off before you step on the rug.','Tire os sapatos antes de pisar no tapete.'],
+['tv','L','TV','television','televisão / TV','televisión','télévision','Could you turn the TV down a bit?','Você pode abaixar um pouco a TV?'],
+['armchair','L','armchair','','poltrona','sillón','fauteuil','My granddad always falls asleep in his armchair.','Meu avô sempre dorme na poltrona dele.'],
+['bookshelf','L','bookshelf','bookcase','estante de livros','estantería','bibliothèque','I need a bigger bookshelf for all my books.','Preciso de uma estante maior para todos os meus livros.'],
+['book','L','book','','livro','libro','livre','I’m reading a really good book at the moment.','Estou lendo um livro muito bom no momento.'],
+['lamp','L','floor lamp','','luminária de chão','lámpara de pie','lampadaire','Switch on the floor lamp, it’s getting dark.','Liga a luminária, está escurecendo.'],
+['plant','L','plant','houseplant','planta','planta','plante','Don’t forget to water the plant this week.','Não esqueça de regar a planta esta semana.'],
+['window','L','window','','janela','ventana','fenêtre','Can you open the window? It’s quite warm in here.','Pode abrir a janela? Está bem quente aqui.'],
+['curtains','L','curtains','drapes','cortinas','cortinas','rideaux','Close the curtains, the sun is in my eyes.','Fecha as cortinas, o sol está no meu olho.'],
+['picture','L','picture frame','','quadro / porta-retrato','marco de fotos','cadre photo','That picture frame has a photo of my family.','Aquele quadro tem uma foto da minha família.'],
+['clock','L','wall clock','','relógio de parede','reloj de pared','horloge murale','The wall clock is five minutes fast.','O relógio de parede está cinco minutos adiantado.'],
+['vase','L','vase','','vaso de flores','jarrón','vase','She put the flowers in a vase with some water.','Ela colocou as flores num vaso com água.'],
+['speaker','L','speaker','','caixa de som','altavoz','enceinte','Connect your phone to the speaker and play some music.','Conecta o celular na caixa de som e põe uma música.'],
+['counter','K','worktop','countertop','bancada','encimera','plan de travail','Put the shopping bags on the worktop.','Coloca as sacolas de compras na bancada.'],
+['sink','K','sink','','pia','fregadero','évier','The sink is full of dirty dishes.','A pia está cheia de louça suja.'],
+['tap','K','tap','faucet','torneira','grifo','robinet','Don’t leave the tap running.','Não deixe a torneira aberta.'],
+['cooker','K','cooker','stove','fogão','cocina / fogón','cuisinière','The soup is on the cooker, help yourself.','A sopa está no fogão, pode se servir.'],
+['oven','K','oven','','forno','horno','four','Preheat the oven to 180 degrees.','Preaqueça o forno a 180 graus.'],
+['pan','K','frying pan','skillet','frigideira','sartén','poêle','Heat some oil in the frying pan.','Esquente um pouco de óleo na frigideira.'],
+['kettle','K','kettle','','chaleira elétrica','hervidor','bouilloire','I’ll put the kettle on. Do you want a cup of tea?','Vou ligar a chaleira. Quer uma xícara de chá?'],
+['toaster','K','toaster','','torradeira','tostadora','grille-pain','The toaster burnt my bread again.','A torradeira queimou meu pão de novo.'],
+['cupboard','K','cupboard','cabinet','armário','armario','placard','The glasses are in the cupboard above the sink.','Os copos estão no armário em cima da pia.'],
+['microwave','K','microwave','','micro-ondas','microondas','micro-ondes','Heat it up in the microwave for two minutes.','Esquenta no micro-ondas por dois minutos.'],
+['fridge','K','fridge','refrigerator','geladeira','nevera','frigo','There’s some milk in the fridge.','Tem leite na geladeira.'],
+['table','K','kitchen table','','mesa da cozinha','mesa de cocina','table de cuisine','We have breakfast at the kitchen table.','A gente toma café da manhã na mesa da cozinha.'],
+['chair','K','chair','','cadeira','silla','chaise','Pull up a chair and join us.','Puxa uma cadeira e senta com a gente.'],
+['plate','K','plate','','prato','plato','assiette','Can I have another plate, please?','Pode me dar outro prato, por favor?'],
+['mug','K','mug','','caneca','taza','mug','I drink coffee from my favourite mug every morning.','Tomo café na minha caneca favorita toda manhã.'],
+['fruitbowl','K','fruit bowl','','fruteira','frutero','corbeille à fruits','Grab an apple from the fruit bowl.','Pega uma maçã da fruteira.'],
+['bin','K','bin','trash can','lixeira','cubo de basura','poubelle','Can you take the bin out tonight?','Você pode pôr o lixo pra fora hoje à noite?'],
+['bed','B','bed','','cama','cama','lit','I’m so tired, I’m going to bed.','Estou muito cansado, vou pra cama.'],
+['duvet','B','duvet','comforter','edredom','edredón','couette','It’s freezing. I need a thicker duvet.','Está congelando. Preciso de um edredom mais grosso.'],
+['pillow','B','pillow','','travesseiro','almohada','oreiller','I can’t sleep without my own pillow.','Não consigo dormir sem o meu travesseiro.'],
+['nightstand','B','bedside table','nightstand','criado-mudo','mesita de noche','table de chevet','I keep my phone on the bedside table.','Deixo meu celular no criado-mudo.'],
+['alarm','B','alarm clock','','despertador','despertador','réveil','My alarm clock goes off at seven.','Meu despertador toca às sete.'],
+['bedlamp','B','bedside lamp','','abajur','lámpara de mesita','lampe de chevet','Turn off the bedside lamp, I want to sleep.','Apaga o abajur, quero dormir.'],
+['wardrobe','B','wardrobe','closet','guarda-roupa','armario','armoire','Hang your coat in the wardrobe.','Pendura seu casaco no guarda-roupa.'],
+['drawers','B','chest of drawers','dresser','cômoda','cómoda','commode','My socks are in the top drawer of the chest of drawers.','Minhas meias estão na gaveta de cima da cômoda.'],
+['mirror','B','mirror','','espelho','espejo','miroir','He looked in the mirror before leaving.','Ele se olhou no espelho antes de sair.'],
+['desk','B','desk','','escrivaninha','escritorio','bureau','I study at my desk every evening.','Eu estudo na escrivaninha toda noite.'],
+['laptop','B','laptop','','notebook','portátil','ordinateur portable','My laptop battery is almost dead.','A bateria do meu notebook está quase acabando.'],
+['deskchair','B','desk chair','','cadeira de escritório','silla de escritorio','chaise de bureau','This desk chair is really comfortable.','Essa cadeira de escritório é muito confortável.'],
+['slippers','B','slippers','','pantufas','zapatillas','chaussons','Put your slippers on, the floor is cold.','Coloca as pantufas, o chão está frio.'],
+['laundry','B','laundry basket','laundry hamper','cesto de roupa suja','cesto de la ropa','panier à linge','Throw your dirty clothes in the laundry basket.','Joga as roupas sujas no cesto.'],
+['bath','W','bath','bathtub','banheira','bañera','baignoire','I’m going to have a hot bath and relax.','Vou tomar um banho de banheira quente e relaxar.'],
+['shower','W','shower','','chuveiro / box','ducha','douche','I usually have a quick shower in the morning.','Normalmente tomo um banho rápido de manhã.'],
+['toilet','W','toilet','','vaso sanitário','inodoro','toilettes','Don’t forget to flush the toilet.','Não esqueça de dar descarga.'],
+['tp','W','toilet roll','toilet paper','papel higiênico','papel higiénico','papier toilette','We’ve run out of toilet roll!','Acabou o papel higiênico!'],
+['basin','W','washbasin','bathroom sink','pia do banheiro','lavabo','lavabo','Wash your hands in the washbasin.','Lave as mãos na pia do banheiro.'],
+['cabinet','W','bathroom cabinet','medicine cabinet','armário do banheiro','armario del baño','armoire de toilette','The plasters are in the bathroom cabinet.','Os curativos estão no armário do banheiro.'],
+['toothbrush','W','toothbrush','','escova de dentes','cepillo de dientes','brosse à dents','You should change your toothbrush every three months.','Você deveria trocar a escova de dentes a cada três meses.'],
+['toothpaste','W','toothpaste','','pasta de dente','pasta de dientes','dentifrice','Squeeze the toothpaste from the bottom.','Aperta a pasta de dente por baixo.'],
+['soap','W','soap','','sabonete','jabón','savon','Wash your hands with soap and water.','Lave as mãos com água e sabonete.'],
+['towel','W','towel','','toalha','toalla','serviette','Can you grab me a clean towel?','Pode pegar uma toalha limpa pra mim?'],
+['washer','W','washing machine','washer','máquina de lavar','lavadora','machine à laver','I’ll put a wash on in the washing machine.','Vou colocar uma roupa pra lavar na máquina.'],
+['bathmat','W','bath mat','','tapete de banheiro','alfombrilla de baño','tapis de bain','Step on the bath mat so the floor doesn’t get wet.','Pisa no tapete pra não molhar o chão.'],
+['scales','W','scales','scale','balança','báscula','balance','Can you check the weight of this bag on the scales?','Pode ver o peso dessa mala na balança?']
+];
+const VO = [
+['o_desk','D','desk','','mesa de trabalho','escritorio','bureau','We hot-desk here, so nobody has their own desk.','Aqui é hot-desking, então ninguém tem mesa fixa.','Hot-desking: cada dia você senta numa mesa livre.'],
+['o_monitor','D','monitor','screen','monitor','monitor','écran','I work with two monitors, it saves me loads of time.','Trabalho com dois monitores, me economiza muito tempo.'],
+['o_keyboard','D','keyboard','','teclado','teclado','clavier','This keyboard has a UK layout, so the @ key is in a different place.','Esse teclado tem layout britânico, então o @ fica em outro lugar.'],
+['o_mouse','D','mouse','','mouse','ratón','souris','My mouse stopped working. Can I borrow yours?','Meu mouse parou de funcionar. Posso pegar o seu emprestado?'],
+['o_headset','D','headset','','fone com microfone','auriculares','casque','Put your headset on, the call starts in two minutes.','Coloca o fone, a call começa em dois minutos.'],
+['o_notebook','D','notebook','','caderno','cuaderno','carnet','I always take notes in my notebook during meetings.','Sempre anoto no caderno durante as reuniões.','Falso amigo: notebook em inglês é caderno. Computador portátil é laptop.'],
+['o_pen','D','pen','','caneta','bolígrafo','stylo','Have you got a pen I could borrow?','Você tem uma caneta pra me emprestar?'],
+['o_sticky','D','sticky notes','Post-its','post-its','notas adhesivas','post-it','Let’s write our ideas on sticky notes.','Vamos escrever nossas ideias em post-its.'],
+['o_stapler','D','stapler','','grampeador','grapadora','agrafeuse','The stapler has run out of staples.','O grampeador ficou sem grampos.'],
+['o_phone','D','desk phone','','telefone fixo','teléfono fijo','téléphone de bureau','Your desk phone is ringing. Shall I answer it?','Seu telefone está tocando. Quer que eu atenda?'],
+['o_chair','D','office chair','','cadeira giratória','silla de oficina','fauteuil de bureau','Adjust your office chair so your back is straight.','Ajuste a cadeira pra ficar com as costas retas.'],
+['o_printer','D','printer','','impressora','impresora','imprimante','The printer is jammed again.','A impressora travou de novo.','Jammed = com papel preso/travado.'],
+['o_filing','D','filing cabinet','','arquivo (móvel)','archivador','classeur','The old contracts are in the filing cabinet.','Os contratos antigos estão no arquivo.'],
+['o_basket','D','wastepaper basket','wastebasket','cesto de lixo','papelera','corbeille à papier','Throw the old drafts in the wastepaper basket.','Joga os rascunhos velhos no cesto de lixo.'],
+['o_backpack','D','backpack','rucksack','mochila','mochila','sac à dos','I carry my laptop to work in my backpack.','Levo o notebook pro trabalho na mochila.','Na Irlanda você também ouve rucksack.'],
+['o_ctable','M','conference table','','mesa de reunião','mesa de reuniones','table de conférence','Everyone gathered around the conference table.','Todo mundo se reuniu em volta da mesa de reunião.'],
+['o_projector','M','projector','','projetor','proyector','vidéoprojecteur','Can someone turn on the projector?','Alguém pode ligar o projetor?'],
+['o_screen','M','projector screen','','tela de projeção','pantalla','écran de projection','Could you pull down the projector screen, please?','Você pode abaixar a tela de projeção, por favor?'],
+['o_whiteboard','M','whiteboard','','quadro branco','pizarra blanca','tableau blanc','Let’s map out the campaign on the whiteboard.','Vamos desenhar a campanha no quadro branco.'],
+['o_marker','M','marker pen','marker','pincel atômico','rotulador','marqueur','This marker pen has dried out.','Esse pincel secou.'],
+['o_flip','M','flip chart','','flip chart','rotafolio','tableau à feuilles','She sketched the timeline on the flip chart.','Ela desenhou o cronograma no flip chart.'],
+['o_cphone','M','conference phone','speakerphone','viva-voz da sala','teléfono de conferencia','téléphone de conférence','We can dial in to the client call on the conference phone.','Dá pra entrar na call com o cliente pelo viva-voz da sala.'],
+['o_jug','M','water jug','pitcher','jarra de água','jarra','carafe','There’s a water jug on the table if you’re thirsty.','Tem uma jarra de água na mesa se você estiver com sede.'],
+['o_glass','M','glass','','copo (de vidro)','vaso','verre','Can I get you a glass of water?','Posso te trazer um copo d’água?','Glass é copo de vidro; cup é xícara ou copo descartável.'],
+['o_calendar','M','wall calendar','','calendário de parede','calendario de pared','calendrier mural','The launch date is marked on the wall calendar.','A data do lançamento está marcada no calendário.'],
+['o_agenda','M','agenda','','pauta da reunião','orden del día','ordre du jour','What’s on the agenda for today’s meeting?','Qual é a pauta da reunião de hoje?','Falso amigo: agenda é a pauta. Agenda pessoal é diary (UK) ou planner.'],
+['o_coffee','C','coffee machine','','máquina de café','cafetera','machine à café','Let’s grab a coffee from the coffee machine.','Vamos pegar um café na máquina.'],
+['o_vending','C','vending machine','','máquina de lanches','máquina expendedora','distributeur automatique','The vending machine ate my coins!','A máquina engoliu minhas moedas!'],
+['o_cooler','C','water cooler','','bebedouro','dispensador de agua','fontaine à eau','We had a quick chat by the water cooler.','A gente bateu um papo rápido no bebedouro.','Water cooler chat = papo de corredor no trabalho.'],
+['o_dish','C','dishwasher','','lava-louças','lavavajillas','lave-vaisselle','Please put your mug in the dishwasher.','Por favor, coloque sua caneca na lava-louças.'],
+['o_beanbag','C','beanbag','','puff','puf','pouf','I like to relax on the beanbag during my break.','Gosto de relaxar no puff no intervalo.'],
+['o_notice','C','noticeboard','bulletin board','mural de avisos','tablón de anuncios','panneau d’affichage','The Christmas party details are on the noticeboard.','Os detalhes da festa de Natal estão no mural.'],
+['o_lunch','C','lunchbox','','marmita','fiambrera','boîte à repas','I bring a lunchbox to work to save money.','Levo marmita pro trabalho pra economizar.'],
+['o_cups','C','paper cups','','copos de papel','vasos de papel','gobelets en carton','We’ve run out of paper cups again.','Acabaram os copos de papel de novo.'],
+['o_biscuits','C','biscuits','cookies','biscoitos','galletas','biscuits','Help yourself to biscuits, they’re next to the kettle.','Pode pegar biscoitos, estão do lado da chaleira.','Na Irlanda e no Reino Unido, cookie quase sempre se chama biscuit.'],
+['o_foosball','C','table football','foosball','pebolim','futbolín','baby-foot','Fancy a game of table football after lunch?','Bora uma partida de pebolim depois do almoço?','Fancy...? = Tá a fim de...? Muito usado na Irlanda.'],
+['o_reception','R','reception desk','front desk','recepção','recepción','accueil','Please sign in at the reception desk.','Por favor, faça o registro na recepção.'],
+['o_logo','R','company logo','','logo da empresa','logotipo','logo de l’entreprise','We’re refreshing the company logo this year.','Vamos atualizar o logo da empresa este ano.'],
+['o_lift','R','lift','elevator','elevador','ascensor','ascenseur','Take the lift to the first floor.','Pega o elevador até o primeiro andar.','Na Irlanda, ground floor é o térreo e first floor é o 1º andar.'],
+['o_badge','R','visitor badge','','crachá de visitante','acreditación','badge visiteur','Please wear your visitor badge at all times.','Use o crachá de visitante o tempo todo.'],
+['o_waiting','R','waiting area','','área de espera','sala de espera','salle d’attente','Take a seat in the waiting area, she’ll be down in a minute.','Sente na área de espera, ela já desce.'],
+['o_magazines','R','magazines','','revistas','revistas','magazines','Feel free to read the magazines while you wait.','Fique à vontade para ler as revistas enquanto espera.'],
+['o_coat','R','coat stand','coat rack','cabideiro','perchero','portemanteau','Hang your jacket on the coat stand.','Pendura a jaqueta no cabideiro.'],
+['o_umbrella','R','umbrella stand','','porta-guarda-chuva','paragüero','porte-parapluies','Leave your wet umbrella in the umbrella stand.','Deixa o guarda-chuva molhado no porta-guarda-chuva.'],
+['o_fire','R','fire extinguisher','','extintor','extintor','extincteur','Do you know where the fire extinguisher is?','Você sabe onde fica o extintor?'],
+['o_exit','R','exit sign','','placa de saída','señal de salida','panneau de sortie','Follow the exit signs to leave the building.','Siga as placas de saída para sair do prédio.'],
+['o_parcel','R','parcel','package','encomenda','paquete','colis','A parcel arrived for you at reception.','Chegou uma encomenda pra você na recepção.']
+];
+const V = VH.concat(VO);
+const W = {}; V.forEach(r=>W[r[0]]={id:r[0],room:r[1],w:ROOMS[r[1]].w,en:r[2],us:r[3],pt:r[4],es:r[5],fr:r[6],exEn:r[7],exPt:r[8],note:r[9]||''});
+const idsOf = (pred) => V.filter(r=>pred(W[r[0]])).map(r=>r[0]);
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = (d=new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayShift = n => { const d=new Date(); d.setDate(d.getDate()+n); return today(d); };
+let toastT; function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),2000); }
+
+/* ---------- capabilities ---------- */
+const cap = {sample:null,tts:null,downloads:null};
+const use = n => (window.claude && window.claude.use) ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
+use('sample').then(s=>{cap.sample=s; refreshAi();});
+use('tts').then(t=>{cap.tts=t; if(t&&t.onState) t.onState(({state})=>{ if(state!=='speaking') setPlaying(null); }); });
+use('downloads').then(d=>{cap.downloads=d;});
+
+/* ---------- progress state ---------- */
+const KEY='englishHouse.v1';
+let S = {learned:{},seen:{},xp:0,streak:0,lastDay:'',days:{},remind:'19:00',voice:'rounded',world:'house'};
+try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j) S=Object.assign(S,j); }catch(e){}
+let dbDoc=null, dbReady=false, saveT;
+function save(){
+ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
+ if(dbDoc && dbReady){ clearTimeout(saveT); saveT=setTimeout(()=>{ dbDoc.set(JSON.parse(JSON.stringify(S))).catch(()=>{}); },800); }
+}
+function merge(a,b){
+ const o={...b,...a}; o.learned={...b.learned,...a.learned}; o.seen={...b.seen,...a.seen};
+ o.xp=Math.max(a.xp||0,b.xp||0); o.days={...b.days}; for(const k in a.days) o.days[k]=Math.max(a.days[k]||0,o.days[k]||0);
+ if((b.lastDay||'')>(a.lastDay||'')){o.lastDay=b.lastDay;o.streak=b.streak;} else if(b.lastDay===a.lastDay){o.streak=Math.max(a.streak||0,b.streak||0);}
+ return o;
+}
+(async()=>{
+ const [db,user]=await Promise.all([use('db'),use('user')]);
+ if(!db||!user) return;
+ let id; try{ id=await user.id(); }catch(e){ return; }
+ if(!id) return;
+ dbDoc=db.doc('data/users/'+id+'/progress');
+ try{
+  const snap=await dbDoc.get();
+  if(snap.exists){ S=merge(S,snap.data()); dbReady=true; save(); renderTop(); refreshMarks(); }
+  else if(!(snap.metadata&&snap.metadata.fromCache)){ dbReady=true; save(); }
+ }catch(e){}
+})();
+const curStreak = () => (S.lastDay===today()||S.lastDay===dayShift(-1)) ? S.streak : 0;
+function addXP(n,why){
+ const t=today();
+ if(S.lastDay!==t){ S.streak=(S.lastDay===dayShift(-1))?(S.streak||0)+1:1; S.lastDay=t; }
+ S.days[t]=(S.days[t]||0)+n; S.xp+=n; save(); renderTop();
+ if(why) toast('+'+n+' XP · '+why);
+}
+const GOAL=30;
+function renderTop(){ $('#streak').textContent=curStreak(); $('#xp').textContent=S.xp; }
+renderTop();
+const learnedIn = w => idsOf(x=>x.w===w&&S.learned[x.id]).length;
+const officeOpen = () => S.unlockedOffice || learnedIn('house')>=UNLOCK_OFFICE;
+
+/* ---------- speech: Claude narrator first, device male voice as backup ---------- */
+const VOICES=[['rounded','Narrador 1','grave e calmo'],['buttery','Narrador 2','suave'],['glassy','Narrador 3','claro'],['airy','Narrador 4','leve'],['device','Voz do celular','voz masculina inglesa do aparelho']];
+let ttsBroken=false, playingBtn=null, devVoice=null;
+function findDeviceVoice(){
+ try{ const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); if(!vs.length) return null;
+  const male=/daniel|arthur|oliver|george|rishi|aaron|fred|tom\b|male|james|guy|ryan|thomas|alex|liam|connor|reed|eddy|rocko|gordon/i, fem=/female|samantha|karen|moira|serena|kate|susan|victoria|fiona|tessa|martha|catherine/i;
+  return vs.find(v=>/en[-_](IE|GB)/i.test(v.lang)&&male.test(v.name)) || vs.find(v=>male.test(v.name)) || vs.find(v=>/en[-_](IE|GB)/i.test(v.lang)&&!fem.test(v.name)) || vs.find(v=>!fem.test(v.name)) || vs[0];
+ }catch(e){ return null; }
+}
+try{ devVoice=findDeviceVoice(); speechSynthesis.onvoiceschanged=()=>{ devVoice=findDeviceVoice(); }; }catch(e){}
+function setPlaying(btn){ if(playingBtn) playingBtn.classList.remove('playing'); playingBtn=btn||null; if(btn) btn.classList.add('playing'); }
+function deviceSay(text,slow,btn){
+ try{ if(!('speechSynthesis' in window)) throw 0; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text);
+  if(!devVoice) devVoice=findDeviceVoice(); if(devVoice){ u.voice=devVoice; u.lang=devVoice.lang; } else u.lang='en-GB';
+  u.rate=slow?0.7:0.95; u.pitch=0.85; setPlaying(btn); u.onend=u.onerror=()=>setPlaying(null); speechSynthesis.speak(u); return true;
+ }catch(e){ setPlaying(null); return false; }
+}
+let curAudio=null;
+function playClip(clip,slow,btn){
+ try{ if(curAudio){ curAudio.pause(); curAudio=null; } try{ speechSynthesis.cancel(); }catch(e){}
+  const a=new Audio(AUDIO_BASE+clip+'.mp3'); a.playbackRate=slow?0.75:1; a.preservesPitch=true; curAudio=a; setPlaying(btn);
+  a.onended=()=>{ if(curAudio===a) setPlaying(null); };
+  const p=a.play(); if(p&&p.catch) p.catch(()=>{ setPlaying(null); toast('Toque de novo para ouvir'); });
+  return true; }catch(e){ return false; }
+}
+function speak(text,slow,btn,clip){
+ if(clip && playClip(clip,slow,btn)) return;
+ if(!text) return;
+ const useClaude = cap.tts && !ttsBroken && S.voice!=='device';
+ if(!useClaude){ if(!deviceSay(text,slow,btn)) toast('Áudio indisponível neste aparelho'); return; }
+ setPlaying(btn);
+ cap.tts.speak(text,{language:'en',rate:slow?0.72:0.95,voice:S.voice||'rounded'}).then(()=>setPlaying(null)).catch(e=>{
+  setPlaying(null); const c=e&&e.code;
+  if(c==='rate_limited'||c==='busy'){ toast('Um instante e toque de novo'); return; }
+  if(c==='viewer_stopped'||c==='replaced'||c==='interrupted') return;
+  ttsBroken=true; if(c==='not_granted') cap.tts=null;
+  if(!deviceSay(text,slow,btn)) toast('Toque de novo para ouvir');
+ });
+}
+
+/* ---------- 3D scene ---------- */
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const labelR=new CSS2DRenderer({element:$('#labels')});
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,0.1,200);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.46; controls.minDistance=4; controls.maxDistance=40; controls.screenSpacePanning=false;
+scene.add(new THREE.HemisphereLight(0xfff6e8,0x2c4a42,1.6));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.2); sun.position.set(10,18,12); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:50}); scene.add(sun);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:o.r??.75,metalness:o.m??0,transparent:o.t!==undefined,opacity:o.t??1});
+let G=null; /* group being built */
+function add(g,geo,c,x,y,z,o){ const m=new THREE.Mesh(geo,M(c,o)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; g.add(m); return m; }
+const B=(g,w,h,d,c,x,y,z,o)=>add(g,new THREE.BoxGeometry(w,h,d),c,x,y,z,o);
+const C=(g,rt,rb,h,c,x,y,z,o,s=20)=>add(g,new THREE.CylinderGeometry(rt,rb,h,s),c,x,y,z,o);
+const Sph=(g,r,c,x,y,z,o)=>add(g,new THREE.SphereGeometry(r,16,12),c,x,y,z,o);
+const wood=0x8b5a2b, dark=0x2b2b2b, white=0xf7f5f0, steel=0xc9cfd3;
+
+const base=new THREE.Mesh(new THREE.BoxGeometry(17.2,0.4,13.2),M(0x0f221e)); base.position.y=-0.21; base.receiveShadow=true; scene.add(base);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(30,48),M(0x1d3d36)); ground.rotation.x=-Math.PI/2; ground.position.y=-0.42; ground.receiveShadow=true; scene.add(ground);
+
+const WG={}, walls={}, pickables={}, groups={}, marks={};
+function floors(w,cols,tiles){
+ for(const k of WORLDS[w].rooms){ const [cx,cz]=ROOMS[k].c; const f=new THREE.Mesh(new THREE.BoxGeometry(8,0.05,6),M(cols[k])); f.position.set(cx,-0.025,cz); f.receiveShadow=true; WG[w].add(f);
+  if(tiles[k]) for(let i=0;i<8;i++)for(let j=0;j<6;j++) if((i+j)%2){ const t=new THREE.Mesh(new THREE.BoxGeometry(1,0.052,1),M(tiles[k])); t.position.set(cx-3.5+i,-0.024,cz-2.5+j); t.receiveShadow=true; WG[w].add(t);} }
+}
+const H=2.6, T=0.16;
+function wall(w,axis,pos,from,to,gaps=[],col=0xf4ede1,baseOp=1){
+ let segs=[[from,to]];
+ gaps.forEach(([c,gw])=>{ segs=segs.flatMap(([a,b])=>(c-gw/2>a&&c+gw/2<b)?[[a,c-gw/2],[c+gw/2,b]]:[[a,b]]); });
+ segs.forEach(([a,b])=>{ const len=b-a, mid=(a+b)/2;
+  const m=new THREE.Mesh(axis==='z'?new THREE.BoxGeometry(len,H,T):new THREE.BoxGeometry(T,H,len),M(col,{t:baseOp,r:baseOp<1?.1:.75}));
+  if(axis==='z') m.position.set(mid,H/2,pos); else m.position.set(pos,H/2,mid);
+  m.castShadow=baseOp>=1; m.receiveShadow=true; WG[w].add(m); walls[w].push({m,axis,pos,o:baseOp,b:baseOp}); });
+}
+function item(id,x,z,ry,build){
+ const w=W[id], [cx,cz]=ROOMS[w.room].c, g=new THREE.Group();
+ build(g); g.position.set(cx+x,0,cz+z); g.rotation.y=ry||0; WG[w.w].add(g);
+ (groups[id]=groups[id]||[]).push(g);
+ g.traverse(o=>{ if(o.isMesh){ o.userData.id=id; pickables[w.w].push(o);} });
+}
+function deco(room,x,z,ry,build){ const [cx,cz]=ROOMS[room].c, g=new THREE.Group(); build(g); g.position.set(cx+x,0,cz+z); g.rotation.y=ry||0; WG[ROOMS[room].w].add(g); }
+function addMark(id){
+ const g=groups[id][0], box=new THREE.Box3().setFromObject(g), el=document.createElement('div');
+ el.className='dot'; el.dataset.id=id; el.innerHTML='<i></i><span></span>'; el.querySelector('span').textContent=W[id].en;
+ el.addEventListener('click',e=>{ e.stopPropagation(); pick(id); });
+ const o=new CSS2DObject(el); o.position.set((box.min.x+box.max.x)/2,box.max.y+0.12,(box.min.z+box.max.z)/2); o.center.set(.5,1);
+ WG[W[id].w].add(o); marks[id]={o,el};
+}
+function startWorld(w){ WG[w]=new THREE.Group(); walls[w]=[]; pickables[w]=[]; scene.add(WG[w]); }
+
+/* ===== WORLD 1: THE HOUSE ===== */
+startWorld('house');
+floors('house',{L:0xc9935a,K:0xe8e2d4,B:0xb98a6a,W:0xcfe3e6},{K:0xd8cfbd,W:0xb7d3d7});
+wall('house','z',-6,-8,8); wall('house','z',6,-8,8); wall('house','x',-8,-6,6); wall('house','x',8,-6,6);
+wall('house','z',0,-8,8,[[-4,1.4],[4,1.4]]); wall('house','x',0,-6,6,[[3,1.4],[-3,1.4]]);
+/* LIVING ROOM */
+item('tv',-2,-2.7,0,g=>{ B(g,1.7,.5,.45,0x5b4636,0,.25,0); B(g,1.5,.88,.07,dark,0,1,-.05); B(g,1.36,.76,.02,0x24435c,0,1,-.01,{r:.2}); });
+item('vase',-1.15,-2.7,0,g=>{ C(g,.07,.1,.3,0x4f7cac,0,.65,0); Sph(g,.07,0xff7a59,0,.86,0); Sph(g,.06,0xffd166,.07,.82,.03); Sph(g,.06,0xff7a59,-.06,.83,-.02); });
+item('speaker',-3.3,-2.7,0,g=>{ B(g,.3,.95,.3,dark,0,.475,0); C(g,.09,.09,.02,0x555555,0,.65,.16,{},16).rotation.x=Math.PI/2; C(g,.06,.06,.02,0x555555,0,.3,.16,{},16).rotation.x=Math.PI/2; });
+item('rug',-2,-.3,0,g=>{ B(g,3.2,.02,2.4,0xc4554d,0,.01,0); B(g,2.8,.022,2,0xe2a26b,0,.012,0); });
+item('coffeetable',-2,-.5,0,g=>{ B(g,1.3,.08,.65,wood,0,.42,0); [[-.58,-.27],[.58,-.27],[-.58,.27],[.58,.27]].forEach(([x,z])=>B(g,.06,.4,.06,wood,x,.2,z)); });
+item('remote',-1.75,-.55,0,g=>{ B(g,.09,.035,.26,dark,0,.48,0); B(g,.05,.01,.04,0xff3b30,0,.5,-.08); });
+item('book',-2.35,-.45,.3,g=>{ B(g,.32,.06,.23,0x2f6f9f,0,.49,0); B(g,.3,.05,.21,white,.01,.49,0); });
+item('sofa',-2,1,Math.PI,g=>{ B(g,2.5,.45,.95,0x3d6b8c,0,.25,0); B(g,2.5,.65,.22,0x3d6b8c,0,.75,-.37); B(g,.22,.62,.95,0x335b77,-1.14,.5,0); B(g,.22,.62,.95,0x335b77,1.14,.5,0); B(g,1.1,.12,.7,0x4a7ea3,-.53,.52,.05); B(g,1.1,.12,.7,0x4a7ea3,.53,.52,.05); });
+item('cushion',-2.75,.95,.4,g=>{ B(g,.45,.42,.14,0xffd166,0,.78,0); });
+item('armchair',-3.35,-.5,Math.PI/2,g=>{ B(g,1,.42,.9,0xe07a5f,0,.24,0); B(g,1,.65,.2,0xe07a5f,0,.72,-.35); B(g,.18,.55,.9,0xc8654c,-.45,.48,0); B(g,.18,.55,.9,0xc8654c,.45,.48,0); });
+item('lamp',-3.45,2.2,0,g=>{ C(g,.2,.2,.04,dark,0,.02,0); C(g,.025,.025,1.6,dark,0,.8,0); C(g,.18,.3,.35,0xfff1c1,0,1.7,0,{r:.9}); });
+item('bookshelf',2,-2.75,0,g=>{ B(g,1.3,2,.06,wood,0,1,-.17); B(g,.06,2,.4,wood,-.62,1,0); B(g,.06,2,.4,wood,.62,1,0);
+ [0.04,.55,1.05,1.55,1.98].forEach(y=>B(g,1.3,.05,.4,wood,0,y,0));
+ const cs=[0xff7a59,0x4f7cac,0xffd166,0x9cc5a1,0x6d597a,0xe07a5f]; [0.3,.8,1.3].forEach((y,j)=>{ for(let i=0;i<7;i++) B(g,.12,.4-((i+j)%3)*.05,.28,cs[(i+j*2)%6],-.48+i*.15,y-((i+j)%3)*.025,0); }); });
+item('plant',3.3,-2.4,0,g=>{ C(g,.25,.18,.45,0xc76b3c,0,.225,0); Sph(g,.35,0x4c8c4a,0,.75,0); Sph(g,.25,0x5fa35c,.2,.95,.1); Sph(g,.22,0x3f7a3d,-.18,1.0,-.08); });
+item('window',-3.95,-1.3,0,g=>{ B(g,.08,1.15,1.5,white,0,1.55,0); B(g,.09,1,1.35,0xbfe3f2,0,1.55,0,{r:.1}); B(g,.1,1,.05,white,0,1.55,0); B(g,.1,.05,1.35,white,0,1.55,0); });
+item('curtains',-3.9,-1.3,0,g=>{ B(g,.06,1.9,.42,0xff7a59,0,1.25,-.98); B(g,.06,1.9,.42,0xff7a59,0,1.25,.98); C(g,.02,.02,2.6,dark,.02,2.25,0,{},8).rotation.x=Math.PI/2; });
+item('picture',-2,-2.95,0,g=>{ B(g,.95,.65,.04,0xffd166,0,2.05,0); B(g,.8,.5,.02,0x9cc5a1,0,2.05,.02); Sph(g,.08,0xfff1c1,.2,2.15,.03); });
+item('clock',-3.95,1.2,Math.PI/2,g=>{ const f=C(g,.28,.28,.05,white,0,2,0,{},28); f.rotation.x=Math.PI/2; const r=C(g,.3,.3,.04,dark,0,2,-.01,{},28); r.rotation.x=Math.PI/2; B(g,.03,.18,.02,dark,0,2.07,.04); B(g,.13,.03,.02,dark,.06,2,.04); });
+
+/* KITCHEN */
+item('counter',2.4,-2.65,0,g=>{ B(g,3.2,.86,.62,0xf4ede1,0,.43,0); B(g,3.25,.06,.66,0x3a3a3a,0,.89,0,{r:.4}); for(let i=0;i<4;i++) B(g,.04,.6,.01,0xd8cfbd,-1.2+i*.8,.45,.315); });
+item('sink',1.5,-2.65,0,g=>{ B(g,.62,.03,.42,steel,0,.925,0,{m:.6,r:.3}); B(g,.52,.02,.32,0x8a9399,0,.935,0,{m:.6,r:.3}); });
+item('tap',1.5,-2.9,0,g=>{ C(g,.03,.03,.3,steel,0,1.07,0,{m:.8,r:.2},10); const s=C(g,.025,.025,.2,steel,0,1.2,.09,{m:.8,r:.2},10); s.rotation.x=Math.PI/2; });
+item('toaster',2.05,-2.7,0,g=>{ B(g,.32,.2,.18,0xc0c4c8,0,1.02,0,{m:.5,r:.3}); B(g,.2,.01,.03,dark,0,1.125,-.04); B(g,.2,.01,.03,dark,0,1.125,.04); });
+item('kettle',2.5,-2.65,0,g=>{ C(g,.1,.13,.25,0xff7a59,0,1.05,0); const sp=C(g,.02,.035,.12,0xff7a59,.13,1.08,0,{},8); sp.rotation.z=-Math.PI/3; B(g,.04,.16,.03,dark,-.13,1.08,0); });
+item('cooker',3.2,-2.65,0,g=>{ B(g,.62,.03,.52,dark,0,.935,0,{r:.3}); [[-.15,-.12],[.15,-.12],[-.15,.12],[.15,.12]].forEach(([x,z])=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,6,20),M(0x666666)); r.rotation.x=Math.PI/2; r.position.set(x,.955,z); g.add(r); }); });
+item('oven',3.2,-2.32,0,g=>{ B(g,.58,.5,.03,dark,0,.45,0,{r:.2}); B(g,.42,.25,.01,0x445058,0,.42,.02,{r:.1}); C(g,.012,.012,.4,steel,0,.66,.04,{m:.7},8).rotation.z=Math.PI/2; });
+item('pan',3.05,-2.75,0,g=>{ C(g,.17,.15,.05,0x333333,0,.98,0,{m:.4,r:.4}); B(g,.25,.03,.04,dark,.28,.99,0); });
+item('microwave',3.72,-2.68,0,g=>{ B(g,.48,.3,.38,white,0,1.07,0); B(g,.3,.22,.01,0x2e3a40,-.05,1.07,.19); B(g,.06,.2,.01,0x9aa3a8,.17,1.07,.19); });
+item('cupboard',2.4,-2.8,0,g=>{ B(g,3.2,.75,.36,0x9cc5a1,0,1.95,0); for(let i=0;i<4;i++){ B(g,.04,.65,.01,0x7fae86,-1.2+i*.8,1.95,.185); B(g,.03,.12,.03,steel,-1.35+i*.8,1.75,.19); } });
+item('fridge',-3.55,-2.5,Math.PI/2,g=>{ B(g,.78,1.95,.7,0xdfe7ea,0,.975,0,{r:.35}); B(g,.79,.02,.71,0xb8c3c7,0,1.3,0); B(g,.04,.4,.04,steel,-.3,1.6,.37,{m:.7}); B(g,.04,.5,.04,steel,-.3,.9,.37,{m:.7}); });
+item('table',.6,1.3,0,g=>{ B(g,1.5,.07,.95,0xc9935a,0,.76,0); [[-.66,-.4],[.66,-.4],[-.66,.4],[.66,.4]].forEach(([x,z])=>B(g,.07,.74,.07,wood,x,.37,z)); });
+const chair=(c)=>g=>{ B(g,.46,.05,.46,c,0,.46,0); B(g,.46,.5,.05,c,0,.72,-.21); [[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([x,z])=>B(g,.04,.45,.04,c,x,.22,z)); };
+item('chair',.6,.45,0,chair(0x4f7cac)); item('chair',.6,2.15,Math.PI,chair(0x4f7cac));
+item('plate',.3,1.3,0,g=>{ C(g,.17,.13,.03,white,0,.81,0,{},24); });
+item('mug',1.05,1.1,0,g=>{ C(g,.055,.05,.12,0xff7a59,0,.86,0,{},14); const h=new THREE.Mesh(new THREE.TorusGeometry(.035,.012,6,12),M(0xff7a59)); h.position.set(.065,.86,0); g.add(h); });
+item('fruitbowl',.85,1.5,0,g=>{ C(g,.2,.1,.1,0xe8e2d4,0,.85,0,{},18); Sph(g,.065,0xd62828,-.06,.93,0); Sph(g,.065,0x7cb342,.07,.93,.03); Sph(g,.06,0xffb703,0,.95,-.07); });
+item('bin',-3.5,2.4,0,g=>{ C(g,.22,.19,.55,0x6c757d,0,.275,0,{m:.3,r:.4}); C(g,.23,.23,.04,0x495057,0,.57,0); });
+
+/* BEDROOM */
+item('bed',-1.5,-1.85,0,g=>{ B(g,1.85,.35,2.25,wood,0,.18,0); B(g,1.75,.22,2.15,white,0,.46,0); B(g,1.85,1.05,.1,0x6d4c33,0,.55,-1.13); });
+item('duvet',-1.5,-1.4,0,g=>{ B(g,1.8,.09,1.45,0x4f7cac,0,.6,0); B(g,1.8,.1,.15,0x3e6690,0,.61,-.72); });
+item('pillow',-1.5,-2.6,0,g=>{ B(g,.62,.13,.36,0xfdfaf3,-.43,.62,0); B(g,.62,.13,.36,0xfdfaf3,.43,.62,0); });
+item('nightstand',.05,-2.7,0,g=>{ B(g,.5,.55,.45,0xa47148,0,.275,0); B(g,.42,.01,.01,0x7a5232,0,.4,.226); C(g,.02,.02,.02,steel,0,.32,.23,{},8).rotation.x=Math.PI/2; });
+item('alarm',-.07,-2.62,0,g=>{ B(g,.18,.13,.08,0xff7a59,0,.62,0); C(g,.045,.045,.01,white,0,.62,.041,{},16).rotation.x=Math.PI/2; });
+item('bedlamp',.15,-2.82,0,g=>{ C(g,.06,.08,.04,dark,0,.57,0); C(g,.015,.015,.22,dark,0,.69,0,{},8); C(g,.08,.13,.16,0xfff1c1,0,.85,0,{r:.9}); });
+item('wardrobe',-3.62,.6,Math.PI/2,g=>{ B(g,1.4,2.15,.7,0xd9c4a5,0,1.075,0); B(g,.01,1.95,.01,0xa88f6c,0,1.08,.355); B(g,.04,.3,.04,steel,-.1,1.1,.37); B(g,.04,.3,.04,steel,.1,1.1,.37); });
+item('drawers',2.2,-2.7,0,g=>{ B(g,1.15,.9,.5,0xa47148,0,.45,0); [.2,.45,.7].forEach(y=>{ B(g,1.05,.01,.01,0x7a5232,0,y+.12,.255); B(g,.18,.03,.03,steel,0,y,.26); }); });
+item('mirror',2.2,-2.95,0,g=>{ B(g,.78,1,.04,0xffd166,0,1.65,0); B(g,.66,.88,.02,0xcfe8ef,0,1.65,.02,{r:.05,m:.4}); });
+item('desk',2.4,2.6,Math.PI,g=>{ B(g,1.35,.05,.62,0xc9935a,0,.75,0); B(g,.05,.73,.6,0xc9935a,-.63,.37,0); B(g,.05,.73,.6,0xc9935a,.63,.37,0); });
+item('laptop',2.4,2.55,Math.PI,g=>{ B(g,.42,.02,.29,0xb0b5b9,0,.785,0,{m:.5}); const s=B(g,.42,.28,.015,0xb0b5b9,0,.92,-.15,{m:.5}); s.rotation.x=-.25; const sc=B(g,.38,.24,.005,0x24435c,0,.92,-.14,{r:.2}); sc.rotation.x=-.25; });
+item('deskchair',2.4,1.9,Math.PI,g=>{ C(g,.25,.25,.07,0x2b2b2b,0,.48,0); B(g,.45,.55,.06,0x2b2b2b,0,.8,.24); C(g,.03,.03,.4,steel,0,.25,0,{m:.6},8); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; B(g,.04,.04,.28,dark,Math.sin(a)*.13,.04,Math.cos(a)*.13).rotation.y=a; } });
+item('slippers',-1.4,-.35,.2,g=>{ B(g,.12,.06,.28,0xe07a5f,-.09,.03,0); B(g,.12,.06,.28,0xe07a5f,.09,.03,.04); });
+item('laundry',-3.45,2.4,0,g=>{ C(g,.25,.22,.5,0xc8b28a,0,.25,0); B(g,.3,.08,.2,0x9cc5a1,0,.5,0); });
+
+/* BATHROOM */
+item('bath',1.8,-2.4,0,g=>{ B(g,2.05,.6,.95,white,0,.3,0,{r:.3}); B(g,1.8,.02,.72,0x8fd3e8,0,.52,0,{r:.1,t:.85}); C(g,.03,.03,.2,steel,.8,.7,-.4,{m:.8},8); });
+item('bathmat',1.8,-1.55,0,g=>{ B(g,.95,.02,.55,0x9cc5a1,0,.01,0); });
+item('shower',3.45,1.9,0,g=>{ B(g,1,.08,1,white,0,.04,0); B(g,.02,2.1,1,0xd7eef5,-.5,1.1,0,{t:.35,r:.05}); B(g,1,2.1,.02,0xd7eef5,0,1.1,-.5,{t:.35,r:.05}); C(g,.02,.02,1.9,steel,.45,1.05,.45,{m:.8},8); C(g,.1,.06,.04,steel,.38,1.98,.38,{m:.8},14); });
+item('washer',3.6,-.4,-Math.PI/2,g=>{ B(g,.62,.85,.62,white,0,.425,0); const d=C(g,.2,.2,.02,0x8a9aa3,0,.42,.315,{m:.3,r:.2},24); d.rotation.x=Math.PI/2; const dr=new THREE.Mesh(new THREE.TorusGeometry(.21,.025,8,24),M(steel,{m:.6})); dr.position.set(0,.42,.32); g.add(dr); B(g,.5,.08,.01,0xd0d6da,0,.76,.315); });
+item('toilet',-3.5,-2.1,Math.PI/2,g=>{ B(g,.45,.5,.2,white,0,.6,-.28); C(g,.2,.15,.4,white,0,.2,.03,{},20); C(g,.22,.22,.04,0xf0f0f0,0,.42,.05,{},20); });
+item('tp',-3.92,-1.45,0,g=>{ const r=C(g,.07,.07,.11,white,0,.75,0,{},14); r.rotation.x=Math.PI/2; B(g,.04,.03,.18,steel,-.03,.83,0,{m:.6}); });
+item('basin',-3.62,1.5,Math.PI/2,g=>{ C(g,.08,.12,.75,white,0,.375,0); B(g,.6,.15,.42,white,0,.82,0); B(g,.48,.02,.3,0xd7eef5,0,.9,.02); C(g,.02,.02,.14,steel,0,.95,-.15,{m:.8},8); });
+item('cabinet',-3.94,1.5,Math.PI/2,g=>{ B(g,.7,.65,.12,white,0,1.65,0); B(g,.6,.55,.01,0xcfe8ef,0,1.65,.065,{m:.4,r:.05}); });
+item('toothbrush',-3.55,1.75,0,g=>{ C(g,.035,.03,.1,0x9cc5a1,0,.95,0,{},12); C(g,.008,.008,.18,0x4f7cac,.01,1.02,0,{},6); });
+item('toothpaste',-3.48,1.3,.4,g=>{ B(g,.04,.035,.16,white,0,.925,0); B(g,.042,.037,.04,0xd62828,0,.925,.07); });
+item('soap',-3.47,1.55,0,g=>{ B(g,.1,.04,.07,0xffd166,0,.93,0,{r:.4}); });
+item('towel',-1,-2.92,0,g=>{ C(g,.015,.015,.75,steel,0,1.4,0,{m:.8},8).rotation.z=Math.PI/2; B(g,.6,.75,.05,0xff7a59,0,1.05,.02); B(g,.6,.05,.055,0xffd166,0,.78,.02); });
+item('scales',-2,2.3,0,g=>{ B(g,.32,.04,.32,0xb8c3c7,0,.02,0); B(g,.12,.012,.06,0x24435c,0,.045,-.08); });
+
+
+/* ===== WORLD 2: THE OFFICE ===== */
+startWorld('office');
+floors('office',{D:0x7f91a8,M:0xb08d6a,C:0xe8e2d4,R:0xd9d4cc},{C:0xcfd8d2});
+const ow=0xf2f0ec, glass=0xbfe0ea;
+wall('office','z',-6,-8,8,[],ow); wall('office','z',6,-8,8,[],ow); wall('office','x',-8,-6,6,[],ow); wall('office','x',8,-6,6,[],ow);
+wall('office','z',0,-8,0,[[-4,1.6]],ow); wall('office','z',0,0,8,[[4,1.4]],glass,.38);
+wall('office','x',0,0,6,[[3,1.4]],glass,.38); wall('office','x',0,-6,0,[[-3,1.6]],ow);
+/* open-plan desks */
+item('o_desk',-1.6,-1.6,0,g=>{ B(g,2.6,.05,.9,0xf2f2f2,0,.75,0); B(g,.05,.73,.85,0x5c6670,-1.25,.37,0); B(g,.05,.73,.85,0x5c6670,1.25,.37,0); B(g,2.5,.35,.03,0x5c6670,0,.55,-.42); });
+item('o_monitor',-1.9,-1.85,0,g=>{ B(g,.25,.02,.18,dark,0,.785,0); B(g,.05,.25,.04,dark,0,.9,-.02); B(g,.78,.46,.04,dark,0,1.22,0); B(g,.72,.4,.01,0x2f6f9f,0,1.22,.025,{r:.2}); });
+item('o_keyboard',-1.9,-1.4,0,g=>{ B(g,.46,.02,.15,0xe0e3e6,0,.785,0); });
+item('o_mouse',-1.45,-1.4,0,g=>{ B(g,.06,.03,.1,dark,0,.79,0); });
+item('o_headset',-.85,-1.75,0,g=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,16,Math.PI),M(dark)); t.position.set(0,.88,0); g.add(t); C(g,.045,.045,.03,dark,-.09,.82,0,{},12).rotation.z=Math.PI/2; C(g,.045,.045,.03,dark,.09,.82,0,{},12).rotation.z=Math.PI/2; });
+item('o_notebook',-2.6,-1.45,.15,g=>{ B(g,.22,.02,.3,0xff7a59,0,.785,0); });
+item('o_pen',-2.38,-1.38,0,g=>{ C(g,.009,.009,.16,0x24435c,0,.79,0,{},6).rotation.x=Math.PI/2; });
+item('o_sticky',-2.65,-1.9,0,g=>{ B(g,.1,.04,.1,0xffd166,0,.795,0); });
+item('o_stapler',-.7,-1.35,.3,g=>{ B(g,.16,.04,.05,dark,0,.795,0); B(g,.16,.025,.045,0xd62828,0,.83,0); });
+item('o_phone',-.45,-1.88,0,g=>{ B(g,.2,.06,.18,dark,0,.8,0); B(g,.05,.04,.18,0x444444,-.07,.85,0); });
+item('o_chair',-1.9,-.6,Math.PI,g=>{ C(g,.25,.25,.07,0x2b2b2b,0,.48,0); B(g,.46,.6,.06,0x2b2b2b,0,.82,.24); C(g,.03,.03,.4,steel,0,.25,0,{m:.6},8); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; B(g,.04,.04,.28,dark,Math.sin(a)*.13,.04,Math.cos(a)*.13).rotation.y=a; } });
+item('o_printer',-3.55,1.3,Math.PI/2,g=>{ B(g,.62,.6,.55,0x5c6670,0,.3,0); B(g,.58,.38,.5,0xe7e9eb,0,.79,0); B(g,.4,.02,.25,white,0,1,.05); B(g,.4,.03,.12,white,0,.72,.3); });
+item('o_filing',-3.6,-2.55,Math.PI/2,g=>{ B(g,.5,1.3,.6,0x8d99a6,0,.65,0); [.25,.65,1.05].forEach(y=>{ B(g,.46,.01,.01,0x6b7682,0,y+.2,.305); B(g,.16,.03,.03,steel,0,y,.31); }); });
+item('o_basket',-.3,-.85,0,g=>{ C(g,.16,.13,.32,0x343a40,0,.16,0,{},16); });
+item('o_backpack',-2.8,-.55,.4,g=>{ B(g,.32,.42,.18,0x4f7cac,0,.21,0); B(g,.24,.16,.06,0x3e6690,0,.16,.11); });
+deco('D',1.6,-1.6,0,g=>{ B(g,2.2,.05,.9,0xf2f2f2,0,.75,0); B(g,.05,.73,.85,0x5c6670,-1.05,.37,0); B(g,.05,.73,.85,0x5c6670,1.05,.37,0); B(g,.78,.46,.04,dark,0,1.22,-.25); B(g,.05,.25,.04,dark,0,.9,-.27); B(g,.4,.02,.28,0xb0b5b9,.6,.785,.05); });
+deco('D',1.6,-.6,Math.PI,g=>{ C(g,.25,.25,.07,0x2b2b2b,0,.48,0); B(g,.46,.6,.06,0x2b2b2b,0,.82,.24); C(g,.03,.03,.4,steel,0,.25,0,{m:.6},8); });
+deco('D',3.3,2.3,0,g=>{ C(g,.25,.18,.45,0xc76b3c,0,.225,0); Sph(g,.35,0x4c8c4a,0,.75,0); Sph(g,.25,0x5fa35c,.2,.95,.1); });
+/* meeting room */
+item('o_ctable',.5,.6,0,g=>{ B(g,3,.06,1.3,0x6d4c33,0,.75,0); C(g,.08,.2,.72,dark,-1,.36,0); C(g,.08,.2,.72,dark,1,.36,0); });
+for(let i=0;i<3;i++){ const x=-.5+i; deco('M',x,-.4,0,g=>{ B(g,.44,.05,.44,0x2b2b2b,0,.46,0); B(g,.44,.45,.05,0x2b2b2b,0,.7,-.2); C(g,.03,.03,.44,steel,0,.22,0,{m:.6},8); }); deco('M',x,1.6,Math.PI,g=>{ B(g,.44,.05,.44,0x2b2b2b,0,.46,0); B(g,.44,.45,.05,0x2b2b2b,0,.7,-.2); C(g,.03,.03,.44,steel,0,.22,0,{m:.6},8); }); }
+item('o_projector',.55,.55,0,g=>{ B(g,.32,.1,.26,white,0,.83,0); C(g,.04,.04,.03,dark,0,.83,-.14,{},12).rotation.x=Math.PI/2; });
+item('o_screen',2.1,-2.95,0,g=>{ B(g,2.1,.08,.1,white,0,2.4,0); B(g,2,1.25,.015,0xfbfbfb,0,1.72,.02,{r:.9}); });
+item('o_whiteboard',3.95,.6,-Math.PI/2,g=>{ B(g,1.9,1.15,.04,0xb8c3c7,0,1.5,0); B(g,1.8,1.05,.02,white,0,1.5,.02,{r:.3}); B(g,.9,.05,.02,0x2f6f9f,-.2,1.7,.035); B(g,.6,.05,.02,0xd62828,.1,1.5,.035); B(g,1,.04,.08,0xb8c3c7,0,.92,.05); });
+item('o_marker',3.88,.3,-Math.PI/2,g=>{ C(g,.015,.015,.13,0xd62828,0,.96,.06,{},8).rotation.z=Math.PI/2; });
+item('o_flip',-3.2,1.9,.6,g=>{ [-.25,.25].forEach(x=>B(g,.03,1.7,.03,0x5c6670,x,.85,0)); B(g,.03,1.7,.03,0x5c6670,0,.8,-.3).rotation.x=.25; B(g,.62,.8,.02,white,0,1.25,.03); B(g,.4,.04,.01,0xff7a59,0,1.45,.045); B(g,.3,.04,.01,0x2f6f9f,0,1.3,.045); });
+item('o_cphone',1.35,.6,0,g=>{ C(g,.15,.15,.04,dark,0,.8,0,{},3); });
+item('o_jug',-.45,.35,0,g=>{ C(g,.07,.08,.24,glass,0,.9,0,{t:.55,r:.1},16); });
+item('o_glass',-.2,.85,0,g=>{ C(g,.04,.035,.11,glass,0,.84,0,{t:.55,r:.1},14); });
+item('o_calendar',-1.9,-2.95,0,g=>{ B(g,.55,.75,.02,white,0,1.65,0); B(g,.55,.14,.025,0xd62828,0,1.96,0); for(let i=0;i<4;i++)for(let j=0;j<5;j++) B(g,.07,.07,.01,0xd9dde0,-.2+j*.1,1.78-i*.13,.015); });
+item('o_agenda',.05,.95,.2,g=>{ B(g,.21,.006,.3,white,0,.785,0); B(g,.14,.007,.02,dark,0,.79,-.1); });
+/* break room */
+deco('C',-1.2,-2.65,0,g=>{ B(g,3,.86,.62,0x9cc5a1,0,.43,0); B(g,3.05,.06,.66,0xf2f2f2,0,.89,0); });
+item('o_coffee',-2.2,-2.7,0,g=>{ B(g,.36,.48,.34,dark,0,1.16,0); B(g,.3,.06,.12,steel,0,1.2,.2,{m:.6}); C(g,.04,.035,.07,white,0,.96,.1,{},12); B(g,.12,.06,.01,0x2f6f9f,.08,1.3,.171); });
+item('o_cups',-1.55,-2.65,0,g=>{ for(let i=0;i<4;i++) C(g,.045,.035,.1,white,0,.97+i*.03,0,{},12); });
+item('o_dish',-.6,-2.33,0,g=>{ B(g,.6,.8,.02,steel,0,.43,0,{m:.6,r:.3}); B(g,.5,.03,.03,0x8a9399,0,.75,.02); });
+item('o_vending',-3.55,-.7,Math.PI/2,g=>{ B(g,1,1.95,.8,0xd62828,0,.975,0); B(g,.7,1.2,.02,0xcfe8ef,-.1,1.2,.41,{t:.6,r:.1}); for(let i=0;i<4;i++)for(let j=0;j<4;j++) B(g,.1,.12,.06,[0xffd166,0x2f6f9f,0x9cc5a1,0xff7a59][(i+j)%4],-.38+j*.18,.75+i*.28,.36); B(g,.14,.4,.03,dark,.38,1.2,.41); });
+item('o_cooler',-3.55,1.3,0,g=>{ B(g,.34,.95,.34,white,0,.475,0); C(g,.15,.15,.38,0x7cc4e4,0,1.14,0,{t:.6,r:.1},16); B(g,.06,.06,.04,0x2f6f9f,0,.82,.19); });
+item('o_beanbag',2.4,1.8,0,g=>{ const s=Sph(g,.45,0xffd166,0,.3,0); s.scale.set(1,.65,1); });
+item('o_notice',1.9,-2.95,0,g=>{ B(g,1.3,.85,.04,0xc8a26b,0,1.6,0); B(g,1.36,.91,.03,0x8b5a2b,0,1.6,-.005); [[0xffd166,-.4,.15],[white,-.05,.2],[0x9cc5a1,.35,.1],[0xff7a59,-.3,-.2],[white,.2,-.2]].forEach(([c,x,y])=>B(g,.22,.26,.01,c,x,1.6+y,.025)); });
+deco('C',.6,.3,0,g=>{ C(g,.55,.55,.04,white,0,.74,0,{},28); C(g,.04,.04,.72,steel,0,.36,0,{m:.6},8); C(g,.25,.25,.03,steel,0,.015,0,{m:.6}); [[-.8,0],[.8,0],[0,.8]].forEach(([x,z])=>{ C(g,.17,.17,.05,0xff7a59,x,.46,z,{},16); C(g,.025,.025,.44,steel,x,.22,z,{m:.6},8); }); });
+item('o_lunch',.4,.15,.3,g=>{ B(g,.24,.09,.16,0x9cc5a1,0,.8,0); B(g,.24,.02,.16,0x7fae86,0,.855,0); });
+item('o_biscuits',.85,.4,-.3,g=>{ B(g,.16,.05,.1,0xffb703,0,.79,0); C(g,.035,.035,.012,0xc8a26b,.12,.77,0,{},12); });
+item('o_foosball',2.2,-1,0,g=>{ B(g,1.3,.22,.72,0x2d6a4f,0,.85,0); B(g,1.2,.01,.62,0x52b788,0,.965,0); [[-.6,-.31],[.6,-.31],[-.6,.31],[.6,.31]].forEach(([x,z])=>B(g,.06,.75,.06,dark,x,.37,z)); for(let i=0;i<4;i++) C(g,.012,.012,1.1,steel,-.45+i*.3,1.0,0,{m:.7},6).rotation.x=Math.PI/2; });
+/* reception */
+item('o_reception',.5,-1,0,g=>{ B(g,2.4,1.05,.5,0xf2f2f2,0,.525,0); B(g,2.46,.05,.6,0xff7a59,0,1.07,0); B(g,2.3,.05,.5,0xe7e2da,0,.75,-.45); });
+deco('R',.5,-1.9,Math.PI,g=>{ C(g,.25,.25,.07,0x2b2b2b,0,.48,0); B(g,.46,.6,.06,0x2b2b2b,0,.82,.24); C(g,.03,.03,.4,steel,0,.25,0,{m:.6},8); });
+item('o_logo',.5,-2.95,0,g=>{ B(g,1.7,.55,.05,0x16302b,0,1.95,0); C(g,.16,.16,.02,0xffd166,-.5,1.95,.035,{},20).rotation.x=Math.PI/2; B(g,.75,.12,.02,white,.2,2,.035); B(g,.5,.07,.02,0xff7a59,.08,1.85,.035); });
+item('o_lift',3.94,-1.7,-Math.PI/2,g=>{ B(g,1.3,2.25,.06,0x8a9399,0,1.125,0,{m:.6,r:.3}); B(g,.52,2,.03,steel,-.27,1.05,.04,{m:.8,r:.2}); B(g,.52,2,.03,steel,.27,1.05,.04,{m:.8,r:.2}); B(g,.1,.22,.03,dark,.8,1.15,.02); });
+item('o_badge',.0,-1.05,0,g=>{ B(g,.09,.006,.13,white,0,1.1,0); const l=new THREE.Mesh(new THREE.TorusGeometry(.09,.008,6,18),M(0x2f6f9f)); l.rotation.x=Math.PI/2; l.position.set(0,1.1,-.12); g.add(l); });
+item('o_parcel',1.3,-1,0,g=>{ B(g,.32,.22,.26,0xc8a26b,0,1.205,0); B(g,.33,.03,.05,0xe9d8a6,0,1.31,0); });
+item('o_waiting',-2.3,1.5,0,g=>{ [[-.75,Math.PI/2],[.75,-Math.PI/2]].forEach(([x,r])=>{ const a=new THREE.Group(); B(a,.85,.4,.8,0x4f7cac,0,.22,0); B(a,.85,.55,.18,0x3e6690,0,.6,-.32); a.position.x=x; a.rotation.y=r; g.add(a); }); C(g,.3,.3,.04,white,0,.42,0,{},20); C(g,.03,.03,.4,steel,0,.2,0,{m:.6},8); });
+item('o_magazines',-2.3,1.5,.4,g=>{ B(g,.22,.015,.3,0xff7a59,0,.45,0); B(g,.22,.015,.3,0x9cc5a1,.03,.465,.02); });
+item('o_coat',3.4,2.4,0,g=>{ C(g,.2,.22,.04,dark,0,.02,0); C(g,.025,.025,1.75,dark,0,.88,0,{},8); for(let i=0;i<4;i++){ const a=i*Math.PI/2; B(g,.16,.02,.02,dark,Math.cos(a)*.07,1.7,Math.sin(a)*.07).rotation.y=-a; } B(g,.32,.75,.12,0xd62828,.12,1.3,0); });
+item('o_umbrella',2.7,2.55,0,g=>{ C(g,.13,.12,.5,0x5c6670,0,.25,0,{},16); C(g,.012,.012,.5,dark,.04,.6,0,{},6); C(g,.012,.012,.5,0x2f6f9f,-.04,.62,.03,{},6); const h=new THREE.Mesh(new THREE.TorusGeometry(.04,.01,6,12,Math.PI),M(dark)); h.position.set(.08,.86,0); g.add(h); });
+item('o_fire',-3.86,-2.2,Math.PI/2,g=>{ C(g,.08,.08,.45,0xd62828,0,.55,0,{},14); B(g,.06,.06,.08,dark,0,.82,0); C(g,.012,.012,.25,dark,.06,.68,0,{},6); });
+item('o_exit',-.9,2.92,Math.PI,g=>{ B(g,.5,.22,.03,0x2bb673,0,2.35,0); B(g,.14,.12,.01,white,-.12,2.35,.02); B(g,.15,.03,.01,white,.1,2.35,.02); });
+
+for(const id in groups) addMark(id);
+$('#loading').remove();
+
+/* ---------- worlds, rooms, camera ---------- */
+let world = (S.world==='office'&&officeOpen())?'office':'house', room=WORLDS[world].rooms[0], anim=null;
+function viewOf(k){ if(k==='ALL') return {t:[0,0,0],o:[11,15,17]}; const [cx,cz]=ROOMS[k].c; return cz>0?{t:[cx,0,cz-.4],o:[2.5,7,7.5]}:{t:[cx,0,cz-.2],o:[2.5,8,7]}; }
+function fly(k,instant){
+ room=k; const v=viewOf(k), asp=camera.aspect, f=asp<1?Math.min(1.9,0.8/asp+.15):1;
+ const t=new THREE.Vector3(...v.t), p=t.clone().add(new THREE.Vector3(...v.o).multiplyScalar(f));
+ if(instant){ anim=null; controls.target.copy(t); camera.position.copy(p); controls.update(); }
+ else anim={t0:performance.now(),ft:controls.target.clone(),fp:camera.position.clone(),t,p};
+ renderRooms(); refreshMarks(); renderStrip();
+}
+function setWorld(w){
+ world=w; S.world=w; save(); for(const k in WG) WG[k].visible=(k===w);
+ $('#wTitle').textContent=WORLDS[w].title; $('#wSub').textContent='Fase '+WORLDS[w].n+' · '+WORLDS[w].pt;
+ $('#logo').innerHTML = w==='house' ? '<path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/>' : '<rect x="5" y="3" width="16" height="20" rx="2" fill="#ffd166"/><path d="M9 7h3M14 7h3M9 11h3M14 11h3M9 15h3M14 15h3" stroke="#16302b" stroke-width="2"/><path d="M11 23v-4h4v4" fill="#ff7a59"/>';
+ if(selId) closeCard();
+ fly(WORLDS[w].rooms[0]);
+}
+function renderRooms(){
+ const ks=[...WORLDS[world].rooms,'ALL'];
+ $('#rooms').innerHTML=ks.map(k=>{ const ids=idsOf(x=>x.w===world&&(k==='ALL'||x.room===k)); const got=ids.filter(i=>S.learned[i]).length;
+  return `<button data-room="${k}" aria-pressed="${k===room}">${k==='ALL'?'Tudo':ROOMS[k].name} <small>${got}/${ids.length}</small></button>`; }).join('');
+}
+$('#rooms').addEventListener('click',e=>{ const b=e.target.closest('[data-room]'); if(b) fly(b.dataset.room); });
+$('#resetCam').onclick=()=>fly(room);
+let showDots=true;
+$('#tglDots').onclick=()=>{ showDots=!showDots; $('#tglDots').setAttribute('aria-pressed',showDots); refreshMarks(); };
+const inView = id => W[id].w===world && (room==='ALL'||W[id].room===room);
+function refreshMarks(){
+ stage.classList.toggle('hide-dots',!showDots||!!game);
+ for(const id in marks){ const {o,el}=marks[id]; o.visible=inView(id); el.classList.toggle('ok',!!S.learned[id]); el.classList.toggle('new',!S.seen[id]&&!S.learned[id]); el.classList.toggle('sel',id===selId); }
+ renderRooms();
+ document.querySelectorAll('#strip button').forEach(b=>{ b.classList.toggle('ok',!!S.learned[b.dataset.word]); b.classList.toggle('sel',b.dataset.word===selId); });
+}
+function renderStrip(){
+ const ids=idsOf(x=>inView(x.id));
+ $('#strip').innerHTML=ids.map(id=>`<button data-word="${id}"><i></i>${esc(W[id].en)}</button>`).join('');
+ refreshMarks();
+}
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2(); let down=null, selId=null;
+renderer.domElement.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; });
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){ down=null; return; } down=null;
+ const r=renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(ptr,camera); const hit=ray.intersectObjects(pickables[world],false)[0];
+ if(hit) pick(hit.object.userData.id); else if(!game) closeSheets();
+});
+function glow(id,on,color=0xff7a59){ (groups[id]||[]).forEach(g=>g.traverse(o=>{ if(o.isMesh){ o.material.emissive.setHex(on?color:0); o.material.emissiveIntensity=on?.45:0; } })); }
+function pick(id){
+ if(game){ answer(id); return; }
+ if(selId) glow(selId,false); selId=id; glow(id,true); openCard(id);
+ if(room!=='ALL'&&W[id].room!==room) fly(W[id].room); else refreshMarks();
+ const b=document.querySelector(`#strip [data-word="${id}"]`); if(b) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+}
+
+/* ---------- word card ---------- */
+let cardId=null;
+function openCard(id){
+ const w=W[id]; cardId=id; closePanel();
+ $('#cWord').textContent=w.en; $('#cUs').textContent=w.us?('Também se diz: '+w.us):'';
+ $('#cNote').innerHTML=w.note?`<div class="note">${esc(w.note)}</div>`:'';
+ $('#cPt').textContent=w.pt; $('#cEs').textContent=w.es; $('#cFr').textContent=w.fr; $('#cRoom').textContent=ROOMS[w.room].en;
+ $('#cEx').innerHTML=exHTML(w.exEn,w.exPt,id+'_ex'); $('#cAi').innerHTML='';
+ setLearnBtn(); refreshAi(); setTab('house');
+ $('#card').classList.add('open');
+ if(!S.seen[id]){ S.seen[id]=1; addXP(2,'palavra nova'); }
+ speak(w.en,false,$('#cSay'),id);
+}
+const SPK='<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function exHTML(en,pt,clip){ return `<div class="ex"><button class="say sm" data-say="${esc(en)}" ${clip?`data-clip="${clip}"`:''} aria-label="Ouvir frase">${SPK}</button><div><p class="en">${esc(en)}</p><p class="ptx">${esc(pt)}</p></div></div>`; }
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-say]'); if(b){ speak(b.dataset.say,false,b.classList.contains('say')?b:null,b.dataset.clip); return; }
+ if(e.target.closest('[data-close]')){ closeSheets(); return; }
+ const wd=e.target.closest('[data-word]'); if(wd){ const id=wd.dataset.word; if(W[id].w!==world){ if(W[id].w==='office'&&!officeOpen()) return; setWorld(W[id].w); } pick(id); return; }
+ const vt=e.target.closest('[data-vtest]'); if(vt){ const v=vt.dataset.vtest, old=S.voice; S.voice=v; ttsBroken=false; speak('Hello! Welcome to English House.',false,vt); S.voice=old; return; }
+});
+$('#cSay').onclick=()=>speak(W[cardId].en,false,$('#cSay'),cardId);
+$('#cSlow').onclick=()=>speak(W[cardId].en,true,$('#cSlow'),cardId);
+function setLearnBtn(){ const b=$('#cLearn'), on=!!S.learned[cardId]; b.textContent=on?'✓ Aprendida':'Já sei essa palavra'; b.classList.toggle('done',on); b.classList.toggle('pri',!on); }
+$('#cLearn').onclick=()=>{
+ const wasOpen=officeOpen();
+ if(S.learned[cardId]){ delete S.learned[cardId]; save(); } else { S.learned[cardId]=Date.now(); addXP(5,'aprendida'); }
+ if(!wasOpen&&officeOpen()){ S.unlockedOffice=true; save(); setTimeout(()=>toast('Nova fase desbloqueada: The Office!'),1200); }
+ setLearnBtn(); refreshMarks();
+};
+function refreshAi(){ $('#cMore').style.display=cap.sample?'':'none'; const cc=document.getElementById('cClaude'); if(cc) cc.style.display=(PWA&&!cap.sample)?'':'none'; const tb=document.getElementById('trGo'); if(tb) tb.disabled=!cap.sample; }
+$('#cMore').onclick=async()=>{
+ if(!cap.sample) return; const w=W[cardId], id=cardId, box=$('#cAi'), btn=$('#cMore');
+ btn.disabled=true; box.innerHTML='<p class="muted"><span class="spin"></span> Criando frases…</p>';
+ const ctx = w.w==='office' ? 'trabalho em escritório (marketing, reuniões, colegas, clientes)' : 'casa e rotina';
+ try{
+  const r=await cap.sample.json(`Você é um professor de inglês para um brasileiro que mora na Irlanda (nível intermediário).
+Palavra: "${w.en}" (${w.pt}). Contexto: ${ctx}.
+Crie 3 frases curtas e naturais do dia a dia em inglês com essa palavra, em situações diferentes. Prefira o inglês falado na Irlanda/Reino Unido.
+Para cada frase, uma tradução natural em português do Brasil.
+Depois, uma dica curta em português (máx. 2 frases) sobre pronúncia, uso ou expressão comum.
+Responda SOMENTE JSON: {"examples":[{"en":"...","pt":"..."}],"tip":"..."}`,{modelTier:'quick'});
+  if(cardId!==id) return;
+  const ex=(r&&r.examples)||[]; box.innerHTML=ex.slice(0,4).map(x=>exHTML(x.en||'',x.pt||'')).join('')+(r&&r.tip?`<div class="tip"><b>Dica:</b> ${esc(r.tip)}</div>`:'');
+ }catch(e){ box.innerHTML='<p class="muted">'+(e&&e.code==='rate_limited'?'Muitas perguntas seguidas. Tente de novo em um minuto.':'Não consegui gerar agora.')+'</p>'; if(e&&e.code==='not_granted'){cap.sample=null;refreshAi();} }
+ btn.disabled=false;
+};
+function closeCard(){ $('#card').classList.remove('open'); if(selId){ glow(selId,false); selId=null; refreshMarks(); } }
+function closePanel(){ $('#panel').classList.remove('open'); }
+function closeSheets(){ closeCard(); closePanel(); setTab('house'); }
+
+/* ---------- tabs ---------- */
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false')); }
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; const t=b.dataset.tab; setTab(t); closeCard();
+ if(t==='house') closePanel();
+ if(t==='map') openPanel(mapHTML());
+ if(t==='game') openPanel(gameIntro());
+ if(t==='translate'){ openPanel(translateHTML()); bindTranslate(); }
+ if(t==='progress'){ openPanel(progressHTML()); bindProgress(); }
+});
+function openPanel(html){ $('#panelBody').innerHTML=html; $('#panel').classList.add('open'); refreshAi(); }
+
+/* ---------- levels map ---------- */
+const ICON={
+ house:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#16302b"/><path d="M12 27 28 13l16 14v17H12z" fill="#ffd166"/><path d="M24 44V33h8v11" fill="#ff7a59"/></svg>',
+ office:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#24435c"/><rect x="15" y="10" width="26" height="36" rx="3" fill="#ffd166"/><path d="M20 17h5M31 17h5M20 24h5M31 24h5M20 31h5M31 31h5" stroke="#24435c" stroke-width="3"/><path d="M25 46v-7h6v7" fill="#ff7a59"/></svg>',
+ lock:'<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#5d6762"/><rect x="17" y="25" width="22" height="17" rx="4" fill="#f3efe6"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#f3efe6" stroke-width="4"/></svg>'
+};
+const SOON=[['The Café','Pedir comida e bebida'],['The Supermarket','Compras do dia a dia'],['The Street','Direções e transporte']];
+function mapHTML(){
+ const hl=learnedIn('house'), ht=idsOf(x=>x.w==='house').length, ol=learnedIn('office'), ot=idsOf(x=>x.w==='office').length, open=officeOpen();
+ return `<div class="pg"><h2>Fases</h2><p class="muted">Cada fase é um lugar novo para explorar. Aprenda ${UNLOCK_OFFICE} palavras da casa para abrir o escritório.</p>
+ <div class="lvl">
+  <button class="lv ${world==='house'?'cur':''}" data-world="house">${ICON.house}<div style="flex:1"><small>Fase 1</small><b>The House</b><small>${hl} de ${ht} palavras</small><div class="bar"><i style="width:${hl/ht*100}%"></i></div></div><span class="go">${world==='house'?'Aqui':'Entrar'}</span></button>
+  <button class="lv ${open?'':'lock'} ${world==='office'?'cur':''}" data-world="office">${open?ICON.office:ICON.lock}<div style="flex:1"><small>Fase 2</small><b>The Office</b><small>${open?ol+' de '+ot+' palavras · inglês para o trabalho':'Faltam '+Math.max(0,UNLOCK_OFFICE-hl)+' palavras da casa'}</small><div class="bar"><i style="width:${open?ol/ot*100:Math.min(100,hl/UNLOCK_OFFICE*100)}%"></i></div></div><span class="go">${open?(world==='office'?'Aqui':'Entrar'):''}</span></button>
+  ${SOON.map((s,i)=>`<div class="lv lock">${ICON.lock}<div><small>Fase ${i+3} · em breve</small><b>${s[0]}</b><small>${s[1]}</small></div></div>`).join('')}
+ </div></div>`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-world]'); if(!b) return; const w=b.dataset.world;
+ if(w==='office'&&!officeOpen()){ toast('Aprenda mais '+(UNLOCK_OFFICE-learnedIn('house'))+' palavras da casa'); return; }
+ closePanel(); setTab('house'); if(w!==world) setWorld(w); });
+
+/* ---------- game ---------- */
+let game=null;
+function gameIntro(){
+ const where=room==='ALL'?('em '+WORLDS[world].title):('em '+ROOMS[room].en+' ('+ROOMS[room].name.toLowerCase()+')');
+ return `<div class="pg"><h2>Find it!</h2><p class="muted">Você ouve e lê uma palavra em inglês e toca no objeto certo ${esc(where)}. Os marcadores ficam escondidos. Cada acerto vale 10 XP.</p>
+ <div class="row"><button class="btn pri" id="gStart">Começar (8 rodadas)</button></div>
+ <p class="muted" style="margin-top:10px">Dica: escolha o cômodo lá em cima antes de começar.</p></div>`;
+}
+document.addEventListener('click',e=>{ if(e.target.closest('#gStart')) startGame(); });
+function startGame(){
+ const pool=idsOf(x=>inView(x.id));
+ for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+ game={list:pool.slice(0,8),i:0,score:0,miss:0}; closePanel(); stage.classList.add('gaming'); refreshMarks(); $('#quest').classList.add('on'); nextQ();
+}
+function nextQ(){ const id=game.list[game.i]; game.miss=0; $('#qNum').textContent=`ENCONTRE · ${game.i+1} DE ${game.list.length}`; $('#qWord').textContent=W[id].en; $('#qBar').style.width=(game.i/game.list.length*100)+'%'; speak(W[id].en,false,$('#qSay'),id); }
+function answer(id){
+ const want=game.list[game.i], q=$('#quest'); q.classList.remove('good','bad'); void q.offsetWidth;
+ if(id===want){ q.classList.add('good'); glow(id,true,0x2bb673); setTimeout(()=>glow(id,false),700); game.score++; addXP(10,W[id].pt); game.i++; if(game.i>=game.list.length) endGame(); else setTimeout(nextQ,700); }
+ else { q.classList.add('bad'); game.miss++; glow(id,true,0xd62828); setTimeout(()=>glow(id,false),500); toast('Isso é: '+W[id].en); if(game.miss>=2){ glow(want,true,0xffd166); setTimeout(()=>glow(want,false),1600); } }
+}
+function quitGame(){ game=null; stage.classList.remove('gaming'); $('#quest').classList.remove('on'); refreshMarks(); }
+function endGame(){ const s=game.score,n=game.list.length; quitGame();
+ openPanel(`<div class="pg"><h2>${s===n?'Perfect!':'Well done!'}</h2><p>Você encontrou <b>${s} de ${n}</b> objetos.</p><div class="row"><button class="btn pri" id="gStart">Jogar de novo</button><button class="btn" data-close>Voltar a explorar</button></div></div>`); setTab('game'); }
+$('#qSay').onclick=()=>game&&speak(W[game.list[game.i]].en,false,$('#qSay'),game.list[game.i]);
+$('#qQuit').onclick=()=>{ quitGame(); setTab('house'); };
+
+/* ---------- translator ---------- */
+function translateHTML(){
+ return `<div class="pg"><h2>Tradutor</h2><p class="muted">Tradução rápida e gratuita. Para explicações e jeitos mais naturais de falar, use a versão com IA no Claude.</p>
+ <textarea id="trIn" placeholder="Ex.: Posso remarcar a reunião para amanhã?"></textarea>
+ <div class="field"><select id="trTo" aria-label="Direção"><option value="pt|en">Português → Inglês</option><option value="en|pt">Inglês → Português</option><option value="pt|es">Português → Espanhol</option><option value="pt|fr">Português → Francês</option></select>
+ <button class="btn pri" id="trGo" style="flex:1">Traduzir</button></div>
+ <div id="trOut"></div>
+ <p class="muted" style="margin-top:14px"><a href="${APP_URL}" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">Abrir tradutor com IA no Claude</a></p></div>`;
+}
+function bindTranslate(){
+ $('#trGo').onclick=async()=>{
+  const txt=$('#trIn').value.trim(); if(!txt) return; const pair=$('#trTo').value, out=$('#trOut'), b=$('#trGo');
+  if(!navigator.onLine){ out.innerHTML='<p class="muted">O tradutor precisa de internet.</p>'; return; }
+  b.disabled=true; out.innerHTML='<p class="muted"><span class="spin"></span> Traduzindo…</p>';
+  try{
+   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(txt.slice(0,450))+'&langpair='+encodeURIComponent(pair)).then(x=>x.json());
+   const tr=(r&&r.responseData&&r.responseData.translatedText)||''; if(!tr) throw 0;
+   const isEn=pair.endsWith('|en');
+   out.innerHTML=`<div class="out"><div class="big"><span style="flex:1" id="trMain"></span>${isEn?`<button class="say sm" id="trSay" aria-label="Ouvir">${SPK}</button>`:''}</div><div class="row"><button class="btn" id="trCopy">Copiar tradução</button></div></div>`;
+   $('#trMain').textContent=tr;
+   if(isEn) $('#trSay').onclick=()=>deviceSay(tr,false,$('#trSay'));
+   $('#trCopy').onclick=()=>navigator.clipboard.writeText(tr).then(()=>toast('Copiado!'),()=>toast('Não deu para copiar'));
+   addXP(3,'tradução');
+  }catch(e){ out.innerHTML='<p class="muted">Não consegui traduzir agora. Tente de novo em instantes.</p>'; }
+  b.disabled=false;
+ };
+}
+
+/* ---------- progress, narrator, reminder ---------- */
+function progressHTML(){
+ const t=today(), done=S.days[t]||0, pct=Math.min(1,done/GOAL), learned=Object.keys(S.learned).length;
+ const R=40, Cc=2*Math.PI*R;
+ const wk=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); const k=today(d); return `<div><i class="${(S.days[k]||0)>0?'on':''}"></i>${'DSTQQSS'[d.getDay()]}</div>`; }).join('');
+ const bars=w=>WORLDS[w].rooms.map(k=>{ const ids=idsOf(x=>x.room===k), got=ids.filter(i=>S.learned[i]).length; return `<div class="rbar"><div><span>${ROOMS[k].name}</span><span>${got}/${ids.length}</span></div><span><i style="width:${got/ids.length*100}%"></i></span></div>`; }).join('');
+ const lw=Object.keys(S.learned).filter(i=>W[i]).sort((a,b)=>S.learned[b]-S.learned[a]).slice(0,40);
+ const cur=(cap.tts&&!ttsBroken)?S.voice:'device';
+ return `<div class="pg"><h2>Seu progresso</h2>
+ <div class="goal"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="12"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ff7a59" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc*(1-pct)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka" font-size="22" fill="currentColor">${done}</text></svg>
+  <div><h3 style="font-size:20px">${pct>=1?'Meta de hoje batida!':'Meta de hoje: '+GOAL+' XP'}</h3><p class="muted" style="margin:4px 0 0">${pct>=1?'Volte amanhã para manter a sequência.':'Faltam '+(GOAL-done)+' XP. Uma rodada do jogo já resolve.'}</p></div></div>
+ <div class="stats"><div><b>${curStreak()}</b><small>dias seguidos</small></div><div><b>${learned}</b><small>palavras aprendidas</small></div><div><b>${S.xp}</b><small>XP total</small></div></div>
+ <h3 style="font-size:16px;margin-top:6px">Últimos 7 dias</h3><div class="week">${wk}</div>
+ <h3 style="font-size:16px;margin-top:14px">The House</h3>${bars('house')}
+ <h3 style="font-size:16px;margin-top:14px">The Office ${officeOpen()?'':'· bloqueado'}</h3>${bars('office')}
+ <h3 style="font-size:16px;margin-top:18px">Narrador</h3>
+ <div class="tip" style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Alan, inglês britânico.</b> Todas as palavras e frases do app foram gravadas com ele e funcionam até sem internet. Frases novas da IA usam a voz do Claude ou do celular.</span><button class="say sm" type="button" data-say="sofa" data-clip="sofa" aria-label="Ouvir o narrador">${SPK}</button></div>
+ <h3 style="font-size:16px;margin-top:18px">Lembrete diário</h3>
+ <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
+ <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
+ <p class="muted" id="rmMsg"></p>
+ ${lw.length?`<h3 style="font-size:16px;margin-top:14px">Palavras que você já sabe</h3><div class="words">${lw.map(id=>`<button data-word="${id}">${esc(W[id].en)}</button>`).join('')}</div>`:''}
+ </div>`;
+}
+function bindProgress(){
+  $('#rmTime').onchange=e=>{ S.remind=e.target.value; save(); };
+ $('#rmAdd').onclick=async()=>{
+  const [hh,mm]=($('#rmTime').value||'19:00').split(':'); S.remind=hh+':'+mm; save();
+  const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//English House//PT','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:english-house-daily-'+Date.now()+'@claude','DTSTAMP:'+stamp,`DTSTART:${ds}T${hh}${mm}00`,'DURATION:PT10M','RRULE:FREQ=DAILY','SUMMARY:English House: 10 minutos de inglês','DESCRIPTION:Hora de praticar! Abra o English House e faça uma rodada do jogo. '+APP_URL,'URL:'+APP_URL,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Hora do inglês!','TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const msg=$('#rmMsg');
+  if(!cap.downloads){ try{ const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); const a=document.createElement('a'); a.href=u; a.download='lembrete-english-house.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent='Toque em "Adicionar ao calendário" na tela que abrir.'; }catch(e){ msg.textContent='Não deu para criar o lembrete.'; } return; }
+  try{ await cap.downloads.save({filename:'lembrete-english-house.ics',data:ics}); msg.textContent='Pronto! Abra o arquivo e toque em "Adicionar" no calendário.'; }
+  catch(e){ msg.textContent= e&&e.code==='declined'?'Download cancelado.':(e&&e.code==='host_unavailable'?'Este app do Claude não salva arquivos. Abra o link no navegador do celular.':'Não deu para baixar agora.'); }
+ };
+}
+
+/* ---------- loop ---------- */
+function resize(){ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+setWorld(world); fly(room,true);
+const ease=t=>1-(1-t)**3;
+renderer.setAnimationLoop(now=>{
+ if(anim){ const k=Math.min(1,(now-anim.t0)/750), e=ease(k); controls.target.lerpVectors(anim.ft,anim.t,e); camera.position.lerpVectors(anim.fp,anim.p,e); if(k>=1) anim=null; }
+ controls.update();
+ const cp=camera.position, tg=controls.target;
+ for(const w of walls[world]){ const c=w.axis==='z'?cp.z-w.pos:cp.x-w.pos, t=w.axis==='z'?tg.z-w.pos:tg.x-w.pos; const want=(c*t<0)?0.08:w.b; w.o+=(want-w.o)*.15; w.m.material.opacity=w.o; w.m.material.depthWrite=w.o>.9; w.m.castShadow=w.b>=1&&w.o>.9; }
+ renderer.render(scene,camera); labelR.render(scene,camera);
+});
+setTimeout(()=>{ $('#hint').style.opacity=0; },6000);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

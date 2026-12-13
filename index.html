@@ -886,9 +886,14 @@ function deviceSay(text,slow,btn){
  }catch(e){ setPlaying(null); return false; }
 }
 let curAudio=null;
+const PACKED=!PWA, packs={}, blobs={};
+function clipWorld(clip){ const b=clip.replace(/_ex$/,''); if(W[b]) return W[b].w; const d=DIALOGS.find(x=>b.startsWith(x.id+'_')); return d?d.w:world; }
+function loadPack(w){ if(packs[w]) return packs[w]; packs[w]=fetch(AUDIO_BASE+'pack_'+w+'.json').then(r=>r.json()).then(j=>{ for(const k in j){ const bin=atob(j[k]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); blobs[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})); } }).catch(()=>{ packs[w]=null; }); return packs[w]; }
+const clipURL=clip=>PACKED?blobs[clip]:AUDIO_BASE+clip+'.mp3';
 function playClip(clip,slow,btn){
+ if(PACKED&&!blobs[clip]){ const p=loadPack(clipWorld(clip)); if(p) p.then(()=>{ if(blobs[clip]) playClip(clip,slow,btn); }); return true; }
  try{ if(curAudio){ curAudio.pause(); curAudio=null; } try{ speechSynthesis.cancel(); }catch(e){}
-  const a=new Audio(AUDIO_BASE+clip+'.mp3'); a.playbackRate=slow?0.75:1; a.preservesPitch=true; curAudio=a; setPlaying(btn);
+  const a=new Audio(clipURL(clip)); a.playbackRate=slow?0.75:1; a.preservesPitch=true; curAudio=a; setPlaying(btn);
   a.onended=()=>{ if(curAudio===a) setPlaying(null); };
   const p=a.play(); if(p&&p.catch) p.catch(()=>{ setPlaying(null); toast('Toque de novo para ouvir'); });
   return true; }catch(e){ return false; }
@@ -1469,7 +1474,7 @@ function fly(k,instant){
  renderRooms(); refreshMarks(); renderStrip();
 }
 function setWorld(w){
- world=w; S.world=w; save(); for(const k in WG) WG[k].visible=(k===w);
+ world=w; S.world=w; save(); for(const k in WG) WG[k].visible=(k===w); if(PACKED) loadPack(w);
  $('#wTitle').textContent=WORLDS[w].title; $('#wSub').textContent='Fase '+WORLDS[w].n+' · '+WORLDS[w].pt;
  $('#logo').innerHTML = LOGO[w];
  if(selId) closeCard();
@@ -1570,7 +1575,7 @@ function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.setAt
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; const t=b.dataset.tab; setTab(t); closeCard();
  if(t==='house') closePanel();
  if(t==='map') openPanel(mapHTML());
- if(t==='game') openPanel(trainHTML());
+ if(t==='game'){ if(PACKED) ORDER.filter(isOpen).forEach(loadPack); openPanel(trainHTML()); }
  if(t==='translate'){ openPanel(translateHTML()); bindTranslate(); }
  if(t==='progress'){ openPanel(progressHTML()); bindProgress(); }
  if(t==='words'){ openPanel(wordsHTML()); renderWords(); }
@@ -1808,7 +1813,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tr]'), d=e.target.closest('[data-dlg]');
  if(d){ startDialog(d.dataset.dlg); return; }
  if(!t) return; const k=t.dataset.tr;
- if(k==='review') startReview();
+ if(k==='review'){ if(PACKED) ORDER.filter(isOpen).forEach(loadPack); startReview(); }
  if(k==='dict') startDictation();
  if(k==='find') openPanel(gameIntro());
 });
@@ -1827,7 +1832,7 @@ async function recordTake(clip,btn){
  rec=mr; mr.start(); btn.classList.add('rec'); btn.innerHTML='● Gravando… toque para parar';
  setTimeout(()=>{ if(rec===mr) mr.stop(); },5000);
 }
-function playMine(clip,after){ const u=myTake[clip]; if(!u) return; const a=new Audio(u); if(after){ const al=new Audio(AUDIO_BASE+clip+'.mp3'); al.onended=()=>a.play().catch(()=>{}); al.play().catch(()=>a.play()); } else a.play().catch(()=>toast('Toque de novo')); }
+function playMine(clip,after){ const u=myTake[clip]; if(!u) return; const a=new Audio(u); if(after){ const al=new Audio(clipURL(clip)); al.onended=()=>a.play().catch(()=>{}); al.play().catch(()=>a.play()); } else a.play().catch(()=>toast('Toque de novo')); }
 document.addEventListener('click',e=>{
  const r=e.target.closest('[data-rec]'), m=e.target.closest('[data-mine]'), c=e.target.closest('[data-cmp]');
  if(r) recordTake(r.dataset.rec,r);

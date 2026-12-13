@@ -101,7 +101,7 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
  <nav id="tabs" aria-label="Seções">
   <button data-tab="house" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>Explorar</button>
   <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 3v15m6-12v15" stroke="currentColor" stroke-width="2.2"/></svg>Fases</button>
-  <button data-tab="game"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m15 15 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Jogo</button>
+  <button data-tab="game" style="position:relative"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>Treino<span id="tBadge" class="tbadge" style="display:none"></span></button>
   <button data-tab="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Palavras</button>
   <button data-tab="translate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10M8 3v2m3 0c-1 5-4 8-7 9m2-6c1 3 4 5 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m12 21 4.5-10L21 21m-7.5-3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tradutor</button>
   <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12m6 8V6m6 14v-9m5 9H2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Progresso</button>
@@ -151,8 +151,10 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
  <p class="us" id="cUs"></p>
  <div id="cNote"></div>
  <div class="tr"><div class="pt"><small>Português</small><span id="cPt"></span></div><div><small>Español</small><span id="cEs"></span></div><div><small>Français</small><span id="cFr"></span></div><div><small>Lugar</small><span id="cRoom"></span></div></div>
+ <div id="cRp1"></div>
  <h3 style="font-size:16px">Em uma frase</h3>
  <div id="cEx"></div>
+ <div id="cRp2"></div>
  <div id="cAi"></div>
  <div class="row">
   <button class="btn" id="cMore"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1l1.8 5.2L16 8l-5.2 1.8L9 15l-1.8-5.2L2 8l5.2-1.8z" fill="currentColor"/></svg>Mais frases com IA</button>
@@ -189,7 +191,7 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
 .stats small{color:var(--mute);font-weight:700;font-size:12px}
 .rbar{margin:8px 0}
 .rbar div{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-.rbar span{display:block;height:10px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:4px}
+.rbar>span{display:block;height:10px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:4px}
 .rbar i{display:block;height:100%;background:var(--sage);border-radius:9px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
 .week div{text-align:center;font-size:12px;font-weight:800;color:var(--mute)}
@@ -239,6 +241,36 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .wrow .wtxt{flex:1;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:44px;padding:0}
 .wrow .wtxt b{font-size:16px}.wrow .wtxt span{font-size:13px;color:var(--mute);font-weight:600}
 .wrow .ck{font-style:normal;color:#2e7d4f;font-weight:800}
+.tbadge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--coral);color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:1px 5px;min-width:16px;text-align:center}
+.qh{font-size:20px;margin:12px 0 6px}
+.qimg.aud,.qimg.txt{background:color-mix(in srgb,var(--butter) 30%,var(--chip))}
+.qimg.txt span{font-family:Fredoka;font-size:28px;font-weight:600;text-align:center;padding:16px;color:#1d2421}
+.say.big{width:96px;height:96px}.say.big svg{width:40px;height:40px}
+.tcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:var(--chip);border-radius:18px;padding:14px;text-align:left;min-height:76px}
+.tcard b{font-family:Fredoka;font-weight:600;font-size:18px}.tcard small{color:var(--mute);font-weight:700;font-size:13px}
+.tcard.hero{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--coral) 18%,var(--sheet));margin-top:12px}
+.tcard.hero>div{display:flex;flex-direction:column}.tcard.hero .btn{flex:none}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dlist{display:grid;gap:6px}
+.drow{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:14px;padding:8px 12px;text-align:left;width:100%}
+.drow span{flex:1;display:flex;flex-direction:column}.drow b{font-size:15px}.drow small{color:var(--mute);font-weight:600;font-size:12px}
+.drow i{font-style:normal;font-weight:800;font-size:13px}.drow .go{color:var(--coral)}.drow .ck{color:#2e7d4f}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bub{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.bub>div{border-radius:16px;padding:9px 12px;background:var(--chip)}
+.bub p{margin:0;font-weight:700}.bub small{color:var(--mute);font-size:13px}
+.bub.o{align-self:flex-start}.bub.o>div{border-bottom-left-radius:4px}
+.bub.y{align-self:flex-end;flex-direction:row-reverse}.bub.y>div{background:color-mix(in srgb,var(--sage) 45%,var(--sheet));border-bottom-right-radius:4px}
+.bub.ask>div{background:color-mix(in srgb,var(--butter) 40%,var(--sheet))}
+.dgopts{display:grid;gap:8px;margin-top:10px}.dgopts .qopt{text-align:left;font-size:15px}
+.dtans{min-height:64px;border:2px dashed var(--line);border-radius:16px;padding:8px;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dtchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{background:var(--chip);border-radius:12px;padding:0 12px;min-height:40px;font-weight:800;font-size:15px}
+.chip.on{background:color-mix(in srgb,var(--sage) 45%,var(--sheet))}.chip.used{opacity:.25}
+.rp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.rp .btn.mic{flex:0 1 auto;min-height:40px;font-size:14px;background:var(--chip)}
+.rp .btn.mic.rec{background:#d62828;color:#fff}
+.rpPlay{display:flex;gap:6px}.rpPlay[hidden]{display:none}
 </style>
 <div id="quest" aria-live="polite"><div class="q"><small id="qNum">ENCONTRE</small><h3 id="qWord"></h3><div class="bar"><i id="qBar"></i></div></div>
  <button class="say sm" id="qSay" aria-label="Ouvir"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -263,9 +295,14 @@ const WORLDS = {
  office:{n:2,title:'The Office',pt:'O escritório',sub:'Inglês para o trabalho',rooms:['D','M','C','R']},
  cafe:{n:3,title:'The Café',pt:'O café',sub:'Pedir, pagar e conversar',rooms:['A','S','Q','E']},
  market:{n:4,title:'The Supermarket',pt:'O supermercado',sub:'Compras do dia a dia',rooms:['P','Y','H','X']},
- street:{n:5,title:'The Street',pt:'A rua',sub:'Transporte, lojas e parque',rooms:['U','Z','O','N']}
+ street:{n:5,title:'The Street',pt:'A rua',sub:'Transporte, lojas e parque',rooms:['U','Z','O','N']},
+ pub:{n:6,title:'The Pub',pt:'O pub',sub:'Rodadas, quiz e música',rooms:['p1','p2','p3','p4']},
+ gp:{n:7,title:'The GP',pt:'O médico',sub:'Consulta, sintomas e farmácia',rooms:['g1','g2','g3','g4']},
+ bank:{n:8,title:'Bank & PPS',pt:'Banco e documentos',sub:'Conta, PPS e correios',rooms:['b1','b2','b3','b4']},
+ interview:{n:9,title:'Job Interview',pt:'Entrevista de emprego',sub:'Inglês de agência e marketing',rooms:['i1','i2','i3','i4']},
+ flat:{n:10,title:'Renting a Flat',pt:'Alugando apartamento',sub:'Visita, contrato e casa',rooms:['f1','f2','f3','f4']}
 };
-const ORDER=['house','office','cafe','market','street'];
+const ORDER=['house','office','cafe','market','street','pub','gp','bank','interview','flat'];
 const ROOMS = {
  L:{w:'house',name:'Sala',en:'Living room',c:[-4,3]},
  K:{w:'house',name:'Cozinha',en:'Kitchen',c:[4,3]},
@@ -286,7 +323,12 @@ const ROOMS = {
  U:{w:'street',name:'Ponto',en:'Bus stop',c:[-4,3]},
  Z:{w:'street',name:'Faixa',en:'Crossing',c:[4,3]},
  O:{w:'street',name:'Lojas',en:'Shops',c:[-4,-3]},
- N:{w:'street',name:'Parque',en:'Park',c:[4,-3]}
+ N:{w:'street',name:'Parque',en:'Park',c:[4,-3]},
+ p1:{w:'pub',name:'Bar',en:'Bar',c:[-4,3]}, p2:{w:'pub',name:'Mesas',en:'Tables',c:[4,3]}, p3:{w:'pub',name:'Música',en:'Music corner',c:[-4,-3]}, p4:{w:'pub',name:'Jardim',en:'Beer garden',c:[4,-3]},
+ g1:{w:'gp',name:'Recepção',en:'Reception',c:[-4,3]}, g2:{w:'gp',name:'Espera',en:'Waiting room',c:[4,3]}, g3:{w:'gp',name:'Consultório',en:'Surgery',c:[-4,-3]}, g4:{w:'gp',name:'Farmácia',en:'Pharmacy',c:[4,-3]},
+ b1:{w:'bank',name:'Guichês',en:'Bank counter',c:[-4,3]}, b2:{w:'bank',name:'Gerente',en:'Advisor desk',c:[4,3]}, b3:{w:'bank',name:'Autoatendimento',en:'Self-service',c:[-4,-3]}, b4:{w:'bank',name:'Correios',en:'Post office',c:[4,-3]},
+ i1:{w:'interview',name:'Recepção',en:'Lobby',c:[-4,3]}, i2:{w:'interview',name:'Entrevista',en:'Interview room',c:[4,3]}, i3:{w:'interview',name:'Agência',en:'Agency floor',c:[-4,-3]}, i4:{w:'interview',name:'Apresentação',en:'Presentation',c:[4,-3]},
+ f1:{w:'flat',name:'Entrada',en:'Hallway',c:[-4,3]}, f2:{w:'flat',name:'Estúdio',en:'Studio',c:[4,3]}, f3:{w:'flat',name:'Lavanderia',en:'Utility room',c:[-4,-3]}, f4:{w:'flat',name:'Imobiliária',en:'Letting agent',c:[4,-3]}
 };
 /* id, room, en, us, pt, es, fr, example en, example pt, note (pt) */
 const VH = [
@@ -512,7 +554,260 @@ const VS = [
 ['s_flowers','N','flowers','','flores','flores','fleurs','The flowers in the park look beautiful in spring.','As flores do parque ficam lindas na primavera.']
 ];
 
-const V = VH.concat(VO,VC,VM,VS);
+const VP = [
+['p_pint','p1','pint','','copo de cerveja (pint)','pinta','pinte','I’ll have a pint of Guinness, please.','Vou querer um pint de Guinness, por favor.','Pint ≈ 568 ml. "A half" = meio pint.'],
+['p_taps','p1','beer taps','','torneiras de chope','grifos de cerveza','tireuses','Which beers have you got on tap?','Quais cervejas vocês têm na torneira (chope)?'],
+['p_crisps','p1','crisps','chips','batatinhas (de pacote)','patatas fritas de bolsa','chips','Two packets of crisps, salt and vinegar.','Dois pacotes de batatinha, sal e vinagre.','Falso amigo: na Irlanda chips são batatas fritas (de prato) e crisps as de pacote.'],
+['p_mat','p1','beer mat','coaster','porta-copos','posavasos','sous-bock','Put your glass on the beer mat.','Coloca o copo no porta-copos.'],
+['p_wine','p1','glass of wine','','taça de vinho','copa de vino','verre de vin','A glass of red wine, please.','Uma taça de vinho tinto, por favor.'],
+['p_screen','p1','big screen','','telão','pantalla grande','grand écran','Are they showing the match on the big screen?','Vão passar o jogo no telão?','The match = o jogo (futebol, rugby, GAA).'],
+['p_fire','p2','fireplace','','lareira','chimenea','cheminée','Let’s grab the table by the fireplace.','Vamos pegar a mesa perto da lareira.'],
+['p_quiz','p2','pub quiz','','quiz do pub','concurso del pub','quiz','Do you want to join our team for the pub quiz?','Quer entrar no nosso time do quiz do pub?','Pub quiz é um programa clássico de terça ou quarta na Irlanda.'],
+['p_soft','p2','soft drink','','refrigerante','refresco','boisson sans alcool','I’m driving, so just a soft drink for me.','Estou dirigindo, então só um refrigerante pra mim.'],
+['p_dart','p2','dartboard','','alvo de dardos','diana','cible de fléchettes','Fancy a game of darts?','Bora uma partida de dardos?'],
+['p_fish','p2','fish and chips','','peixe com batata frita','pescado con patatas','poisson-frites','The fish and chips here are deadly.','O fish and chips daqui é demais.','Deadly = muito bom (gíria irlandesa).'],
+['p_cutlery','p2','cutlery','silverware','talheres','cubiertos','couverts','Could we get some more cutlery, please?','Pode trazer mais talheres, por favor?'],
+['p_guitar','p3','guitar','','violão','guitarra','guitare','He plays the guitar in a trad session every Thursday.','Ele toca violão numa sessão de música tradicional toda quinta.','Trad session = roda de música tradicional irlandesa.'],
+['p_fiddle','p3','fiddle','','rabeca (violino)','violín','violon','The fiddle player was brilliant tonight.','O violinista estava incrível hoje.','Na música irlandesa o violino se chama fiddle.'],
+['p_bodhran','p3','bodhrán','','tambor irlandês','bodhrán','bodhrán','The bodhrán is a traditional Irish drum.','O bodhrán é um tambor tradicional irlandês.','Pronúncia: "BOU-ron".'],
+['p_mic','p3','microphone','mic','microfone','micrófono','micro','Can you hear me? Is the mic on?','Vocês me ouvem? O microfone está ligado?'],
+['p_amp','p3','amplifier','amp','amplificador','amplificador','ampli','Turn the amp down a bit, it’s too loud.','Abaixa um pouco o amplificador, está alto demais.'],
+['p_poster','p3','gig poster','','cartaz de show','cartel del concierto','affiche de concert','I saw the gig poster for Friday night.','Vi o cartaz do show de sexta à noite.','Gig = show de música.'],
+['p_picnic','p4','picnic table','','mesa de piquenique','mesa de pícnic','table de pique-nique','Let’s sit outside at the picnic table.','Vamos sentar lá fora na mesa de piquenique.'],
+['p_lights','p4','fairy lights','string lights','luzinhas (varal de luz)','guirnalda de luces','guirlande lumineuse','The fairy lights make the beer garden look lovely.','As luzinhas deixam o jardim do pub lindo.'],
+['p_barrel','p4','barrel','keg','barril','barril','tonneau','They use an old barrel as a table.','Eles usam um barril velho como mesa.'],
+['p_gate','p4','gate','','portão','puerta (verja)','portail','Close the gate behind you.','Fecha o portão depois de passar.'],
+['p_bikerack','p4','bike rack','','bicicletário','aparcabicis','râtelier à vélos','You can lock your bike to the bike rack.','Você pode prender a bicicleta no bicicletário.'],
+['p_basket','p4','hanging basket','','vaso suspenso','maceta colgante','suspension florale','The hanging baskets are full of flowers in summer.','Os vasos suspensos ficam cheios de flores no verão.']
+];
+const VG = [
+['g_appt','g1','appointment','','consulta (horário marcado)','cita','rendez-vous','I’d like to make an appointment with the doctor.','Gostaria de marcar uma consulta com o médico.'],
+['g_form','g1','registration form','','ficha de cadastro','formulario de registro','formulaire d’inscription','Please fill in this registration form.','Por favor, preencha esta ficha de cadastro.','Fill in = preencher (formulário).'],
+['g_sanitiser','g1','hand sanitiser','hand sanitizer','álcool em gel','gel desinfectante','gel hydroalcoolique','Use the hand sanitiser when you come in.','Use o álcool em gel quando entrar.'],
+['g_medcard','g1','medical card','','cartão do sistema de saúde','tarjeta sanitaria','carte de santé','Do you have a medical card?','Você tem medical card?','Na Irlanda, o medical card dá consultas gratuitas no GP para quem tem direito.'],
+['g_bell','g1','bell','','campainha','timbre','sonnette','Ring the bell if there’s nobody at reception.','Toque a campainha se não tiver ninguém na recepção.'],
+['g_number','g1','queue number','','senha (número da fila)','número de turno','numéro d’attente','Take a queue number and wait to be called.','Pegue uma senha e espere ser chamado.'],
+['g_seat','g2','seat','','assento / cadeira','asiento','siège','Please take a seat, the doctor will call you.','Por favor, sente-se; o médico vai te chamar.'],
+['g_poster','g2','health poster','','cartaz de saúde','cartel de salud','affiche de santé','The health poster says to get your flu jab.','O cartaz diz para tomar a vacina da gripe.','Flu jab = vacina da gripe (jab = injeção, informal).'],
+['g_toys','g2','toys','','brinquedos','juguetes','jouets','The kids are playing with the toys in the corner.','As crianças estão brincando com os brinquedos no canto.'],
+['g_leaflets','g2','leaflets','','folhetos','folletos','dépliants','Take a leaflet about healthy eating.','Pegue um folheto sobre alimentação saudável.'],
+['g_tissues','g2','tissues','','lenços de papel','pañuelos','mouchoirs','Have you got any tissues? I’ve a runny nose.','Você tem lenço de papel? Estou com o nariz escorrendo.','I’ve a... = I have a... (jeito irlandês de falar).'],
+['g_mask','g2','face mask','','máscara','mascarilla','masque','Please wear a face mask if you have a cough.','Por favor, use máscara se estiver com tosse.'],
+['g_stetho','g3','stethoscope','','estetoscópio','estetoscopio','stéthoscope','The doctor listened to my chest with a stethoscope.','O médico escutou meu peito com o estetoscópio.'],
+['g_thermo','g3','thermometer','','termômetro','termómetro','thermomètre','The thermometer says I have a temperature.','O termômetro diz que estou com febre.','Have a temperature = estar com febre.'],
+['g_bp','g3','blood pressure monitor','','aparelho de pressão','tensiómetro','tensiomètre','Let’s check your blood pressure.','Vamos medir sua pressão.'],
+['g_couch','g3','examination couch','exam table','maca','camilla','table d’examen','Lie down on the examination couch, please.','Deite na maca, por favor.'],
+['g_eyechart','g3','eye chart','','tabela de visão','optotipo','échelle de lecture','Read the bottom line of the eye chart.','Leia a última linha da tabela.'],
+['g_prescription','g3','prescription','','receita médica','receta','ordonnance','Take this prescription to the pharmacy.','Leve esta receita para a farmácia.'],
+['g_tablets','g4','tablets','pills','comprimidos','pastillas','comprimés','Take two tablets three times a day.','Tome dois comprimidos três vezes ao dia.'],
+['g_syrup','g4','cough syrup','','xarope para tosse','jarabe para la tos','sirop pour la toux','This cough syrup might make you sleepy.','Esse xarope pode dar sono.'],
+['g_plasters','g4','plasters','Band-Aids','curativos (band-aid)','tiritas','pansements','I need some plasters for my blisters.','Preciso de curativos para as bolhas.'],
+['g_cream','g4','cream','ointment','pomada / creme','crema','crème','Put this cream on twice a day.','Passe essa pomada duas vezes por dia.'],
+['g_inhaler','g4','inhaler','','bombinha (inalador)','inhalador','inhalateur','Always keep your inhaler with you.','Sempre leve a bombinha com você.'],
+['g_vitamins','g4','vitamins','','vitaminas','vitaminas','vitamines','Lots of people take vitamin D in the Irish winter.','Muita gente toma vitamina D no inverno irlandês.']
+];
+const VB = [
+['b_window','b1','counter','','guichê','ventanilla','guichet','Please go to counter number three.','Por favor, vá ao guichê número três.'],
+['b_queue','b1','queue barrier','','separador de fila','separador de fila','barrière de file','Please wait behind the queue barrier.','Por favor, espere atrás da faixa da fila.'],
+['b_notes','b1','banknotes','bills','cédulas','billetes','billets','Can I have it in twenty-euro notes?','Pode me dar em notas de vinte euros?'],
+['b_slip','b1','lodgement slip','deposit slip','comprovante de depósito','resguardo de ingreso','bordereau de versement','Fill in a lodgement slip to put money in.','Preencha um comprovante para depositar.','Na Irlanda, depositar dinheiro é "to lodge money".'],
+['b_pen','b1','pen on a chain','','caneta presa na corrente','bolígrafo con cadena','stylo attaché','Even the pen on a chain doesn’t work!','Até a caneta presa na corrente não funciona!'],
+['b_hours','b1','opening hours','','horário de funcionamento','horario de apertura','horaires d’ouverture','The opening hours are nine to four.','O horário de funcionamento é das nove às quatro.'],
+['b_debit','b2','debit card','','cartão de débito','tarjeta de débito','carte de débit','Your new debit card will arrive by post.','Seu novo cartão de débito chega pelo correio.'],
+['b_payslip','b2','payslip','pay stub','holerite / contracheque','nómina','fiche de paie','The bank asked for my last three payslips.','O banco pediu meus três últimos holerites.'],
+['b_proof','b2','proof of address','','comprovante de endereço','comprobante de domicilio','justificatif de domicile','A utility bill works as proof of address.','Uma conta de luz serve como comprovante de endereço.','Utility bill = conta de luz, gás ou água.'],
+['b_passport','b2','passport','','passaporte','pasaporte','passeport','Bring your passport to open an account.','Traga o passaporte para abrir uma conta.'],
+['b_folder','b2','folder','','pasta (de documentos)','carpeta','chemise','Keep all your documents in one folder.','Guarde todos os documentos numa pasta.'],
+['b_contract','b2','account form','','formulário de abertura de conta','formulario de cuenta','formulaire d’ouverture','Sign the account form at the bottom.','Assine o formulário embaixo.'],
+['b_kiosk','b3','self-service kiosk','','terminal de autoatendimento','terminal de autoservicio','borne','You can update your details at the kiosk.','Você pode atualizar seus dados no terminal.'],
+['b_statement','b3','bank statement','','extrato bancário','extracto','relevé bancaire','Print your bank statement for the landlord.','Imprima seu extrato para o senhorio.'],
+['b_lodge','b3','lodgement machine','deposit machine','máquina de depósito','cajero de ingresos','automate de dépôt','Use the lodgement machine for cash.','Use a máquina de depósito para dinheiro.'],
+['b_ticket','b3','ticket machine','','máquina de senhas','dispensador de turnos','distributeur de tickets','Take a ticket from the ticket machine.','Pegue uma senha na máquina.'],
+['b_cctv','b3','CCTV camera','security camera','câmera de segurança','cámara de seguridad','caméra de surveillance','There’s a CCTV camera above the door.','Tem uma câmera de segurança em cima da porta.'],
+['b_envelope','b3','envelope','','envelope','sobre','enveloppe','Put the cheque in the envelope.','Coloque o cheque no envelope.'],
+['b_pps','b4','PPS number','','número PPS (tipo CPF)','número PPS','numéro PPS','You need a PPS number to start working.','Você precisa de um PPS number para começar a trabalhar.','O PPS é o número pessoal na Irlanda, parecido com o CPF.'],
+['b_stamp','b4','stamp','','selo','sello','timbre','How much is a stamp for Brazil?','Quanto custa um selo para o Brasil?'],
+['b_letter','b4','letter','','carta','carta','lettre','I got a letter from Revenue today.','Recebi uma carta da Revenue hoje.','Revenue = a receita federal irlandesa.'],
+['b_postcard','b4','postcard','','cartão-postal','postal','carte postale','I’m sending a postcard to my mum.','Vou mandar um cartão-postal pra minha mãe.'],
+['b_rubber','b4','rubber stamp','','carimbo','sello de goma','tampon','She put a rubber stamp on my form.','Ela carimbou meu formulário.'],
+['b_photoid','b4','photo ID','','documento com foto','documento con foto','pièce d’identité','Bring photo ID to the appointment.','Leve um documento com foto para o atendimento.']
+];
+const VI = [
+['i_cv','i1','CV','résumé','currículo','currículum','CV','I sent my CV to five agencies this week.','Mandei meu currículo para cinco agências esta semana.','Na Irlanda: CV. Nos EUA: résumé.'],
+['i_cover','i1','cover letter','','carta de apresentação','carta de presentación','lettre de motivation','Your cover letter should be one page long.','Sua carta de apresentação deve ter uma página.'],
+['i_suit','i1','suit','','terno','traje','costume','Should I wear a suit to the interview?','Devo usar terno na entrevista?'],
+['i_tie','i1','tie','','gravata','corbata','cravate','You don’t need a tie for a creative agency.','Você não precisa de gravata numa agência criativa.'],
+['i_watch','i1','watch','','relógio de pulso','reloj','montre','I checked my watch. Ten minutes early.','Olhei o relógio. Dez minutos adiantado.'],
+['i_portfolio','i1','portfolio','','portfólio','portafolio','portfolio','Bring your portfolio with your best campaigns.','Traga seu portfólio com suas melhores campanhas.'],
+['i_panel','i2','interview panel','','banca de entrevista','tribunal de entrevista','jury d’entretien','There were three people on the interview panel.','Tinha três pessoas na banca da entrevista.'],
+['i_notepad','i2','notepad','','bloco de notas','bloc de notas','bloc-notes','I wrote down my questions on a notepad.','Anotei minhas perguntas num bloco.'],
+['i_offer','i2','job offer','','proposta de emprego','oferta de trabajo','offre d’emploi','I got the job offer this morning!','Recebi a proposta de emprego hoje de manhã!'],
+['i_salary','i2','salary','','salário','salario','salaire','What’s the salary range for this role?','Qual é a faixa salarial para essa vaga?','Role = cargo/vaga.'],
+['i_card','i2','business card','','cartão de visita','tarjeta de visita','carte de visite','Here’s my business card. Let’s keep in touch.','Aqui está meu cartão. Vamos manter contato.'],
+['i_refs','i2','references','','referências','referencias','références','Can you provide two references?','Você pode indicar duas referências?'],
+['i_brief','i3','brief','','briefing','briefing','brief','The client sent the brief this morning.','O cliente mandou o briefing hoje de manhã.'],
+['i_budget','i3','budget','','orçamento / verba','presupuesto','budget','We need to split the budget between social and search.','Precisamos dividir a verba entre social e search.'],
+['i_campaign','i3','campaign','','campanha','campaña','campagne','The campaign goes live on Monday.','A campanha vai ao ar na segunda.','Go live = entrar no ar.'],
+['i_deadline','i3','deadline','','prazo','fecha límite','date limite','The deadline is Friday at five.','O prazo é sexta às cinco.'],
+['i_report','i3','report','','relatório','informe','rapport','I’ll send the monthly report by end of day.','Mando o relatório mensal até o fim do dia.','By end of day (EOD) = até o fim do dia.'],
+['i_dashboard','i3','dashboard','','painel (dashboard)','panel de control','tableau de bord','Reach and CTR are on the dashboard.','Alcance e CTR estão no painel.'],
+['i_slides','i4','slides','','slides','diapositivas','diapositives','Let me share my slides.','Deixa eu compartilhar meus slides.'],
+['i_clicker','i4','clicker','presenter remote','passador de slides','presentador','télécommande de présentation','The clicker isn’t working, can you change the slide?','O passador não está funcionando, pode trocar o slide?'],
+['i_chart','i4','bar chart','','gráfico de barras','gráfico de barras','histogramme','This bar chart shows sales by quarter.','Esse gráfico mostra as vendas por trimestre.'],
+['i_lectern','i4','lectern','podium','púlpito','atril','pupitre','She stood behind the lectern to present.','Ela ficou atrás do púlpito para apresentar.'],
+['i_audience','i4','audience','','plateia','público','public','Make eye contact with the audience.','Olhe nos olhos da plateia.'],
+['i_handout','i4','handout','','material impresso','folleto','document distribué','I printed a one-page handout for everyone.','Imprimi um material de uma página para todo mundo.']
+];
+const VF = [
+['f_keys','f1','keys','','chaves','llaves','clés','Don’t forget your keys!','Não esqueça suas chaves!'],
+['f_doorbell','f1','doorbell','','campainha','timbre','sonnette','The doorbell isn’t working, just knock.','A campainha não funciona, é só bater.'],
+['f_intercom','f1','intercom','buzzer','interfone','portero automático','interphone','Buzz me on the intercom when you arrive.','Me chama no interfone quando chegar.'],
+['f_post','f1','post','mail','correspondência','correo','courrier','Has the post come yet?','A correspondência já chegou?','UK/Irlanda: post. EUA: mail.'],
+['f_meter','f1','electricity meter','','medidor de luz','contador de luz','compteur électrique','Take a photo of the electricity meter when you move in.','Tire uma foto do medidor de luz quando se mudar.'],
+['f_radiator','f1','radiator','','aquecedor (radiador)','radiador','radiateur','The radiator in my room is always cold.','O aquecedor do meu quarto está sempre frio.'],
+['f_sofabed','f2','sofa bed','','sofá-cama','sofá cama','canapé-lit','My friend can sleep on the sofa bed.','Meu amigo pode dormir no sofá-cama.'],
+['f_hob','f2','hob','stovetop','cooktop','placa de cocina','plaque de cuisson','The hob takes ages to heat up.','O cooktop demora muito para esquentar.'],
+['f_smoke','f2','smoke alarm','','detector de fumaça','detector de humo','détecteur de fumée','The smoke alarm goes off every time I make toast.','O detector de fumaça dispara toda vez que faço torrada.','Go off = disparar (alarme).'],
+['f_immersion','f2','immersion','water heater','aquecedor de água (boiler)','calentador de agua','chauffe-eau','Turn on the immersion if you want a shower.','Liga o immersion se quiser tomar banho.','Muito irlandês: o immersion aquece a água do banho, e as mães sempre perguntam se você desligou!'],
+['f_damp','f2','damp','mold','umidade / mofo','humedad','humidité','There’s some damp on the bedroom wall.','Tem mofo na parede do quarto.'],
+['f_boxes','f2','moving boxes','','caixas de mudança','cajas de mudanza','cartons de déménagement','We still haven’t unpacked the moving boxes.','Ainda não desempacotamos as caixas da mudança.'],
+['f_dryer','f3','tumble dryer','dryer','secadora','secadora','sèche-linge','The tumble dryer shrank my jumper.','A secadora encolheu meu suéter.','Jumper = suéter (UK/Irlanda).'],
+['f_horse','f3','clothes horse','drying rack','varal de chão','tendedero','étendoir','Hang your wet clothes on the clothes horse.','Pendure as roupas molhadas no varal.'],
+['f_iron','f3','iron','','ferro de passar','plancha','fer à repasser','I need to iron my shirt for tomorrow.','Preciso passar minha camisa pra amanhã.'],
+['f_mop','f3','mop','','esfregão (mop)','fregona','serpillière','Mop the floor before the inspection.','Passa o mop no chão antes da vistoria.'],
+['f_bucket','f3','bucket','','balde','cubo','seau','Fill the bucket with warm water.','Enche o balde com água morna.'],
+['f_hoover','f3','hoover','vacuum cleaner','aspirador de pó','aspiradora','aspirateur','Can you hoover the living room?','Você pode passar o aspirador na sala?','Na Irlanda "hoover" vira até verbo: to hoover.'],
+['f_lease','f4','lease','','contrato de aluguel','contrato de alquiler','bail','The lease is for twelve months.','O contrato é de doze meses.'],
+['f_deposit','f4','deposit','security deposit','caução / depósito','fianza','caution','You get your deposit back when you move out.','Você recebe a caução de volta quando se muda.'],
+['f_rent','f4','rent','','aluguel','alquiler','loyer','The rent is due on the first of the month.','O aluguel vence no dia primeiro.','Due = com vencimento.'],
+['f_listing','f4','listing','','anúncio (do imóvel)','anuncio','annonce','I found the listing on Daft.ie.','Achei o anúncio no Daft.ie.','Daft.ie é o principal site de aluguel na Irlanda.'],
+['f_inventory','f4','inventory','','lista de itens (inventário)','inventario','inventaire','Check the inventory before you sign.','Confira a lista de itens antes de assinar.'],
+['f_viewing','f4','viewing','','visita ao imóvel','visita','visite','There were twenty people at the viewing!','Tinha vinte pessoas na visita!']
+];
+
+/* Dialogues: o = other person (Sophie), y = you (Alan). y lines carry two wrong options. */
+const DIALOGS = [
+{id:'dh1',w:'house',t:'Recebendo uma visita',lines:[
+ ['o','Hiya! Sorry I’m a bit late.','Oi! Desculpa, me atrasei um pouco.'],
+ ['y','No worries, come in! Can I take your coat?','Sem problema, entra! Posso pegar seu casaco?',['No worries, go out! Can I take your car?','Yes worries, come in! Where is my coat?']],
+ ['o','Thanks. Your flat is lovely!','Obrigada. Seu apartamento é lindo!'],
+ ['y','Thanks! Have a seat on the sofa. Tea or coffee?','Valeu! Senta no sofá. Chá ou café?',['Thanks! Have a sofa on the seat. Tea and coffee?','Thanks! Sit the tea on the coffee.']],
+ ['o','Tea, please. Milk, no sugar.','Chá, por favor. Com leite, sem açúcar.'],
+ ['y','Grand. I’ll put the kettle on.','Beleza. Vou ligar a chaleira.',['Grand. I’ll put the kettle off.','Grand. I’ll put the fridge on.']]]},
+{id:'dh2',w:'house',t:'Dividindo as tarefas',lines:[
+ ['o','Whose turn is it to take the bin out?','De quem é a vez de levar o lixo pra fora?'],
+ ['y','It’s mine. I’ll do it after dinner.','É minha. Faço depois do jantar.',['It’s yours. I did it tomorrow.','It’s mine. I’ll eat it after dinner.']],
+ ['o','And can you empty the dishwasher too?','E você pode esvaziar a lava-louças também?'],
+ ['y','Sure. Can you hoover the living room?','Claro. Você pode passar o aspirador na sala?',['Sure. Can you hoover the dishwasher?','No. Can you wash the living room in the sink?']],
+ ['o','Deal. I’ll do it this evening.','Fechado. Faço hoje à noite.']]},
+{id:'do1',w:'office',t:'Primeiro dia no trabalho',lines:[
+ ['o','Welcome aboard! Let me show you your desk.','Bem-vindo à equipe! Deixa eu te mostrar sua mesa.'],
+ ['y','Thanks, I’m really excited to be here.','Obrigado, estou muito animado de estar aqui.',['Thanks, I’m really exciting to be here.','Thanks, I’m really tired to be here.']],
+ ['o','The kitchen is down the hall. Help yourself to coffee.','A copa fica no fim do corredor. Pode se servir de café.'],
+ ['y','Great. What time is the team meeting?','Ótimo. Que horas é a reunião da equipe?',['Great. What time is the team kitchen?','Great. When the meeting is time?']],
+ ['o','Ten o’clock, in the meeting room upstairs.','Às dez, na sala de reunião lá em cima.'],
+ ['y','Perfect, I’ll see you there.','Perfeito, te vejo lá.',['Perfect, I’ll see you their.','Perfect, I saw you there yesterday.']]]},
+{id:'do2',w:'office',t:'Remarcando uma reunião',lines:[
+ ['o','Hi, are we still on for the meeting at three?','Oi, a reunião das três continua de pé?'],
+ ['y','Actually, could we push it back to four?','Na verdade, podemos passar para as quatro?',['Actually, could we push it to back four?','Actually, could we pull the meeting at four ago?']],
+ ['o','No problem. Same meeting room?','Sem problema. Mesma sala?'],
+ ['y','Yes, and I’ll send an updated invite.','Sim, e vou mandar um convite atualizado.',['Yes, and I’ll send an updated invitation card by post.','Yes, and you’ll send me yourself.']],
+ ['o','Brilliant, thanks.','Ótimo, obrigada.']]},
+{id:'dc1',w:'cafe',t:'Pedindo no café',lines:[
+ ['o','Hi there, what can I get you?','Oi, o que vai ser?'],
+ ['y','Can I have a flat white, please?','Pode me ver um flat white, por favor?',['Can I be a flat white, please?','I want flat white now.']],
+ ['o','Sure. Is that for here or to take away?','Claro. É pra tomar aqui ou pra levar?'],
+ ['y','For here, please. And a croissant.','Pra tomar aqui, por favor. E um croissant.',['For here, please. And a takeaway.','From here, please. And a croissants.']],
+ ['o','That’s six fifty. Card or cash?','Dá seis e cinquenta. Cartão ou dinheiro?'],
+ ['y','Card, please. Can I tap?','Cartão, por favor. Posso pagar por aproximação?',['Card, please. Can I tip?','Cash, please. Can I tap the cash?']]]},
+{id:'dc2',w:'cafe',t:'Pedindo a conta',lines:[
+ ['y','Excuse me, could we have the bill, please?','Com licença, pode trazer a conta, por favor?',['Excuse me, could we have the bull, please?','Excuse me, could we pay the menu, please?']],
+ ['o','Of course. Was everything okay?','Claro. Estava tudo certo?'],
+ ['y','It was lovely, thanks. What’s the Wi-Fi password, by the way?','Estava ótimo, obrigado. Aliás, qual é a senha do Wi-Fi?',['It was lovely, thanks. What’s the Wi-Fi passport?','It was lovely. Where is the Wi-Fi from?']],
+ ['o','It’s on the card on your table.','Está no cartãozinho na sua mesa.']]},
+{id:'dm1',w:'market',t:'No caixa do mercado',lines:[
+ ['o','Hiya. Do you need a bag?','Oi. Precisa de sacola?'],
+ ['y','No thanks, I brought my bag for life.','Não, obrigado, trouxe minha sacola retornável.',['No thanks, I bought my bag of life.','Yes thanks, I need a bag for death.']],
+ ['o','Have you got a loyalty card?','Você tem cartão fidelidade?'],
+ ['y','No, I don’t. Can I pay by card?','Não tenho. Posso pagar com cartão?',['No, I didn’t. Can I pay by loyalty?','No, I don’t have. Can I card?']],
+ ['o','Yep, just tap there. Do you want the receipt?','Pode, é só encostar ali. Quer o recibo?'],
+ ['y','Yes please. Thanks, have a good one!','Sim, por favor. Valeu, bom dia pra você!',['Yes please. Thanks, have a good two!','Yes please. Thanks, you have a good.']]]},
+{id:'dm2',w:'market',t:'Procurando um produto',lines:[
+ ['y','Excuse me, where can I find the eggs?','Com licença, onde encontro os ovos?',['Excuse me, where can I lose the eggs?','Excuse me, where the eggs can find me?']],
+ ['o','They’re in aisle five, next to the milk.','Ficam no corredor cinco, do lado do leite.'],
+ ['y','Thanks. And is the brown bread fresh today?','Obrigado. E o pão integral está fresquinho hoje?',['Thanks. And is the brown bread fresh yesterday?','Thanks. And is the bread brown today fresh?']],
+ ['o','Yes, it came out of the oven an hour ago.','Sim, saiu do forno há uma hora.']]},
+{id:'ds1',w:'street',t:'Pedindo direções',lines:[
+ ['y','Sorry, how do I get to the post office?','Desculpa, como chego aos correios?',['Sorry, how do I go the post office?','Sorry, where do I get to post a office?']],
+ ['o','Go straight on, then turn left at the traffic lights.','Siga reto e vire à esquerda no semáforo.'],
+ ['y','Is it far from here?','É longe daqui?',['Is it far away from there?','Is far it from here?']],
+ ['o','No, about five minutes’ walk. It’s next to the chemist.','Não, uns cinco minutos a pé. Fica do lado da farmácia.'],
+ ['y','Brilliant, thanks a million!','Ótimo, muito obrigado!',['Brilliant, thanks a minute!','Brilliant, thank a million you!']]]},
+{id:'ds2',w:'street',t:'No ponto de ônibus',lines:[
+ ['y','Excuse me, does this bus go to the city centre?','Com licença, esse ônibus vai pro centro?',['Excuse me, does this bus going to the city centre?','Excuse me, is this bus the city centre?']],
+ ['o','It does, yeah. It should be here in two minutes.','Vai, sim. Deve chegar em dois minutos.'],
+ ['y','Great. Can I pay with my Leap Card?','Ótimo. Posso pagar com o Leap Card?',['Great. Can I pay with my leap year?','Great. Can I Leap Card pay?']],
+ ['o','You can, just tap it when you get on.','Pode, é só encostar quando subir.']]},
+{id:'dp1',w:'pub',t:'Pedindo uma rodada',lines:[
+ ['o','What are you having?','O que você vai beber?'],
+ ['y','I’ll have a pint of Guinness, please.','Vou querer um pint de Guinness, por favor.',['I’ll have a point of Guinness, please.','I’ll be a pint of Guinness.']],
+ ['o','Grand. Anything else?','Beleza. Mais alguma coisa?'],
+ ['y','And a packet of crisps. It’s my round, by the way.','E um pacote de batatinha. Essa rodada é minha, aliás.',['And a packet of chips. It’s my circle.','And a crisps packet. It’s your round, by the way.']],
+ ['o','Ah, sound! Thanks.','Ah, valeu! Obrigado.']]},
+{id:'dp2',w:'pub',t:'Combinando o quiz',lines:[
+ ['o','Are you coming to the pub quiz on Tuesday?','Você vem pro quiz do pub na terça?'],
+ ['y','I’d love to! What time does it start?','Adoraria! Que horas começa?',['I’d love to! What time does it starts?','I love to! What time it start?']],
+ ['o','Half eight. Bring someone if you like.','Oito e meia. Traz alguém se quiser.'],
+ ['y','Deadly, I’ll ask my flatmate.','Show, vou chamar meu colega de apartamento.',['Deadly, I’ll ask my floormate.','Dead, I’ll ask the flat.']]]},
+{id:'dg1',w:'gp',t:'Marcando consulta',lines:[
+ ['o','Good morning, how can I help?','Bom dia, como posso ajudar?'],
+ ['y','Hi, I’d like to make an appointment with a GP.','Oi, gostaria de marcar uma consulta com um clínico geral.',['Hi, I’d like to do an appointment to a GP.','Hi, I want appointing a GP.']],
+ ['o','Are you registered with the practice?','Você é cadastrado aqui na clínica?'],
+ ['y','Not yet. Can I fill in the form now?','Ainda não. Posso preencher o formulário agora?',['Not yet. Can I fill out the GP now?','Not already. Can I fill in me now?']],
+ ['o','Sure. The next free appointment is Thursday at ten.','Claro. O próximo horário livre é quinta às dez.']]},
+{id:'dg2',w:'gp',t:'Explicando sintomas',lines:[
+ ['o','So, what seems to be the problem?','Então, qual parece ser o problema?'],
+ ['y','I’ve had a sore throat and a temperature for three days.','Estou com dor de garganta e febre há três dias.',['I have a sore throat since three days.','I’ve had a temperature of three days in my throat.']],
+ ['o','Let me have a look. Any cough?','Deixa eu dar uma olhada. Alguma tosse?'],
+ ['y','Yes, a bit, especially at night.','Sim, um pouco, principalmente à noite.',['Yes, a bite, especially at night.','Yes, a little bit night especially.']],
+ ['o','I’ll write you a prescription. Take it to the pharmacy.','Vou te passar uma receita. Leve na farmácia.']]},
+{id:'db1',w:'bank',t:'Abrindo conta no banco',lines:[
+ ['y','Hi, I’d like to open a bank account.','Oi, gostaria de abrir uma conta no banco.',['Hi, I’d like to open a bank.','Hi, I like opening a bank account.']],
+ ['o','No problem. Do you have photo ID and proof of address?','Sem problema. Você tem documento com foto e comprovante de endereço?'],
+ ['y','Yes, here’s my passport and a utility bill.','Sim, aqui está meu passaporte e uma conta de luz.',['Yes, here’s my passport and a utility bull.','Yes, here are my passports and a light account.']],
+ ['o','Perfect. Your debit card will arrive by post.','Perfeito. Seu cartão de débito chega pelo correio.']]},
+{id:'db2',w:'bank',t:'Pedindo o PPS',lines:[
+ ['o','Next, please! What can I do for you?','Próximo, por favor! Em que posso ajudar?'],
+ ['y','I need to apply for a PPS number.','Preciso solicitar um número PPS.',['I need to apply a PPS number for.','I need apply PPS number.']],
+ ['o','Did you book an appointment online?','Você agendou pela internet?'],
+ ['y','Yes, it’s for half ten. Here’s my confirmation.','Sim, é para as dez e meia. Aqui está a confirmação.',['Yes, it’s for half past eleven ago.','Yes, it’s half ten for. Here my confirmation is.']]]},
+{id:'di1',w:'interview',t:'Abrindo a entrevista',lines:[
+ ['o','So, tell me a bit about yourself.','Então, fale um pouco sobre você.'],
+ ['y','I’m a media planner with five years’ agency experience.','Sou planejador de mídia com cinco anos de experiência em agência.',['I’m a media planner with five years old of agency.','I’m media planning since five years in agency.']],
+ ['o','Which clients have you worked with?','Com quais clientes você já trabalhou?'],
+ ['y','Mostly automotive and tech brands, across paid social and search.','Principalmente marcas automotivas e de tecnologia, em social pago e search.',['Mostly automotive and tech brands, across paid social and searching.','Mostly cars and tech, crossing the paid social.']],
+ ['o','Great. Why do you want to work here?','Ótimo. Por que você quer trabalhar aqui?'],
+ ['y','I love your creative work and I want to grow in the European market.','Adoro o trabalho criativo de vocês e quero crescer no mercado europeu.',['I love your creative work and I want to grow up in Europe.','I love you creative work and want growing in Europe market.']]]},
+{id:'di2',w:'interview',t:'Fechando a entrevista',lines:[
+ ['o','Do you have any questions for us?','Você tem alguma pergunta pra gente?'],
+ ['y','Yes. What would success look like in the first six months?','Sim. Como seria o sucesso nos primeiros seis meses?',['Yes. How success would look in six months first?','No. What would you look like in six months?']],
+ ['o','Owning two client accounts and improving their results.','Assumir duas contas de clientes e melhorar os resultados.'],
+ ['y','That sounds great. When can I expect to hear back?','Parece ótimo. Quando devo ter um retorno?',['That sounds great. When can I expect to hear behind?','That sound great. When I hear back expect?']],
+ ['o','We’ll be in touch by the end of the week.','Entramos em contato até o fim da semana.']]},
+{id:'df1',w:'flat',t:'Visitando um apartamento',lines:[
+ ['y','Hi, I’m here for the viewing at six.','Oi, vim para a visita das seis.',['Hi, I’m here for the view at six.','Hi, I’m here to viewing at six.']],
+ ['o','Come in. The rent is 1,400 a month, bills not included.','Entra. O aluguel é 1.400 por mês, contas não incluídas.'],
+ ['y','How much is the deposit?','Quanto é a caução?',['How many is the deposit?','How much the deposit is it?']],
+ ['o','One month’s rent. And the lease is for a year.','Um mês de aluguel. E o contrato é de um ano.'],
+ ['y','Is the heating electric or gas?','O aquecimento é elétrico ou a gás?',['Is the heating electric or gasoline?','Is electric the heating or gas?']]]},
+{id:'df2',w:'flat',t:'Reclamando com o senhorio',lines:[
+ ['y','Hi, there’s some damp on the bedroom wall.','Oi, tem mofo na parede do quarto.',['Hi, there’s some dump on the bedroom wall.','Hi, there are a damp in the wall bedroom.']],
+ ['o','Oh no. Have you been opening the windows?','Ah não. Você tem aberto as janelas?'],
+ ['y','Yes, every day. I think it’s coming from outside.','Sim, todo dia. Acho que está vindo de fora.',['Yes, every days. I think it comes of outside.','Yes, everyday. I think it’s going outside.']],
+ ['o','Okay, I’ll send someone to have a look on Monday.','Ok, vou mandar alguém dar uma olhada na segunda.']]}
+];
+
+const V = VH.concat(VO,VC,VM,VS,VP,VG,VB,VI,VF);
 const W = {}; V.forEach(r=>W[r[0]]={id:r[0],room:r[1],w:ROOMS[r[1]].w,en:r[2],us:r[3],pt:r[4],es:r[5],fr:r[6],exEn:r[7],exPt:r[8],note:r[9]||''});
 const idsOf = (pred) => V.filter(r=>pred(W[r[0]])).map(r=>r[0]);
 
@@ -553,7 +848,7 @@ function merge(a,b){
  dbDoc=db.doc('data/users/'+id+'/progress');
  try{
   const snap=await dbDoc.get();
-  if(snap.exists){ S=merge(S,snap.data()); S.passed={...(snap.data().passed||{}),...(S.passed||{})}; migrate(); dbReady=true; save(); renderTop(); refreshMarks(); }
+  if(snap.exists){ const sd=snap.data(); S=merge(S,sd); S.passed={...(sd.passed||{}),...(S.passed||{})}; S.srs={...(sd.srs||{}),...(S.srs||{})}; S.dlg={...(sd.dlg||{}),...(S.dlg||{})}; migrate(); badge(); dbReady=true; save(); renderTop(); refreshMarks(); }
   else if(!(snap.metadata&&snap.metadata.fromCache)){ dbReady=true; save(); }
  }catch(e){}
 })();
@@ -565,10 +860,10 @@ function addXP(n,why){
  if(why) toast('+'+n+' XP · '+why);
 }
 const GOAL=30;
-function renderTop(){ $('#streak').textContent=curStreak(); $('#xp').textContent=S.xp; }
+function renderTop(){ $('#streak').textContent=curStreak(); $('#xp').textContent=S.xp; if(typeof badge==='function') try{ badge(); }catch(e){} }
 renderTop();
 const learnedIn = w => idsOf(x=>x.w===w&&S.learned[x.id]).length;
-function migrate(){ S.passed=S.passed||{}; if(S.unlockedOffice&&!S.passed.house) S.passed.house=10; }
+function migrate(){ S.passed=S.passed||{}; if(S.unlockedOffice&&!S.passed.house) S.passed.house=10; S.srs=S.srs||{}; S.dlg=S.dlg||{}; const t=today(); for(const k of Object.keys({...S.seen,...S.learned})) if(!S.srs[k]) S.srs[k]={b:S.learned[k]?1:0,d:t}; }
 migrate();
 const isOpen = w => { const i=ORDER.indexOf(w); return i<=0 || !!S.passed[ORDER[i-1]]; };
 const canQuiz = w => isOpen(w) && learnedIn(w)>=QUIZ_MIN;
@@ -684,7 +979,7 @@ item('coffeetable',-2,-.5,0,g=>{ B(g,1.3,.08,.65,wood,0,.42,0); [[-.58,-.27],[.5
 item('remote',-1.75,-.55,0,g=>{ B(g,.09,.035,.26,dark,0,.48,0); B(g,.05,.01,.04,0xff3b30,0,.5,-.08); });
 item('book',-2.35,-.45,.3,g=>{ B(g,.32,.06,.23,0x2f6f9f,0,.49,0); B(g,.3,.05,.21,white,.01,.49,0); });
 item('sofa',-2,1,Math.PI,g=>{ B(g,2.5,.45,.95,0x3d6b8c,0,.25,0); B(g,2.5,.65,.22,0x3d6b8c,0,.75,-.37); B(g,.22,.62,.95,0x335b77,-1.14,.5,0); B(g,.22,.62,.95,0x335b77,1.14,.5,0); B(g,1.1,.12,.7,0x4a7ea3,-.53,.52,.05); B(g,1.1,.12,.7,0x4a7ea3,.53,.52,.05); });
-item('cushion',-2.75,.95,.4,g=>{ B(g,.45,.42,.14,0xffd166,0,.78,0); });
+item('cushion',-2.75,.95,.4,g=>{ const c=Sph(g,.24,0xffd166,0,.8,0); c.scale.set(1,.92,.32); const p=new THREE.Mesh(new THREE.TorusGeometry(.225,.014,6,28),M(0xff7a59)); p.position.set(0,.8,0); p.scale.set(1,.92,1); g.add(p); Sph(g,.028,0xff7a59,0,.8,.07); Sph(g,.028,0xff7a59,0,.8,-.07); });
 item('armchair',-3.35,-.5,Math.PI/2,g=>{ B(g,1,.42,.9,0xe07a5f,0,.24,0); B(g,1,.65,.2,0xe07a5f,0,.72,-.35); B(g,.18,.55,.9,0xc8654c,-.45,.48,0); B(g,.18,.55,.9,0xc8654c,.45,.48,0); });
 item('lamp',-3.45,2.2,0,g=>{ C(g,.2,.2,.04,dark,0,.02,0); C(g,.025,.025,1.6,dark,0,.8,0); C(g,.18,.3,.35,0xfff1c1,0,1.7,0,{r:.9}); });
 item('bookshelf',2,-2.75,0,g=>{ B(g,1.3,2,.06,wood,0,1,-.17); B(g,.06,2,.4,wood,-.62,1,0); B(g,.06,2,.4,wood,.62,1,0);
@@ -743,7 +1038,7 @@ item('basin',-3.62,1.5,Math.PI/2,g=>{ C(g,.08,.12,.75,white,0,.375,0); B(g,.6,.1
 item('cabinet',-3.94,1.5,Math.PI/2,g=>{ B(g,.7,.65,.12,white,0,1.65,0); B(g,.6,.55,.01,0xcfe8ef,0,1.65,.065,{m:.4,r:.05}); });
 item('toothbrush',-3.55,1.75,0,g=>{ C(g,.035,.03,.1,0x9cc5a1,0,.95,0,{},12); C(g,.008,.008,.18,0x4f7cac,.01,1.02,0,{},6); });
 item('toothpaste',-3.48,1.3,.4,g=>{ B(g,.04,.035,.16,white,0,.925,0); B(g,.042,.037,.04,0xd62828,0,.925,.07); });
-item('soap',-3.47,1.55,0,g=>{ B(g,.1,.04,.07,0xffd166,0,.93,0,{r:.4}); });
+item('soap',-3.47,1.55,0,g=>{ const s=Sph(g,.06,0xffd166,0,.93,0); s.scale.set(1,.45,.7); [[.04,.97,.02,.022],[-.02,.985,-.01,.016],[.0,1.0,.03,.012]].forEach(([x,y,z,r])=>Sph(g,r,0xe0f4ff,x,y,z,{t:.55,r:.05})); });
 item('towel',-1,-2.92,0,g=>{ C(g,.015,.015,.75,steel,0,1.4,0,{m:.8},8).rotation.z=Math.PI/2; B(g,.6,.75,.05,0xff7a59,0,1.05,.02); B(g,.6,.05,.055,0xffd166,0,.78,.02); });
 item('scales',-2,2.3,0,g=>{ B(g,.32,.04,.32,0xb8c3c7,0,.02,0); B(g,.12,.012,.06,0x24435c,0,.045,-.08); });
 
@@ -761,7 +1056,7 @@ item('o_monitor',-1.9,-1.85,0,g=>{ B(g,.25,.02,.18,dark,0,.785,0); B(g,.05,.25,.
 item('o_keyboard',-1.9,-1.4,0,g=>{ B(g,.46,.02,.15,0xe0e3e6,0,.785,0); });
 item('o_mouse',-1.45,-1.4,0,g=>{ B(g,.06,.03,.1,dark,0,.79,0); });
 item('o_headset',-.85,-1.75,0,g=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,16,Math.PI),M(dark)); t.position.set(0,.88,0); g.add(t); C(g,.045,.045,.03,dark,-.09,.82,0,{},12).rotation.z=Math.PI/2; C(g,.045,.045,.03,dark,.09,.82,0,{},12).rotation.z=Math.PI/2; });
-item('o_notebook',-2.6,-1.45,.15,g=>{ B(g,.22,.02,.3,0xff7a59,0,.785,0); });
+item('o_notebook',-2.6,-1.45,.15,g=>{ B(g,.22,.02,.3,0xff7a59,0,.785,0); B(g,.2,.021,.28,white,.005,.786,0); for(let i=0;i<7;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(.014,.003,4,10),M(steel)); r.rotation.y=Math.PI/2; r.position.set(-.11,.795,-.12+i*.04); g.add(r); } });
 item('o_pen',-2.38,-1.38,0,g=>{ C(g,.009,.009,.16,0x24435c,0,.79,0,{},6).rotation.x=Math.PI/2; });
 item('o_sticky',-2.65,-1.9,0,g=>{ B(g,.1,.04,.1,0xffd166,0,.795,0); });
 item('o_stapler',-.7,-1.35,.3,g=>{ B(g,.16,.04,.05,dark,0,.795,0); B(g,.16,.025,.045,0xd62828,0,.83,0); });
@@ -966,6 +1261,200 @@ item('s_duck',1.2,2.0,.5,g=>{ const b=Sph(g,.12,white,0,.13,0); b.scale.set(1.4,
 item('s_dog',-1.6,-1.0,.6,g=>{ B(g,.45,.2,.18,0xa0522d,0,.3,0); B(g,.17,.15,.14,0xa0522d,.27,.42,0); B(g,.06,.06,.12,0x6d3a1c,.35,.4,0); [[-.18,-.06],[-.18,.06],[.18,-.06],[.18,.06]].forEach(([x,z])=>B(g,.05,.22,.05,0xa0522d,x,.11,z)); B(g,.15,.03,.03,0xa0522d,-.28,.38,0).rotation.z=.6; });
 item('s_flowers',-3.3,.2,0,g=>{ B(g,.8,.15,1.6,0x6d4c33,0,.075,0); for(let i=0;i<14;i++){ const x=-.28+(i%4)*.19, z=-.65+Math.floor(i/4)*.42; C(g,.01,.01,.2,0x2d6a4f,x,.25,z,{},4); Sph(g,.05,[0xff7a59,0xffd166,0xd62828,0xff8fab,white][i%5],x,.36,z); } });
 
+/* ===== shared helpers for new worlds ===== */
+function stdWalls(w,col,glassZ0R){
+ wall(w,'z',-6,-8,8,[],col); wall(w,'z',6,-8,8,[],col); wall(w,'x',-8,-6,6,[],col); wall(w,'x',8,-6,6,[],col);
+ wall(w,'z',0,-8,0,[[-4,1.4]],col);
+ if(glassZ0R) wall(w,'z',0,0,8,[[4,1.4]],glass,.38); else wall(w,'z',0,0,8,[[4,1.4]],col);
+ wall(w,'x',0,-6,0,[[-3,1.4]],col); wall(w,'x',0,0,6,[[3,1.4]],col);
+}
+const chairD=(c)=>g=>{ B(g,.44,.05,.44,c,0,.46,0); B(g,.44,.45,.05,c,0,.7,-.2); [[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(([x,z])=>B(g,.035,.45,.035,dark,x,.22,z)); };
+const paper=(g,x,y,z,w=.21,d=.3,c=white,ry=0)=>{ const p=B(g,w,.006,d,c,x,y,z); p.rotation.y=ry; return p; };
+const deskT=(g,w=1.6,d=.8,c=0xf2f2f2)=>{ B(g,w,.05,d,c,0,.75,0); [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>B(g,.05,.73,.05,0x5c6670,a*(w/2-.06),.37,b*(d/2-.06))); };
+
+/* ===== WORLD 6: THE PUB ===== */
+startWorld('pub');
+floors('pub',{p1:0x6d4c33,p2:0x7f5539,p3:0x5a3d29,p4:0x6aa84f},{});
+{ const pw=0x3e2a1f;
+ wall('pub','z',6,-8,8,[],pw); wall('pub','x',-8,-6,6,[],pw); wall('pub','z',-6,-8,0,[],pw); wall('pub','x',8,0,6,[],pw);
+ wall('pub','z',0,-8,0,[[-4,1.4]],pw); wall('pub','x',0,-6,0,[[-3,1.4]],pw); wall('pub','z',0,0,8,[[4,1.4]],pw); wall('pub','x',0,0,6,[[3,1.4]],pw);
+ for(const [ax,p,a,b] of [['z',-6,0,8],['x',8,-6,0]]){ const g=new THREE.Group(), len=b-a, mid=(a+b)/2;
+  const top=new THREE.Mesh(ax==='z'?new THREE.BoxGeometry(len,1,.08):new THREE.BoxGeometry(.08,1,len),M(0x8b5a2b)); top.position.set(ax==='z'?mid:p,.5,ax==='z'?p:mid); g.add(top); WG.pub.add(g); } }
+deco('p1',-1.2,-1.6,0,g=>{ B(g,5,1.1,.7,0x5a3d29,0,.55,0); B(g,5.1,.07,.85,0x3e2a1f,0,1.12,0); B(g,5,.06,.06,0xd4a017,0,.25,.38,{m:.7}); });
+deco('p1',-1.2,-2.75,0,g=>{ B(g,5,2.2,.4,0x3e2a1f,0,1.1,0); for(let i=0;i<3;i++) B(g,4.8,.04,.3,0x5a3d29,0,.9+i*.45,.08); for(let i=0;i<14;i++) C(g,.04,.04,.28,[0x2d6a4f,0x8b5a2b,0xd4a017,0x24435c][i%4],-2.2+i*.33,1.07+(i%3)*.45,.1,{t:.8},10); });
+item('p_pint',-2.4,-1.5,0,g=>{ C(g,.065,.05,.22,0x1b1b1b,0,1.265,0,{t:.95},16); C(g,.066,.066,.04,0xf2e8cf,0,1.39,0,{},16); });
+item('p_taps',-.6,-1.75,0,g=>{ B(g,.9,.08,.12,0xd4a017,0,1.2,0,{m:.7,r:.3}); [-.3,0,.3].forEach((x,i)=>{ C(g,.02,.02,.25,steel,x,1.32,0,{m:.8},8); B(g,.06,.16,.03,[0x1b1b1b,0xd62828,0x2d6a4f][i],x,1.52,0); }); });
+item('p_crisps',.5,-1.5,0,g=>{ [-.08,.08].forEach((x,i)=>{ const b=B(g,.14,.2,.05,i?0x2f6f9f:0xd62828,x,1.26,0); b.rotation.z=i?-.15:.15; }); });
+item('p_mat',-1.7,-1.45,0,g=>{ C(g,.07,.07,.006,0xf2f2f2,0,1.158,0,{},20); C(g,.05,.05,.007,0xd62828,0,1.16,0,{},20); });
+item('p_wine',1.1,-1.5,0,g=>{ C(g,.012,.04,.006,glass,0,1.158,0,{t:.6},12); C(g,.008,.008,.12,glass,0,1.22,0,{t:.6},6); C(g,.05,.03,.1,glass,0,1.33,0,{t:.5},14); C(g,.044,.03,.05,0x7b1e2b,0,1.31,0,{},14); });
+item('p_screen',-1.5,-2.5,0,g=>{ B(g,1.6,.92,.06,dark,0,2.05+.15,-.2); B(g,1.5,.82,.01,0x2d6a4f,0,2.2,-.165); B(g,.05,.82,.012,white,0,2.2,-.16); });
+/* tables */
+item('p_fire',-3.6,1.2,Math.PI/2,g=>{ B(g,1.4,1.3,.4,0x8a8a8a,0,.65,0); B(g,.9,.7,.42,0x1b1b1b,0,.45,0); Sph(g,.12,0xff7a59,-.1,.25,.1).scale.set(1.3,1.5,1); Sph(g,.1,0xffb703,.12,.22,.1).scale.set(1,1.6,1); B(g,1.6,.1,.5,0x5a3d29,0,1.32,0); });
+deco('p2',.6,.3,0,rTable); deco('p2',-.2,.3,Math.PI/2,chairD(0x5a3d29)); deco('p2',1.4,.3,-Math.PI/2,chairD(0x5a3d29));
+item('p_quiz',.45,.2,.2,g=>{ paper(g,0,.765,0); for(let i=0;i<5;i++) B(g,.15,.004,.012,0x9aa3a8,0,.77,-.1+i*.05); C(g,.008,.008,.14,0x24435c,.13,.77,0,{},6).rotation.x=Math.PI/2; });
+item('p_soft',.8,.45,0,g=>{ C(g,.04,.035,.14,glass,0,.83,0,{t:.5},14); C(g,.037,.033,.11,0x3b1f12,0,.815,0,{},14); C(g,.006,.006,.12,0xd62828,.015,.89,0,{},6); });
+item('p_dart',2,-2.95,0,g=>{ const b=C(g,.32,.32,.05,0x1b1b1b,0,1.75,0,{},24); b.rotation.x=Math.PI/2; [[.28,0xf2e8cf],[.2,0xd62828],[.12,0x2d6a4f],[.04,0xd62828]].forEach(([r,c],i)=>{ const d=C(g,r,r,.052+i*.002,c,0,1.75,.002*i,{},24); d.rotation.x=Math.PI/2; }); B(g,.12,.012,.012,0xd4a017,.1,1.8,.07); });
+item('p_fish',.35,.45,0,g=>{ C(g,.17,.13,.02,white,0,.77,0,{},20); const f=Sph(g,.07,0xd9a05b,-.03,.8,0); f.scale.set(1.7,.5,.9); for(let i=0;i<6;i++) B(g,.12,.025,.025,0xf2c14e,.06,.795,-.06+i*.025).rotation.y=i*.3; });
+item('p_cutlery',.95,.15,0,g=>{ B(g,.015,.005,.18,steel,-.03,.765,0,{m:.8}); B(g,.015,.005,.18,steel,.03,.765,0,{m:.8}); B(g,.1,.004,.2,white,0,.762,0); });
+/* music */
+deco('p3',-1,-2.3,0,g=>{ B(g,3,.25,1.4,0x3e2a1f,0,.125,0); });
+item('p_guitar',-2,-2.2,.3,g=>{ const a=Sph(g,.2,0xc68642,0,.65,0); a.scale.set(1,1.2,.35); Sph(g,.15,0xc68642,0,.95,0).scale.set(1,1,.35); B(g,.06,.6,.04,0x5a3d29,0,1.35,0); C(g,.04,.04,.01,dark,0,.7,.07,{},12).rotation.x=Math.PI/2; });
+item('p_fiddle',-1.1,-2.2,-.2,g=>{ const a=Sph(g,.1,0x9b3d12,0,.75,0); a.scale.set(.9,1.4,.3); B(g,.03,.3,.025,dark,0,1.02,0); B(g,.4,.008,.008,0xd9c4a5,.05,.8,.06).rotation.z=.6; C(g,.02,.02,.5,dark,0,.4,0,{},6); });
+item('p_bodhran',-.2,-2.1,0,g=>{ const d=C(g,.25,.25,.08,0xf2e8cf,0,.55,0,{},24); d.rotation.x=1.2; C(g,.015,.015,.3,0x5a3d29,.25,.5,.1,{},6).rotation.z=1; C(g,.02,.02,.3,dark,0,.3,0,{},6); });
+item('p_mic',.4,-2.5,0,g=>{ C(g,.12,.12,.02,dark,0,.26,0,{},16); C(g,.012,.012,1.2,steel,0,.85,0,{m:.6},8); Sph(g,.045,0x5c6670,0,1.48,.04); });
+item('p_amp',1.6,-2.5,0,g=>{ B(g,.6,.55,.35,dark,0,.275,0); B(g,.52,.38,.01,0x444444,0,.25,.18); B(g,.5,.06,.01,0xd4a017,0,.5,.18); });
+item('p_poster',3.95,-1.2,-Math.PI/2,g=>{ B(g,.7,1,.02,0xffd166,0,1.6,0); B(g,.55,.3,.01,0x2d6a4f,0,1.75,.012); B(g,.5,.06,.01,dark,0,1.45,.012); B(g,.4,.06,.01,dark,0,1.33,.012); });
+/* beer garden */
+item('p_picnic',.3,-.5,0,g=>{ B(g,1.6,.06,.7,0x8b5a2b,0,.75,0); [-.55,.55].forEach(z=>B(g,1.6,.05,.25,0x8b5a2b,0,.45,z)); [-.65,.65].forEach(x=>{ const a=B(g,.06,.85,.06,0x5a3d29,x,.4,0); a.rotation.x=.6; const b=B(g,.06,.85,.06,0x5a3d29,x,.4,0); b.rotation.x=-.6; }); });
+item('p_lights',.2,-1.6,0,g=>{ C(g,.006,.006,7,dark,0,2.2,0,{},4).rotation.z=Math.PI/2; for(let i=0;i<14;i++){ const s=Sph(g,.04,0xfff1c1,-3.2+i*.5,2.13-Math.sin(i/13*Math.PI)*.15,0); s.material.emissive.setHex(0xffd166); s.material.emissiveIntensity=.8; } [-3.4,3.4].forEach(x=>C(g,.04,.04,2.3,dark,x,1.15,0,{},8)); });
+item('p_barrel',-2.6,.9,0,g=>{ C(g,.3,.3,.8,0x8b5a2b,0,.4,0,{},20); C(g,.34,.34,.8,0x8b5a2b,0,.4,0,{},20).scale.set(1,1,1); [.12,.68].forEach(y=>C(g,.345,.345,.05,dark,0,y,0,{m:.5},20)); C(g,.38,.38,.04,0x5a3d29,0,.82,0,{},20); });
+item('p_gate',3.9,1.8,-Math.PI/2,g=>{ for(let i=0;i<6;i++) B(g,.08,1,.04,0x2d6a4f,-.5+i*.2,.5,0); B(g,1.1,.08,.05,0x2d6a4f,0,.85,0); B(g,1.1,.08,.05,0x2d6a4f,0,.2,0); });
+item('p_bikerack',2.4,2.6,0,g=>{ for(let i=0;i<3;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(.28,.025,6,16,Math.PI),M(steel)); r.position.set(-.4+i*.4,0,0); r.rotation.y=Math.PI/2; g.add(r); } });
+item('p_basket',-3.7,-2.7,0,g=>{ C(g,.01,.01,.5,dark,0,2.3,0,{},4); const b=Sph(g,.28,0x5a3d29,0,1.95,0); b.scale.set(1,.6,1); for(let i=0;i<7;i++) Sph(g,.08,[0xff7a59,0xffd166,0xff8fab,white][i%4],Math.cos(i)*.2,2.05,Math.sin(i)*.2); });
+
+/* ===== WORLD 7: THE GP (doctor) ===== */
+startWorld('gp');
+floors('gp',{g1:0xdfe7ea,g2:0xe7efe9,g3:0xeef2f4,g4:0xe9edd9},{});
+stdWalls('gp',0xf4f6f6,false);
+item('g_number',-3.4,-2.3,0,g=>{ C(g,.05,.05,1.1,steel,0,.55,0,{m:.5},8); B(g,.35,.3,.25,0xd62828,0,1.2,0); B(g,.15,.01,.1,white,0,1.36,.06); });
+deco('g1',.4,-1.4,0,g=>{ B(g,2.8,1.05,.6,0x9cc5a1,0,.525,0); B(g,2.9,.05,.7,white,0,1.07,0); });
+item('g_bell',.1,-1.35,0,g=>{ add(g,new THREE.SphereGeometry(.07,16,8,0,Math.PI*2,0,Math.PI/2),0xc0c4c8,0,1.1,0,{m:.8,r:.2}); C(g,.08,.08,.01,dark,0,1.1,0,{},16); C(g,.012,.012,.04,dark,0,1.18,0,{},6); });
+item('g_form',.7,-1.3,.2,g=>{ B(g,.24,.02,.33,0x5a3d29,0,1.11,0); paper(g,0,1.125,0,.21,.29); B(g,.08,.02,.03,steel,0,1.13,-.14); for(let i=0;i<5;i++) B(g,.14,.004,.012,0x9aa3a8,0,1.13,-.08+i*.04); });
+item('g_sanitiser',1.4,-1.4,0,g=>{ C(g,.05,.05,.18,0xcfe8ef,0,1.18,0,{t:.6},12); C(g,.02,.02,.05,white,0,1.3,0,{},8); B(g,.06,.015,.015,white,.03,1.33,0); });
+item('g_medcard',-.4,-1.3,.3,g=>{ B(g,.12,.004,.08,0x2bb673,0,1.1,0); B(g,.05,.005,.02,white,-.02,1.103,-.01); });
+item('g_appt',1.0,-1.6,0,g=>{ B(g,.13,.18,.01,white,0,1.18,0).rotation.x=-.3; B(g,.1,.03,.012,0x2f6f9f,0,1.22,.01).rotation.x=-.3; B(g,.12,.05,.08,0x5c6670,0,1.11,.04); });
+/* waiting */
+item('g_seat',-.5,-2,0,g=>{ for(let i=0;i<4;i++){ const x=-1.2+i*.8; B(g,.55,.06,.5,0x2f6f9f,x,.46,0); B(g,.55,.5,.06,0x2f6f9f,x,.75,-.22); } B(g,3.2,.05,.06,steel,0,.4,0,{m:.5}); [-1.4,1.4].forEach(x=>B(g,.05,.4,.4,steel,x,.2,0)); });
+item('g_poster',-.5,-2.95,0,g=>{ B(g,.7,.95,.02,white,0,1.65,0); B(g,.6,.25,.01,0x2bb673,0,1.95,.012); B(g,.2,.2,.01,0xd62828,-.15,1.6,.012); B(g,.3,.05,.01,dark,.15,1.6,.012); });
+item('g_toys',2.6,1.6,0,g=>{ B(g,1.1,.04,.9,0xffd166,0,.02,0); B(g,.18,.18,.18,0xd62828,-.2,.13,0); B(g,.15,.15,.15,0x2f6f9f,.15,.1,.2); Sph(g,.1,0x2bb673,.3,.12,-.2); B(g,.15,.15,.15,0xff7a59,-.15,.31,0).rotation.y=.5; });
+item('g_leaflets',3.6,-1.4,-Math.PI/2,g=>{ B(g,.7,1.1,.15,0x8d99a6,0,.55,0); for(let i=0;i<3;i++) for(let j=0;j<2;j++) B(g,.25,.3,.02,[0xffd166,0x9cc5a1,0xff7a59][i],-.15+j*.3,.3+i*.35,.08); });
+item('g_tissues',-.8,.4,0,g=>{ deskT(g,.6,.5,0xa47148); B(g,.2,.1,.12,0x9cc5a1,0,.83,0); Sph(g,.04,white,0,.9,0); });
+item('g_mask',.2,.55,0,g=>{ B(g,.5,.4,.4,0xa47148,0,.2,0); B(g,.16,.06,.1,0x7cc4e4,0,.45,0); B(g,.16,.06,.1,0x7cc4e4,.05,.48,.04); });
+/* surgery */
+deco('g3',-2.2,-2.4,0,g=>{ deskT(g,1.6,.8,0xf2f2f2); B(g,.55,.35,.03,dark,0,1,-.25); });
+item('g_couch',1.8,-2,0,g=>{ B(g,1.9,.12,.7,0x2f6f9f,0,.75,0); B(g,1.9,.04,.72,white,.1,.82,0); const h=B(g,.55,.12,.7,0x2f6f9f,-.85,.88,0); h.rotation.z=-.35; [-.8,.8].forEach(x=>B(g,.1,.7,.6,0x9aa3a8,x,.35,0)); });
+item('g_stetho',-2.6,-2.25,0,g=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.1,.008,6,20),M(dark)); t.rotation.x=Math.PI/2; t.position.set(0,.785,0); g.add(t); C(g,.035,.035,.02,steel,.12,.785,.05,{m:.8},12); });
+item('g_thermo',-1.85,-2.25,0,g=>{ B(g,.03,.012,.14,white,0,.785,0); B(g,.02,.012,.04,0x2f6f9f,0,.79,-.05); });
+item('g_bp',-1.5,-2.55,0,g=>{ B(g,.16,.06,.12,white,0,.81,0); B(g,.1,.006,.05,0x2bb673,0,.843,0); const c=new THREE.Mesh(new THREE.TorusGeometry(.07,.025,6,14),M(0x24435c)); c.rotation.x=Math.PI/2; c.position.set(.2,.8,0); g.add(c); });
+item('g_eyechart',-3.95,.2,Math.PI/2,g=>{ B(g,.55,.85,.02,white,0,1.55,0); [[.22,1.85],[.15,1.72],[.11,1.6],[.08,1.5],[.06,1.42]].forEach(([w,y])=>B(g,w,w*.5,.01,dark,0,y,.012)); });
+item('g_prescription',-2.1,-2.5,.2,g=>{ paper(g,0,.78,0,.15,.21); B(g,.08,.004,.015,0x2f6f9f,0,.785,-.07); for(let i=0;i<3;i++) B(g,.1,.003,.008,0x9aa3a8,0,.785,-.03+i*.03); });
+/* pharmacy */
+deco('g4',.4,-1.6,0,g=>{ B(g,3,1,.6,white,0,.5,0); B(g,3.05,.05,.65,0x2bb673,0,1.02,0); });
+deco('g4',.4,-2.75,0,g=>{ B(g,3.4,2.2,.4,0xf2f2f2,0,1.1,0); for(let i=0;i<4;i++) B(g,3.3,.03,.3,0xdfe3e6,0,.5+i*.45,.08); for(let i=0;i<24;i++) B(g,.14,.16,.1,[0x2f6f9f,0xff7a59,white,0x2bb673,0xffd166][i%5],-1.5+(i%12)*.26,.6+Math.floor(i/12)*.9,.12); });
+item('g_tablets',-.6,-1.55,0,g=>{ B(g,.14,.05,.09,white,0,1.07,0); B(g,.14,.051,.03,0xd62828,0,1.07,0); B(g,.1,.008,.07,0xc0c4c8,.15,1.05,0,{m:.6}); });
+item('g_syrup',.1,-1.6,0,g=>{ C(g,.045,.045,.16,0x7b3f00,0,1.125,0,{t:.85},12); C(g,.025,.025,.05,white,0,1.23,0,{},10); B(g,.07,.06,.01,white,0,1.12,.045); });
+item('g_plasters',.7,-1.55,0,g=>{ B(g,.16,.04,.1,0xff8fab,0,1.065,0); B(g,.1,.02,.005,0xe0b48a,0,1.088,0); });
+item('g_cream',1.2,-1.5,.4,g=>{ const t=C(g,.03,.035,.15,white,0,1.07,0,{},12); t.rotation.z=Math.PI/2; B(g,.04,.06,.04,0x2f6f9f,.1,1.07,0); });
+item('g_inhaler',1.7,-1.55,0,g=>{ B(g,.06,.12,.04,0x2f6f9f,0,1.11,0); B(g,.06,.04,.07,0x9aa3a8,0,1.06,.04); });
+item('g_vitamins',-1.2,-1.6,0,g=>{ C(g,.05,.05,.13,0xff9f1c,0,1.11,0,{},14); C(g,.052,.052,.03,white,0,1.19,0,{},14); });
+
+/* ===== WORLD 8: BANK & ADMIN ===== */
+startWorld('bank');
+floors('bank',{b1:0xd9d4cc,b2:0xcfd6dc,b3:0xd9d4cc,b4:0xe4dccf},{b1:0xc9c3b8,b3:0xc9c3b8});
+stdWalls('bank',0xf2efe8,true);
+deco('b1',-.8,-2.1,0,g=>{ B(g,4.4,1.05,.6,0x24435c,0,.525,0); B(g,4.45,.05,.7,0xe7e2da,0,1.07,0); B(g,4.4,1.1,.03,glass,0,1.65,-.05,{t:.3,r:.05}); [-1.1,0,1.1].forEach(x=>B(g,.04,1.1,.05,steel,x,1.65,-.05)); });
+item('b_window',-.8,-2.05,0,g=>{ [-1.65,-.55,.55].forEach((x,i)=>{ B(g,.2,.2,.03,0xffd166,x,2.35,-.05); B(g,.06,.12,.01,dark,x,2.35,-.03); }); B(g,.3,.12,.02,dark,-1.65,1.12,.2); });
+item('b_queue',-1.5,0,0,g=>{ [-1,0,1].forEach(x=>{ C(g,.12,.14,.04,steel,x,.02,0,{m:.6},12); C(g,.025,.025,.95,steel,x,.48,0,{m:.6},8); }); B(g,2,.08,.01,0xd62828,0,.88,0); });
+item('b_notes',.2,-1.9,0,g=>{ for(let i=0;i<4;i++){ const n=B(g,.16,.005,.08,[0x9cc5a1,0x7cc4e4,0xffb703,0x9cc5a1][i],0,1.1+i*.006,0); n.rotation.y=i*.25; } });
+item('b_slip',-1.4,-1.85,.1,g=>{ paper(g,0,1.1,0,.2,.1,0xfff1c1); B(g,.14,.003,.008,0x9aa3a8,0,1.104,0); });
+item('b_pen',.9,-1.85,0,g=>{ C(g,.009,.009,.15,0x24435c,0,1.105,0,{},6).rotation.z=Math.PI/2; for(let i=0;i<6;i++) Sph(g,.012,steel,.08+i*.025,1.1,.02+Math.sin(i)*.02,{m:.8}); });
+item('b_hours',2.3,-2.95,0,g=>{ B(g,.6,.5,.02,0x24435c,0,1.7,0); for(let i=0;i<4;i++) B(g,.42,.03,.01,white,0,1.82-i*.08,.012); });
+/* advisor desk */
+item('b_contract',.0,-1.2,0,g=>{ deskT(g,1.8,.85,0xa47148); B(g,.5,.32,.03,dark,-.5,1.0,-.3); paper(g,.2,.78,.1,.21,.3); B(g,.1,.004,.008,0x24435c,.2,.785,.22); });
+deco('b2',0,-.4,Math.PI,chairD(0x2f6f9f)); deco('b2',0,-2,0,chairD(0x2b2b2b));
+item('b_debit',.6,-1.1,.3,g=>{ B(g,.13,.004,.085,0x2f6f9f,0,.78,0); B(g,.03,.005,.02,0xffd166,-.035,.783,0); });
+item('b_payslip',-.25,-1.05,-.2,g=>{ paper(g,0,.785,0,.15,.2,0xe9f2fb); for(let i=0;i<4;i++) B(g,.1,.003,.01,0x9aa3a8,0,.789,-.06+i*.035); });
+item('b_proof',-.65,-.95,.3,g=>{ B(g,.2,.012,.13,0xf2e8cf,0,.785,0); B(g,.08,.013,.02,0xd62828,.04,.787,.03); });
+item('b_passport',.85,-1.35,-.3,g=>{ B(g,.09,.015,.13,0x6b1b2a,0,.785,0); B(g,.04,.016,.04,0xd4a017,0,.786,0); });
+item('b_folder',-.7,-1.45,0,g=>{ B(g,.25,.04,.33,0x2bb673,0,.79,0); });
+/* self-service */
+item('b_kiosk',-2.5,-2.5,0,g=>{ B(g,.6,1.3,.4,0x24435c,0,.65,0); const s=B(g,.45,.35,.04,dark,0,1.15,.15); s.rotation.x=-.4; B(g,.4,.3,.01,0x7cc4e4,0,1.15,.175).rotation.x=-.4; });
+item('b_lodge',-1.3,-2.6,0,g=>{ B(g,.7,1.6,.4,0x8a9399,0,.8,0,{m:.4}); B(g,.4,.25,.01,0x2f6f9f,0,1.25,.205); B(g,.3,.04,.01,dark,0,.95,.205); });
+item('b_statement',-1.2,-1.8,.3,g=>{ deskT(g,.7,.45,0xe7e2da); paper(g,0,.78,0,.21,.29); for(let i=0;i<6;i++) B(g,.15,.003,.008,0x9aa3a8,0,.785,-.1+i*.04); });
+item('b_ticket',1.2,-2.5,0,g=>{ C(g,.06,.06,1,steel,0,.5,0,{m:.5},8); B(g,.35,.4,.25,0xffd166,0,1.2,0); B(g,.1,.02,.06,white,0,1.05,.12); });
+item('b_cctv',3.9,-2.8,-Math.PI/2,g=>{ B(g,.06,.06,.15,white,0,2.4,0); const c=B(g,.12,.12,.28,white,0,2.32,.15); c.rotation.x=.35; C(g,.035,.035,.01,dark,0,2.28,.3,{},12).rotation.x=Math.PI/2-.35; });
+item('b_envelope',-.4,-.6,0,g=>{ B(g,.5,.4,.4,0xe7e2da,0,.2,0); B(g,.22,.004,.11,0xf2e8cf,0,.405,0); const f=B(g,.22,.004,.08,0xe9d8a6,0,.407,-.02); f.rotation.x=.1; });
+/* post & admin */
+deco('b4',.4,-1.8,0,g=>{ B(g,3.2,1.05,.6,0xd62828,0,.525,0); B(g,3.25,.05,.7,0xf2f2f2,0,1.07,0); });
+item('b_pps',-.7,-1.75,.2,g=>{ paper(g,0,1.1,0,.21,.15,white); B(g,.08,.004,.02,0x2bb673,-.05,1.104,-.04); B(g,.12,.004,.012,dark,0,1.104,.02); });
+item('b_stamp',-.15,-1.7,0,g=>{ for(let i=0;i<3;i++) B(g,.05,.004,.06,[0x2bb673,0xd62828,0x2f6f9f][i],-.06+i*.06,1.1,0); });
+item('b_letter',.4,-1.75,-.2,g=>{ B(g,.22,.008,.11,white,0,1.1,0); B(g,.04,.009,.04,0xd62828,.08,1.103,-.03); B(g,.1,.009,.01,dark,-.02,1.103,.02); });
+item('b_postcard',.95,-1.8,.3,g=>{ B(g,.15,.004,.1,0x7cc4e4,0,1.1,0); B(g,.15,.005,.04,0x6aa84f,0,1.102,.03); });
+item('b_rubber',1.5,-1.7,0,g=>{ B(g,.08,.04,.05,0x5a3d29,0,1.115,0); C(g,.015,.02,.08,0x5a3d29,0,1.17,0,{},8); Sph(g,.025,0x5a3d29,0,1.22,0); B(g,.12,.01,.1,0x2f6f9f,.15,1.1,0); });
+item('b_photoid',-1.2,-1.65,-.2,g=>{ B(g,.12,.004,.08,white,0,1.1,0); B(g,.035,.005,.045,0x9aa3a8,-.035,1.103,0); });
+
+/* ===== WORLD 9: JOB INTERVIEW ===== */
+startWorld('interview');
+floors('interview',{i1:0xd9d4cc,i2:0xb08d6a,i3:0x8a9bb0,i4:0x6d597a},{});
+stdWalls('interview',0xf4f1ea,true);
+deco('i1',-1.8,1.2,0,g=>{ B(g,2.2,.42,.8,0x24435c,0,.22,0); B(g,2.2,.5,.18,0x1f3a50,0,.62,-.32); });
+deco('i1',-1.8,2.3,0,g=>{ C(g,.35,.35,.04,white,0,.42,0,{},20); C(g,.03,.03,.4,steel,0,.2,0,{},8); });
+item('i_cv',-2.0,2.25,.2,g=>{ paper(g,0,.445,0); B(g,.08,.004,.03,0x24435c,-.05,.449,-.11); for(let i=0;i<6;i++) B(g,.15,.003,.008,0x9aa3a8,0,.449,-.06+i*.035); });
+item('i_cover',-1.55,2.35,-.3,g=>{ paper(g,0,.445,0,.21,.3,0xfdfaf3); for(let i=0;i<7;i++) B(g,.16,.003,.006,0x9aa3a8,0,.449,-.1+i*.03); });
+item('i_portfolio',-2.6,1.2,0,g=>{ B(g,.45,.33,.04,dark,0,.6,0).rotation.x=-.3; B(g,.08,.06,.02,steel,0,.78,-.05); });
+item('i_suit',2.9,-2.6,0,g=>{ C(g,.015,.015,1.8,steel,0,.9,0,{},6); B(g,.42,.04,.04,steel,0,1.75,0); B(g,.5,.75,.15,0x2b2b2b,0,1.35,0); B(g,.14,.3,.155,white,0,1.55,0); B(g,.5,.8,.12,0x2b2b2b,0,.55,0); });
+item('i_tie',2.9,-2.5,0,g=>{ B(g,.06,.32,.02,0xd62828,0,1.48,.08); });
+item('i_watch',-1.4,1.05,0,g=>{ const s=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,6,16),M(dark)); s.rotation.x=Math.PI/2; s.position.set(0,.455,0); g.add(s); C(g,.035,.035,.02,steel,0,.47,0,{m:.8},16); C(g,.03,.03,.005,white,0,.481,0,{},16); });
+/* interview room */
+deco('i2',.3,-1.2,0,g=>{ B(g,2.6,.06,1.1,0xf2f2f2,0,.75,0); C(g,.08,.2,.72,dark,-.9,.36,0); C(g,.08,.2,.72,dark,.9,.36,0); });
+item('i_panel',.3,-2.1,0,g=>{ [-.8,0,.8].forEach(x=>{ const c=new THREE.Group(); chairD(0x2b2b2b)(c); c.position.x=x; g.add(c); }); });
+deco('i2',.3,-.2,Math.PI,chairD(0x2f6f9f));
+item('i_notepad',.0,-.85,0,g=>{ B(g,.16,.02,.23,0xffd166,0,.79,0); B(g,.16,.022,.02,dark,0,.792,-.11); });
+item('i_offer',.85,-1.0,.2,g=>{ paper(g,0,.78,0); B(g,.1,.005,.02,0x2bb673,0,.784,-.1); for(let i=0;i<5;i++) B(g,.15,.003,.008,0x9aa3a8,0,.784,-.05+i*.035); });
+item('i_salary',1.2,-1.45,0,g=>{ B(g,.2,.012,.12,0xe9d8a6,0,.785,0); B(g,.06,.014,.04,0x2bb673,0,.788,0); });
+item('i_card',-.5,-1.3,.3,g=>{ B(g,.09,.004,.055,white,0,.78,0); B(g,.03,.005,.03,0xff7a59,-.025,.782,0); B(g,.09,.005,.055,white,.01,.786,.01); });
+item('i_refs',-.9,-1.1,-.2,g=>{ paper(g,0,.78,0,.21,.3,0xe9f2fb); paper(g,.03,.786,.02,.21,.3,white); });
+/* agency */
+item('i_brief',-1.6,-1.5,0,g=>{ deskT(g,1.6,.8,0xf2f2f2); paper(g,-.2,.78,.05); B(g,.12,.004,.02,0xff7a59,-.2,.785,-.08); });
+deco('i3',-1.6,-.8,Math.PI,chairD(0x2b2b2b));
+item('i_budget',-1.2,-1.75,0,g=>{ B(g,.7,.42,.04,dark,0,1.15,0); B(g,.64,.36,.01,white,0,1.15,.025); for(let r=0;r<5;r++) for(let c=0;c<3;c++) B(g,.18,.05,.005,r===0?0x2bb673:0xdfe3e6,-.2+c*.2,1.28-r*.065,.032); B(g,.05,.25,.04,dark,0,.9,0); });
+item('i_campaign',-3.95,-1,Math.PI/2,g=>{ B(g,1.6,1.1,.03,white,0,1.6,0); B(g,.7,.9,.01,0xff7a59,-.4,1.6,.02); B(g,.6,.35,.01,0x2f6f9f,.4,1.8,.02); B(g,.6,.4,.01,0xffd166,.4,1.35,.02); });
+item('i_deadline',1.2,-2.95,0,g=>{ B(g,.6,.75,.02,white,0,1.7,0); B(g,.6,.13,.025,0x24435c,0,2.0,0); for(let i=0;i<4;i++) for(let j=0;j<5;j++) B(g,.08,.08,.01,0xdfe3e6,-.22+j*.11,1.85-i*.13,.012); const r=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,16),M(0xd62828)); r.position.set(.11,1.59,.02); g.add(r); });
+item('i_report',1.6,-.8,0,g=>{ deskT(g,1.4,.7,0xf2f2f2); B(g,.22,.04,.3,white,-.2,.79,0); B(g,.22,.005,.3,0x24435c,-.2,.812,0); });
+item('i_dashboard',1.7,-1.05,Math.PI,g=>{ B(g,.62,.38,.03,dark,0,1.05,0); B(g,.58,.34,.01,0x16302b,0,1.05,.02); [.05,.12,.08,.16].forEach((h,i)=>B(g,.06,h,.005,0x9cc5a1,-.18+i*.08,.95+h/2,.026)); B(g,.15,.08,.005,0xff7a59,.16,1.12,.026); B(g,.05,.2,.04,dark,0,.85,0); });
+/* presentation */
+item('i_slides',.6,-2.95,0,g=>{ B(g,2.4,1.4,.03,dark,0,1.7,0); B(g,2.3,1.3,.01,white,0,1.7,.02); B(g,1,.12,.01,0x24435c,-.5,2.2,.025); [.3,.5,.4,.7].forEach((h,i)=>B(g,.18,h,.01,0xff7a59,.2+i*.25,1.15+h/2,.025)); });
+item('i_lectern',-2.3,-1.8,.5,g=>{ B(g,.6,1.05,.45,0x5a3d29,0,.525,0); const t=B(g,.65,.05,.5,0x6d4c33,0,1.1,0); t.rotation.x=-.25; });
+item('i_clicker',-2.3,-1.85,.5,g=>{ B(g,.04,.02,.12,dark,0,1.17,0).rotation.x=-.25; Sph(g,.008,0xd62828,0,1.19,-.05); });
+item('i_chart',3,-1.2,-Math.PI/2,g=>{ [-.4,.4].forEach(x=>B(g,.04,1.6,.04,0x5c6670,x,.8,0)); B(g,1,.8,.03,white,0,1.35,.03); [.2,.35,.28,.5].forEach((h,i)=>B(g,.14,h,.01,0x2f6f9f,-.3+i*.2,1.0+h/2,.05)); });
+item('i_audience',.5,1.2,Math.PI,g=>{ for(let r=0;r<2;r++) for(let c=0;c<4;c++){ const ch=new THREE.Group(); chairD(0x6d597a)(ch); ch.position.set(-1.35+c*.9,0,r*.9-.45); g.add(ch); } });
+item('i_handout',-1.3,1.6,0,g=>{ deskT(g,.8,.5,0xf2f2f2); for(let i=0;i<4;i++) paper(g,0,.78+i*.004,0,.21,.3,white,i*.1); });
+
+/* ===== WORLD 10: RENTING A FLAT ===== */
+startWorld('flat');
+floors('flat',{f1:0xb98a6a,f2:0xc9935a,f3:0xcfe3e6,f4:0xd9d4cc},{f3:0xb7d3d7});
+stdWalls('flat',0xf4ede1,false);
+item('f_keys',-1.8,-2.6,0,g=>{ B(g,.6,.8,.35,0xa47148,0,.4,0); const r=new THREE.Mesh(new THREE.TorusGeometry(.04,.008,6,14),M(steel)); r.rotation.x=Math.PI/2; r.position.set(0,.81,0); g.add(r); [-.03,.04].forEach((x,i)=>B(g,.015,.004,.09,i?0xd4a017:steel,x,.81,.06,{m:.8})); });
+item('f_doorbell',-.95,-2.95,0,g=>{ B(g,.08,.12,.02,white,0,1.3,0); C(g,.02,.02,.012,0xffd166,0,1.3,.015,{},12).rotation.x=Math.PI/2; });
+item('f_intercom',1.0,-2.95,0,g=>{ B(g,.16,.26,.03,0xdfe3e6,0,1.45,0); B(g,.1,.06,.005,dark,0,1.52,.017); for(let i=0;i<3;i++) C(g,.012,.012,.006,dark,0,1.42-i*.05,.017,{},8).rotation.x=Math.PI/2; });
+item('f_post',.0,-2.3,0,g=>{ B(g,.7,.02,.45,0x6d4c33,0,.01,0); B(g,.22,.006,.11,white,-.1,.025,0).rotation.y=.3; B(g,.2,.006,.1,0xe9d8a6,.1,.03,.05).rotation.y=-.2; });
+item('f_meter',-3.95,.8,Math.PI/2,g=>{ B(g,.3,.45,.15,0x9aa3a8,0,1.5,0); B(g,.18,.08,.01,dark,0,1.55,.08); B(g,.1,.05,.01,0x2bb673,0,1.42,.08); });
+item('f_radiator',-3.92,-1.2,Math.PI/2,g=>{ for(let i=0;i<10;i++) B(g,.07,.6,.06,white,-.4+i*.09,.55,0); B(g,.9,.04,.06,white,0,.25,0); B(g,.9,.04,.06,white,0,.85,0); });
+/* studio */
+item('f_sofabed',-1.6,1.6,Math.PI,g=>{ B(g,2,.4,.9,0x6d597a,0,.22,0); B(g,2,.55,.2,0x5a4766,0,.65,-.35); B(g,1.8,.1,.7,0xf2f2f2,0,.47,.05); B(g,.6,.12,.35,white,-.5,.57,-.1); });
+deco('f2',1.5,-2.65,0,g=>{ B(g,2.6,.9,.6,0xf4ede1,0,.45,0); B(g,2.65,.05,.65,0x3a3a3a,0,.92,0); });
+item('f_hob',1.9,-2.65,0,g=>{ B(g,.6,.02,.5,dark,0,.95,0,{r:.2}); [[-.15,-.12],[.15,-.12],[-.15,.12],[.15,.12]].forEach(([x,z])=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.01,6,18),M(0xd62828)); r.rotation.x=Math.PI/2; r.position.set(x,.962,z); g.add(r); }); });
+item('f_smoke',0,0,0,g=>{ C(g,.1,.1,.04,white,0,2.55,0,{},18); Sph(g,.012,0xd62828,.04,2.52,0); });
+item('f_immersion',.4,-2.85,0,g=>{ B(g,.15,.1,.03,white,0,1.3,0); B(g,.05,.03,.01,0xd62828,-.03,1.3,.017); B(g,.04,.02,.01,dark,.04,1.3,.017); C(g,.3,.3,.9,0x9aa3a8,0,.45,-.05,{},16); });
+item('f_damp',-3.95,-1.8,Math.PI/2,g=>{ for(let i=0;i<7;i++){ const s=Sph(g,.12+Math.sin(i)*.04,0x4f5b4f,-.2+Math.cos(i*2)*.25,2.1+Math.sin(i*1.7)*.15,0); s.scale.set(1,1,.05); } });
+item('f_boxes',2.6,1.4,.2,g=>{ B(g,.6,.45,.5,0xc8a26b,0,.225,0); B(g,.5,.4,.45,0xc8a26b,.05,.65,0).rotation.y=.3; B(g,.6,.03,.06,0xe9d8a6,0,.455,0); });
+/* utility */
+item('f_dryer',-3,-2.6,0,g=>{ B(g,.62,.85,.6,white,0,.425,0); const d=C(g,.2,.2,.02,0x8a9aa3,0,.45,.305,{m:.3,r:.2},24); d.rotation.x=Math.PI/2; B(g,.5,.08,.01,0xd0d6da,0,.76,.305); });
+item('f_horse',.2,-1.2,0,g=>{ [-.55,.55].forEach(x=>{ const a=B(g,.03,1.2,.03,white,x,.55,0); a.rotation.z=x>0?.2:-.2; }); for(let i=0;i<4;i++) B(g,1.1,.015,.015,white,0,.4+i*.25,0); B(g,.4,.35,.02,0x2f6f9f,-.2,.95,0); B(g,.3,.25,.02,0xff7a59,.25,.73,0); });
+item('f_iron',2.3,-2.5,0,g=>{ B(g,1.3,.04,.35,0x9cc5a1,0,.85,0); [-.4,.4].forEach(x=>{ const l=B(g,.03,.85,.03,steel,x,.42,0); l.rotation.z=x>0?.35:-.35; }); const ir=B(g,.22,.08,.1,0x2f6f9f,.3,.92,0); B(g,.15,.04,.03,dark,.3,.98,0); });
+item('f_mop',3.4,-.2,0,g=>{ C(g,.015,.015,1.4,0x5a3d29,0,.85,0,{},6); C(g,.12,.08,.15,0x9aa3a8,0,.1,0,{},12); });
+item('f_bucket',3.0,.2,0,g=>{ C(g,.17,.14,.3,0xd62828,0,.15,0,{},16); const h=new THREE.Mesh(new THREE.TorusGeometry(.16,.01,6,16,Math.PI),M(steel)); h.position.set(0,.3,0); g.add(h); });
+item('f_hoover',1.2,1.4,.4,g=>{ B(g,.35,.25,.45,0xd62828,0,.15,0); C(g,.02,.02,.9,steel,.1,.5,.3,{m:.6},6).rotation.x=-.6; B(g,.3,.05,.1,dark,.1,.03,.75); });
+/* letting agent */
+deco('f4',.4,-1.6,0,g=>{ deskT(g,2,.85,0xa47148); B(g,.55,.33,.03,dark,.4,1.0,-.3); });
+deco('f4',.4,-.8,Math.PI,chairD(0x2f6f9f)); deco('f4',.4,-2.4,0,chairD(0x2b2b2b));
+item('f_lease',-.1,-1.45,.15,g=>{ paper(g,0,.78,0); paper(g,.02,.784,.01); B(g,.12,.004,.01,0x24435c,0,.789,.1); for(let i=0;i<6;i++) B(g,.15,.003,.007,0x9aa3a8,0,.789,-.1+i*.03); });
+item('f_deposit',.55,-1.35,0,g=>{ B(g,.2,.012,.11,0xe9d8a6,0,.785,0); for(let i=0;i<3;i++) B(g,.15,.004,.07,0x9cc5a1,.02,.795+i*.004,0).rotation.y=i*.2; });
+item('f_listing',.8,-1.85,0,g=>{ B(g,.55,.33,.01,0xf2f2f2,0,1.0,-.27); B(g,.25,.18,.005,0x7cc4e4,-.12,1.03,-.262); B(g,.2,.03,.005,0xd62828,.15,1.08,-.262); for(let i=0;i<3;i++) B(g,.2,.015,.005,0x9aa3a8,.15,1.02-i*.04,-.262); });
+item('f_rent',-3.95,-1,Math.PI/2,g=>{ B(g,.55,.7,.02,white,0,1.6,0); B(g,.55,.12,.025,0xff7a59,0,1.9,0); for(let i=0;i<4;i++) for(let j=0;j<5;j++) B(g,.08,.08,.01,i===0&&j===0?0xd62828:0xdfe3e6,-.2+j*.1,1.75-i*.12,.012); });
+item('f_inventory',-.6,-1.75,-.2,g=>{ B(g,.24,.02,.33,0x5a3d29,0,.785,0); paper(g,0,.8,0,.21,.29); for(let i=0;i<6;i++){ B(g,.02,.004,.02,0x2bb673,-.07,.805,-.1+i*.04); B(g,.12,.003,.008,0x9aa3a8,.03,.805,-.1+i*.04); } });
+item('f_viewing',3,1.8,-.5,g=>{ const a=B(g,.6,.8,.03,0xffd166,0,.42,.12); a.rotation.x=-.25; const b=B(g,.6,.8,.03,0xffd166,0,.42,-.12); b.rotation.x=.25; B(g,.45,.08,.01,dark,0,.6,.15).rotation.x=-.25; B(g,.35,.06,.01,0xd62828,0,.45,.18).rotation.x=-.25; });
+
 for(const id in groups) addMark(id);
 $('#loading').remove();
 
@@ -1032,10 +1521,10 @@ function openCard(id){
  $('#cWord').textContent=w.en; $('#cUs').textContent=w.us?('Também se diz: '+w.us):'';
  $('#cNote').innerHTML=w.note?`<div class="note">${esc(w.note)}</div>`:'';
  $('#cPt').textContent=w.pt; $('#cEs').textContent=w.es; $('#cFr').textContent=w.fr; $('#cRoom').textContent=ROOMS[w.room].en;
- $('#cEx').innerHTML=exHTML(w.exEn,w.exPt,id+'_ex'); $('#cAi').innerHTML='';
+ $('#cEx').innerHTML=exHTML(w.exEn,w.exPt,id+'_ex'); $('#cRp1').innerHTML=rpRow(id,'Repita a palavra'); $('#cRp2').innerHTML=rpRow(id+'_ex','Repita a frase'); $('#cAi').innerHTML='';
  setLearnBtn(); refreshAi(); setTab('house');
  $('#card').classList.add('open');
- if(!S.seen[id]){ S.seen[id]=1; addXP(2,'palavra nova'); }
+ if(!S.seen[id]){ S.seen[id]=1; srsAdd(id); addXP(2,'palavra nova'); badge(); }
  speak(w.en,false,$('#cSay'),id);
 }
 const SPK='<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1051,7 +1540,7 @@ $('#cSlow').onclick=()=>speak(W[cardId].en,true,$('#cSlow'),cardId);
 function setLearnBtn(){ const b=$('#cLearn'), on=!!S.learned[cardId]; b.textContent=on?'✓ Aprendida':'Já sei essa palavra'; b.classList.toggle('done',on); b.classList.toggle('pri',!on); }
 $('#cLearn').onclick=()=>{
  const cw=W[cardId].w, had=canQuiz(cw);
- if(S.learned[cardId]){ delete S.learned[cardId]; save(); } else { S.learned[cardId]=Date.now(); addXP(5,'aprendida'); }
+ if(S.learned[cardId]){ delete S.learned[cardId]; save(); } else { S.learned[cardId]=Date.now(); srsAdd(cardId,1); addXP(5,'aprendida'); }
  if(!had&&canQuiz(cw)&&!S.passed[cw]&&ORDER.indexOf(cw)<ORDER.length-1) setTimeout(()=>toast('Prova liberada! Veja em Fases'),1300);
  setLearnBtn(); refreshMarks();
 };
@@ -1081,7 +1570,7 @@ function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.setAt
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; const t=b.dataset.tab; setTab(t); closeCard();
  if(t==='house') closePanel();
  if(t==='map') openPanel(mapHTML());
- if(t==='game') openPanel(gameIntro());
+ if(t==='game') openPanel(trainHTML());
  if(t==='translate'){ openPanel(translateHTML()); bindTranslate(); }
  if(t==='progress'){ openPanel(progressHTML()); bindProgress(); }
  if(t==='words'){ openPanel(wordsHTML()); renderWords(); }
@@ -1094,9 +1583,14 @@ const LOGO={
  office:'<rect x="5" y="3" width="16" height="20" rx="2" fill="#ffd166"/><path d="M9 7h3M14 7h3M9 11h3M14 11h3M9 15h3M14 15h3" stroke="#16302b" stroke-width="2"/><path d="M11 23v-4h4v4" fill="#ff7a59"/>',
  cafe:'<path d="M4 9h14v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#ffd166"/><path d="M18 11h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#ffd166" stroke-width="2.2"/><path d="M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4" stroke="#ff7a59" stroke-width="2" fill="none" stroke-linecap="round"/>',
  market:'<path d="M2 4h4l3 12h12l2-9H8" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-linejoin="round"/><circle cx="10" cy="21" r="2" fill="#ff7a59"/><circle cx="19" cy="21" r="2" fill="#ff7a59"/>',
- street:'<rect x="4" y="3" width="18" height="16" rx="3" fill="#ffd166"/><rect x="6.5" y="6" width="13" height="6" rx="1" fill="#16302b"/><circle cx="8.5" cy="16" r="1.5" fill="#ff7a59"/><circle cx="17.5" cy="16" r="1.5" fill="#ff7a59"/><path d="M7 19v3M19 19v3" stroke="#ffd166" stroke-width="2.4"/>'
+ street:'<rect x="4" y="3" width="18" height="16" rx="3" fill="#ffd166"/><rect x="6.5" y="6" width="13" height="6" rx="1" fill="#16302b"/><circle cx="8.5" cy="16" r="1.5" fill="#ff7a59"/><circle cx="17.5" cy="16" r="1.5" fill="#ff7a59"/><path d="M7 19v3M19 19v3" stroke="#ffd166" stroke-width="2.4"/>',
+ pub:'<path d="M6 4h12l-1.5 17h-9z" fill="#ffd166"/><path d="M6 4h12l-.4 4.5H6.4z" fill="#f3efe6"/><path d="M18 8h2.5v6H17.5" fill="none" stroke="#ff7a59" stroke-width="2.2"/>',
+ gp:'<rect x="3" y="3" width="20" height="20" rx="5" fill="#ffd166"/><path d="M13 7v12M7 13h12" stroke="#ff7a59" stroke-width="4" stroke-linecap="round"/>',
+ bank:'<path d="M3 9 13 3l10 6z" fill="#ffd166"/><path d="M5.5 11v8M10.5 11v8M15.5 11v8M20.5 11v8" stroke="#ffd166" stroke-width="2.4"/><path d="M3 21h20" stroke="#ff7a59" stroke-width="2.6"/>',
+ interview:'<rect x="3" y="8" width="20" height="13" rx="2.5" fill="#ffd166"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h5A1.5 1.5 0 0 1 17 5.5V8" fill="none" stroke="#ffd166" stroke-width="2.2"/><path d="M3 13h20" stroke="#ff7a59" stroke-width="2.2"/>',
+ flat:'<circle cx="9" cy="13" r="5" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M13.5 13H23M20 13v4M23 13v3" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="13" r="1.6" fill="#ff7a59"/>'
 };
-const ICONBG={house:'#16302b',office:'#24435c',cafe:'#6d4c33',market:'#2d6a4f',street:'#5a4766'};
+const ICONBG={house:'#16302b',office:'#24435c',cafe:'#6d4c33',market:'#2d6a4f',street:'#5a4766',pub:'#3e2a1f',gp:'#2f6f9f',bank:'#1f3a50',interview:'#6d597a',flat:'#8b5a2b'};
 const bigIcon=w=>`<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="${ICONBG[w]}"/><g transform="translate(9 9) scale(1.46)">${LOGO[w]}</g></svg>`;
 const LOCK='<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#5d6762"/><rect x="17" y="25" width="22" height="17" rx="4" fill="#f3efe6"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#f3efe6" stroke-width="4"/></svg>';
 function mapHTML(){
@@ -1202,6 +1696,199 @@ document.addEventListener('click',e=>{
  if(t){ const b=document.querySelector(`#tabs [data-tab="${t.dataset.tabgo}"]`); if(b) b.click(); }
 });
 
+
+/* ---------- spaced review ---------- */
+const INT=[1,2,4,7,15,30];
+function srsAdd(id,box=0,due=dayShift(1)){ S.srs=S.srs||{}; if(!S.srs[id]) S.srs[id]={b:box,d:due}; }
+const dueIds=()=>Object.keys(S.srs||{}).filter(i=>W[i]&&isOpen(W[i].w)&&S.srs[i].d<=today());
+function badge(){ const n=dueIds().length, el=document.getElementById('tBadge'); if(el){ el.textContent=n>99?'99+':n; el.style.display=n?'':'none'; } }
+let rv=null;
+function pickType(id){ const b=(S.srs[id]||{b:0}).b, t=b<2?['img','audio','img']:b<4?['audio','pt','img']:['pt','audio','pt']; return t[Math.floor(Math.random()*t.length)]; }
+function optsFor(id){ const same=idsOf(x=>x.w===W[id].w&&x.id!==id&&x.en!==W[id].en); return shuffle([id,...shuffle(same).slice(0,3)]); }
+function startReview(){
+ const ids=shuffle(dueIds()).slice(0,15);
+ if(!ids.length){ toast('Nada para revisar agora'); return; }
+ rv={q:ids.map(id=>({id,t:pickType(id)})),i:0,ok:0,tot:ids.length,again:{}}; renderRv();
+}
+function renderRv(){
+ const {id,t}=rv.q[rv.i], w=W[id]; rv.answered=false;
+ const prompt = t==='img' ? `<h3 class="qh">What is this?</h3><div class="qimg"><img alt="Objeto" src="${thumb(id)}"></div>`
+  : t==='audio' ? `<h3 class="qh">Que palavra você ouviu?</h3><div class="qimg aud"><button class="say big" data-say="${esc(w.en)}" data-clip="${id}" aria-label="Ouvir de novo">${SPK}</button></div>`
+  : `<h3 class="qh">Como se diz em inglês?</h3><div class="qimg txt"><span>${esc(w.pt)}</span></div>`;
+ $('#panelBody').innerHTML=`<div class="pg quiz"><div class="qtop"><small>REVISÃO DO DIA</small><small>${rv.i+1} de ${rv.q.length} · ${rv.ok} acertos</small></div><div class="qbar"><i style="width:${rv.i/rv.q.length*100}%"></i></div>${prompt}
+  <div class="qopts">${optsFor(id).map(o=>`<button class="qopt" data-rva="${o}">${esc(W[o].en)}</button>`).join('')}</div><div id="rvfb"></div></div>`;
+ if(t==='audio') playClip(id,false,null);
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-rva]'); if(!a||!rv||rv.answered) return; rv.answered=true;
+ const {id}=rv.q[rv.i], ok=a.dataset.rva===id, s=S.srs[id]||(S.srs[id]={b:0,d:today()});
+ document.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; if(b.dataset.rva===id) b.classList.add('right'); });
+ if(ok){ if(!rv.again[id]){ s.b=Math.min(s.b+1,INT.length-1); s.d=dayShift(INT[s.b]); rv.ok++; } }
+ else { a.classList.add('wrong'); s.b=0; s.d=dayShift(1); if(!rv.again[id]){ rv.again[id]=1; rv.q.push({id,t:'img'}); } }
+ playClip(id,false,null);
+ $('#rvfb').innerHTML=`<div class="tip" style="margin-top:12px"><b>${ok?'Correct!':'Not quite.'}</b> ${esc(W[id].en)} = ${esc(W[id].pt)}${ok&&!rv.again[id]?` · volta em ${INT[s.b]} dia${INT[s.b]>1?'s':''}`:''}</div><div class="row"><button class="btn pri" id="rvNext">${rv.i+1<rv.q.length?'Próxima':'Terminar'}</button></div>`;
+ $('#rvNext').onclick=()=>{ rv.i++; if(rv.i<rv.q.length) renderRv(); else endReview(); };
+});
+function endReview(){ const {ok,tot}=rv; rv=null; if(ok) addXP(ok*2,'revisão'); else save(); badge();
+ const left=dueIds().length;
+ $('#panelBody').innerHTML=`<div class="pg"><h2>${ok===tot?'Perfect!':'Nice work!'}</h2><p style="font-size:18px">Você acertou <b>${ok} de ${tot}</b> de primeira.</p><p class="muted">As palavras que você errou voltam amanhã. As que acertou voltam cada vez mais espaçadas.</p><div class="row">${left?`<button class="btn pri" data-tr="review">Revisar mais ${left}</button>`:''}<button class="btn" data-tabgo="game">Voltar ao treino</button></div></div>`; }
+
+/* ---------- dictation ---------- */
+let dt=null;
+const toks=s=>s.replace(/[’]/g,"'").split(/\s+/).map(t=>t.replace(/^[^\w']+|[^\w']+$/g,'')).filter(Boolean);
+function startDictation(){
+ let pool=V.map(r=>r[0]).filter(i=>isOpen(W[i].w)&&(S.seen[i]||S.learned[i]));
+ if(pool.length<5) pool=idsOf(x=>x.w===world);
+ dt={list:shuffle(pool).slice(0,5),i:0,ok:0}; renderDt();
+}
+function renderDt(){
+ const id=dt.list[dt.i], words=toks(W[id].exEn); dt.ans=[]; dt.chips=shuffle(words.map((t,k)=>({t,k}))); dt.done=false;
+ $('#panelBody').innerHTML=`<div class="pg quiz"><div class="qtop"><small>DITADO</small><small>${dt.i+1} de ${dt.list.length} · ${dt.ok} acertos</small></div><div class="qbar"><i style="width:${dt.i/dt.list.length*100}%"></i></div>
+ <h3 class="qh">Ouça e monte a frase</h3>
+ <div class="row" style="margin-top:6px"><button class="btn pri" data-say="${esc(W[id].exEn)}" data-clip="${id}_ex">${SPK} Ouvir</button><button class="btn" id="dtSlow">Devagar</button></div>
+ <div class="dtans" id="dtAns"></div><div class="dtchips" id="dtChips"></div><div id="dtfb"></div>
+ <div class="row"><button class="btn" id="dtClear">Limpar</button><button class="btn pri" id="dtCheck">Verificar</button></div></div>`;
+ $('#dtSlow').onclick=()=>playClip(id+'_ex',true,$('#dtSlow'));
+ $('#dtClear').onclick=()=>{ if(dt.done) return; dt.ans=[]; drawDt(); };
+ $('#dtCheck').onclick=checkDt; drawDt(); playClip(id+'_ex',false,null);
+}
+function drawDt(){
+ $('#dtAns').innerHTML=dt.ans.length?dt.ans.map((c,j)=>`<button class="chip on" data-dta="${j}">${esc(c.t)}</button>`).join(''):'<span class="muted">Toque nas palavras abaixo na ordem certa</span>';
+ $('#dtChips').innerHTML=dt.chips.map((c,j)=>dt.ans.includes(c)?`<button class="chip used" disabled>${esc(c.t)}</button>`:`<button class="chip" data-dtc="${j}">${esc(c.t)}</button>`).join('');
+}
+document.addEventListener('click',e=>{
+ if(!dt||dt.done) return;
+ const c=e.target.closest('[data-dtc]'), a=e.target.closest('[data-dta]');
+ if(c){ dt.ans.push(dt.chips[+c.dataset.dtc]); drawDt(); }
+ if(a){ dt.ans.splice(+a.dataset.dta,1); drawDt(); }
+});
+function checkDt(){
+ if(dt.done) return; const id=dt.list[dt.i], want=toks(W[id].exEn).join(' ').toLowerCase(), got=dt.ans.map(c=>c.t).join(' ').toLowerCase();
+ if(dt.ans.length<dt.chips.length){ toast('Use todas as palavras'); return; }
+ dt.done=true; const ok=want===got; if(ok) dt.ok++;
+ $('#dtfb').innerHTML=`<div class="tip" style="margin-top:10px"><b>${ok?'Correct!':'Not quite.'}</b><br>${esc(W[id].exEn)}<br><span class="muted">${esc(W[id].exPt)}</span></div>`;
+ $('#dtCheck').textContent=dt.i+1<dt.list.length?'Próxima':'Terminar'; $('#dtCheck').onclick=()=>{ dt.i++; if(dt.i<dt.list.length) renderDt(); else { const k=dt.ok; dt=null; if(k) addXP(k*4,'ditado'); $('#panelBody').innerHTML=`<div class="pg"><h2>Ditado completo</h2><p style="font-size:18px">Você acertou <b>${k} de 5</b> frases.</p><div class="row"><button class="btn pri" data-tr="dict">Outro ditado</button><button class="btn" data-tabgo="game">Voltar ao treino</button></div></div>`; } };
+}
+
+/* ---------- dialogues ---------- */
+let dg=null;
+function startDialog(id){ dg={d:DIALOGS.find(x=>x.id===id),i:0,miss:0,shown:[]}; stepDg(); }
+function bubble(L,k){ return `<div class="bub ${L[0]}"><div><p>${esc(L[1])}</p><small>${esc(L[2])}</small></div><button class="say sm" data-say="${esc(L[1])}" data-clip="${dg.d.id}_${k}" aria-label="Ouvir">${SPK}</button></div>`; }
+function drawDg(extra){ const d=dg.d; $('#panelBody').innerHTML=`<div class="pg"><div class="qtop"><small>DIÁLOGO · ${esc(WORLDS[d.w].title)}</small><small>${Math.min(dg.i+1,d.lines.length)} de ${d.lines.length}</small></div><h3 class="qh">${esc(d.t)}</h3><div class="chat">${dg.shown.map(k=>bubble(d.lines[k],k)).join('')}</div>${extra}</div>`; const p=$('#panel'); p.scrollTop=p.scrollHeight; }
+function contDg(){ drawDg(`<div class="row"><button class="btn pri" id="dgNext">Continuar</button></div>`); $('#dgNext').onclick=()=>{ dg.i++; stepDg(); }; }
+function stepDg(){
+ const d=dg.d, L=d.lines[dg.i];
+ if(!L){ S.dlg=S.dlg||{}; const first=!S.dlg[d.id]; S.dlg[d.id]=1; if(first) addXP(10,'diálogo'); else save();
+  drawDg(`<div class="tip" style="margin-top:12px"><b>Diálogo completo!</b> ${dg.miss?dg.miss+' erro'+(dg.miss>1?'s':'')+'. ':''}Toque nos alto-falantes para ouvir de novo.</div><div class="row"><button class="btn pri" data-dlg="${d.id}">Repetir</button><button class="btn" data-tabgo="game">Voltar ao treino</button></div>`); return; }
+ if(L[0]==='o'){ dg.shown.push(dg.i); contDg(); playClip(d.id+'_'+dg.i,false,null); return; }
+ const opts=shuffle([{t:L[1],ok:1},{t:L[3][0]},{t:L[3][1]}]);
+ drawDg(`<div class="bub y ask"><div><p>Sua vez: escolha a resposta certa</p><small>${esc(L[2])}</small></div></div><div class="dgopts">${opts.map(o=>`<button class="qopt" data-dgo="${o.ok?1:0}">${esc(o.t)}</button>`).join('')}</div>`);
+}
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-dgo]'); if(!o||!dg) return;
+ if(o.dataset.dgo==='1'){ dg.shown.push(dg.i); contDg(); playClip(dg.d.id+'_'+dg.i,false,null); }
+ else { o.classList.add('wrong'); o.disabled=true; dg.miss++; toast('Quase! Releia a tradução'); }
+});
+
+/* ---------- training hub ---------- */
+function trainHTML(){
+ const due=dueIds().length, total=Object.keys(S.srs||{}).length;
+ const ds=DIALOGS.filter(d=>isOpen(d.w));
+ return `<div class="pg"><h2>Treino</h2>
+ <div class="tcard hero"><div><b>Revisão do dia</b><small>${due?due+' palavra'+(due>1?'s':'')+' para revisar hoje':total?'Tudo revisado! Volte amanhã.':'Toque em objetos para começar a revisar.'}</small></div>${due?`<button class="btn pri" data-tr="review">Começar</button>`:''}</div>
+ <div class="tgrid">
+  <button class="tcard" data-tr="find"><b>Find it!</b><small>Ache o objeto na cena</small></button>
+  <button class="tcard" data-tr="dict"><b>Ditado</b><small>Ouça e monte a frase</small></button>
+ </div>
+ <h3 style="font-size:16px;margin:16px 0 6px">Diálogos</h3>
+ <div class="dlist">${ds.map(d=>`<button class="drow" data-dlg="${d.id}"><span><b>${esc(d.t)}</b><small>${esc(WORLDS[d.w].title)} · ${d.lines.length} falas</small></span>${S.dlg&&S.dlg[d.id]?'<i class="ck">✓</i>':'<i class="go">Praticar</i>'}</button>`).join('')}</div>
+ ${DIALOGS.length>ds.length?`<p class="muted">Mais ${DIALOGS.length-ds.length} diálogos liberam com as próximas fases.</p>`:''}</div>`;
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tr]'), d=e.target.closest('[data-dlg]');
+ if(d){ startDialog(d.dataset.dlg); return; }
+ if(!t) return; const k=t.dataset.tr;
+ if(k==='review') startReview();
+ if(k==='dict') startDictation();
+ if(k==='find') openPanel(gameIntro());
+});
+
+/* ---------- repeat after me (record & compare) ---------- */
+let rec=null, myTake={};
+async function recordTake(clip,btn){
+ if(rec){ try{ rec.stop(); }catch(e){} return; }
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){ toast(PWA?'Seu celular não permite gravar aqui':'Gravação funciona no app instalado'); return; }
+ let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast(PWA?'Permita o microfone nas configurações':'Gravação funciona no app instalado no celular'); return; }
+ const mr=new MediaRecorder(stream), chunks=[]; mr.ondataavailable=ev=>{ if(ev.data.size) chunks.push(ev.data); };
+ const label=btn.innerHTML;
+ mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); rec=null; btn.classList.remove('rec'); btn.innerHTML=label;
+  if(myTake[clip]) URL.revokeObjectURL(myTake[clip]); myTake[clip]=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/mp4'}));
+  const row=btn.closest('.rp'); if(row) row.querySelector('.rpPlay').hidden=false; toast('Gravado! Compare com o Alan'); };
+ rec=mr; mr.start(); btn.classList.add('rec'); btn.innerHTML='● Gravando… toque para parar';
+ setTimeout(()=>{ if(rec===mr) mr.stop(); },5000);
+}
+function playMine(clip,after){ const u=myTake[clip]; if(!u) return; const a=new Audio(u); if(after){ const al=new Audio(AUDIO_BASE+clip+'.mp3'); al.onended=()=>a.play().catch(()=>{}); al.play().catch(()=>a.play()); } else a.play().catch(()=>toast('Toque de novo')); }
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-rec]'), m=e.target.closest('[data-mine]'), c=e.target.closest('[data-cmp]');
+ if(r) recordTake(r.dataset.rec,r);
+ if(m) playMine(m.dataset.mine,false);
+ if(c) playMine(c.dataset.cmp,true);
+});
+const rpRow=(clip,lab)=>`<div class="rp"><button class="btn mic" data-rec="${clip}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1" width="6" height="9" rx="3" fill="currentColor"/><path d="M3 7a5 5 0 0 0 10 0M8 12v3" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>${lab}</button><span class="rpPlay" hidden><button class="mini" data-mine="${clip}">Ouvir você</button><button class="mini pri" data-cmp="${clip}">Alan + você</button></span></div>`;
+
+/* ---------- daily push notification (installed app only) ---------- */
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64uToBytes=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
+function pushHTML(){
+ if(!PWA) return `<p class="muted" style="margin:4px 0 0">A notificação de verdade funciona no app instalado no iPhone (https://mtsrikel.github.io/english-house/).</p>`;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if(!standalone) return `<div class="tip">Para receber notificação no iPhone, abra este app pelo ícone na Tela de Início (Compartilhar → Adicionar à Tela de Início).</div>`;
+ let saved=''; try{ saved=localStorage.getItem('eh.pushcode')||''; }catch(e){}
+ return `<p class="muted" style="margin:4px 0 0">Uma notificação por dia no horário escolhido acima, com a palavra do dia.</p>
+ <div class="row"><button class="btn pri" id="pushOn">${saved?'Gerar novo código':'Ativar notificação'}</button><button class="btn" id="pushTest">Testar agora</button></div>
+ <div id="pushOut">${saved?pushSteps(saved):''}</div>`;
+}
+function pushSteps(code){
+ return `<div class="tip" style="margin-top:10px"><b>Último passo (uma vez só):</b><ol style="margin:6px 0 0;padding-left:20px"><li>Toque em <b>Copiar código</b>.</li><li>Abra <a href="https://github.com/mtsrikel/english-house/settings/secrets/actions/new" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">o GitHub (Secrets)</a>.</li><li>Em <i>Name</i> escreva <b>PUSH_CONFIG</b>, cole o código em <i>Secret</i> e toque em <b>Add secret</b>.</li></ol></div>
+ <textarea readonly id="pushCode" style="min-height:70px;font-size:12px;margin-top:8px">${esc(code)}</textarea>
+ <div class="row"><button class="btn pri" id="pushCopy">Copiar código</button></div>`;
+}
+function bindPush(){
+ const on=document.getElementById('pushOn'); if(!on) return;
+ const bindCopy=()=>{ const c=document.getElementById('pushCopy'); if(c) c.onclick=()=>navigator.clipboard.writeText($('#pushCode').value).then(()=>toast('Código copiado!'),()=>{ $('#pushCode').select(); toast('Selecione e copie'); }); };
+ bindCopy();
+ on.onclick=async()=>{
+  try{
+   const perm=await Notification.requestPermission(); if(perm!=='granted'){ toast('Permissão negada. Ative em Ajustes > Notificações.'); return; }
+   const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+   const pub=await crypto.subtle.exportKey('raw',kp.publicKey), jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);
+   const reg=await navigator.serviceWorker.ready; const old=await reg.pushManager.getSubscription(); if(old) await old.unsubscribe();
+   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:new Uint8Array(pub)});
+   const cfg={sub:sub.toJSON(),pub:b64u(pub),priv:jwk.d,hour:+(S.remind||'19:00').split(':')[0],url:location.href.split('#')[0]};
+   const code=btoa(JSON.stringify(cfg)); try{ localStorage.setItem('eh.pushcode',code); }catch(e){}
+   $('#pushOut').innerHTML=pushSteps(code); bindCopy(); toast('Notificação ativada no celular');
+  }catch(e){ toast('Não deu para ativar: '+(e&&e.message||'erro')); }
+ };
+ $('#pushTest').onclick=async()=>{ try{ if(Notification.permission!=='granted'){ const p=await Notification.requestPermission(); if(p!=='granted') return; } const reg=await navigator.serviceWorker.ready; reg.showNotification('English House',{body:'Assim vai aparecer o seu lembrete diário.',icon:'icons/icon-192.png'}); }catch(e){ toast('Não deu para testar'); } };
+}
+
+/* ---------- small animations ---------- */
+const anims={};
+function addAnim(w,fn){ (anims[w]=anims[w]||[]).push(fn); }
+function setupAnims(){
+ const wp=(id)=>{ const g=groups[id]&&groups[id][0]; if(!g) return null; const b=new THREE.Box3().setFromObject(g); return {g,top:b.max.y,c:b.getCenter(new THREE.Vector3())}; };
+ const steam=(w,id,dy=0)=>{ const p=wp(id); if(!p) return; const puffs=[0,1,2].map(i=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false})); WG[w].add(m); return m; });
+  addAnim(w,t=>puffs.forEach((m,i)=>{ const k=((t*.5+i/3)%1); m.position.set(p.c.x+Math.sin(t*2+i)*.04,p.top+dy+k*.5,p.c.z); m.scale.setScalar(.6+k*1.4); m.material.opacity=.45*(1-k); })); };
+ steam('house','kettle',.02); steam('house','pan'); steam('cafe','c_espresso'); steam('cafe','c_cup'); steam('pub','p_fish');
+ const bob=(w,id,amp=.03,sp=2)=>{ const p=wp(id); if(!p) return; const y0=p.g.position.y; addAnim(w,t=>{ p.g.position.y=y0+Math.sin(t*sp)*amp; p.g.rotation.y+=.002; }); };
+ bob('street','s_duck',.025,2.2);
+ const fl=groups['p_fire']&&groups['p_fire'][0]; if(fl){ const flames=[]; fl.traverse(o=>{ if(o.isMesh&&(o.material.color.getHex()===0xff7a59||o.material.color.getHex()===0xffb703)) flames.push(o); }); flames.forEach(o=>{ o.material.emissive.copy(o.material.color); o.material.emissiveIntensity=.8; }); addAnim('pub',t=>flames.forEach((o,i)=>{ o.scale.y=1.4+Math.sin(t*9+i*2)*.35; })); }
+ const li=groups['p_lights']&&groups['p_lights'][0]; if(li){ const bulbs=[]; li.traverse(o=>{ if(o.isMesh&&o.geometry.type==='SphereGeometry') bulbs.push(o); }); addAnim('pub',t=>bulbs.forEach((o,i)=>{ o.material.emissiveIntensity=.4+.6*Math.abs(Math.sin(t*1.5+i)); })); }
+ const fo=groups['s_fountain']&&groups['s_fountain'][0]; if(fo){ let jet=null; fo.traverse(o=>{ if(o.isMesh&&o.position.y>1.25) jet=o; }); if(jet) addAnim('street',t=>{ jet.scale.y=1+Math.sin(t*4)*.25; }); }
+ const tv=groups['tv']&&groups['tv'][0]; if(tv){ let scr=null; tv.traverse(o=>{ if(o.isMesh&&o.material.color.getHex()===0x24435c) scr=o; }); if(scr){ scr.material.emissive.setHex(0x2f6f9f); addAnim('house',t=>{ scr.material.emissiveIntensity=.25+.2*Math.sin(t*3)+.1*Math.sin(t*7.3); }); } }
+ const pe=groups['c_pendant']&&groups['c_pendant'][0]; if(pe){ const z0=pe.rotation.z; addAnim('cafe',t=>{ pe.rotation.z=z0+Math.sin(t*1.2)*.015; }); }
+}
+
 /* ---------- game ---------- */
 let game=null;
 function gameIntro(){
@@ -1269,10 +1956,12 @@ function progressHTML(){
   <div><h3 style="font-size:20px">${pct>=1?'Meta de hoje batida!':'Meta de hoje: '+GOAL+' XP'}</h3><p class="muted" style="margin:4px 0 0">${pct>=1?'Volte amanhã para manter a sequência.':'Faltam '+(GOAL-done)+' XP. Uma rodada do jogo já resolve.'}</p></div></div>
  <div class="stats"><div><b>${curStreak()}</b><small>dias seguidos</small></div><div><b>${learned}</b><small>palavras aprendidas</small></div><div><b>${S.xp}</b><small>XP total</small></div></div>
  <h3 style="font-size:16px;margin-top:6px">Últimos 7 dias</h3><div class="week">${wk}</div>
- ${ORDER.map(w=>`<h3 style="font-size:16px;margin-top:14px">${WORLDS[w].title}${isOpen(w)?'':' · bloqueada'}</h3>${bars(w)}`).join('')}
+ <h3 style="font-size:16px;margin-top:14px">Por fase</h3>${ORDER.map(w=>{ const ids=idsOf(x=>x.w===w), got=ids.filter(i=>S.learned[i]).length; return `<div class="rbar"><div><span>${WORLDS[w].title}${isOpen(w)?'':' · bloqueada'}</span><span>${got}/${ids.length}</span></div><span><i style="width:${got/ids.length*100}%"></i></span></div>`; }).join('')}
  <h3 style="font-size:16px;margin-top:18px">Narrador</h3>
  <div class="tip" style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Alan, inglês britânico.</b> Todas as palavras e frases do app foram gravadas com ele e funcionam até sem internet. Frases novas da IA usam a voz do Claude ou do celular.</span><button class="say sm" type="button" data-say="sofa" data-clip="sofa" aria-label="Ouvir o narrador">${SPK}</button></div>
- <h3 style="font-size:16px;margin-top:18px">Lembrete diário</h3>
+ <h3 style="font-size:16px;margin-top:18px">Notificação diária</h3>
+ ${pushHTML()}
+ <h3 style="font-size:16px;margin-top:18px">Lembrete no calendário</h3>
  <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
  <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
  <p class="muted" id="rmMsg"></p>
@@ -1281,6 +1970,7 @@ function progressHTML(){
 }
 function bindProgress(){
   $('#rmTime').onchange=e=>{ S.remind=e.target.value; save(); };
+ bindPush();
  $('#rmAdd').onclick=async()=>{
   const [hh,mm]=($('#rmTime').value||'19:00').split(':'); S.remind=hh+':'+mm; save();
   const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -1296,17 +1986,19 @@ function bindProgress(){
 /* ---------- loop ---------- */
 function resize(){ document.documentElement.style.setProperty('--tabh',$('#tabs').offsetHeight+'px'); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
+setupAnims(); badge();
 setWorld(world); fly(room,true);
 const ease=t=>1-(1-t)**3;
 renderer.setAnimationLoop(now=>{
  if(anim){ const k=Math.min(1,(now-anim.t0)/750), e=ease(k); controls.target.lerpVectors(anim.ft,anim.t,e); camera.position.lerpVectors(anim.fp,anim.p,e); if(k>=1) anim=null; }
  controls.update();
+ const tt=now/1000; for(const f of (anims[world]||[])) f(tt);
  const cp=camera.position, tg=controls.target;
  for(const w of walls[world]){ const c=w.axis==='z'?cp.z-w.pos:cp.x-w.pos, t=w.axis==='z'?tg.z-w.pos:tg.x-w.pos; const want=(c*t<0)?0.08:w.b; w.o+=(want-w.o)*.15; w.m.material.opacity=w.o; w.m.material.depthWrite=w.o>.9; w.m.castShadow=w.b>=1&&w.o>.9; }
  renderer.render(scene,camera); labelR.render(scene,camera);
 });
 setTimeout(()=>{ $('#hint').style.opacity=0; },6000);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); navigator.serviceWorker.ready.then(g=>{ if(g.active) setTimeout(()=>g.active.postMessage('warm'),5000); }); }
 </script>
 </body>
 </html>

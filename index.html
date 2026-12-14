@@ -46,7 +46,7 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
 <div id="app">
  <div>
   <header>
-   <div class="t"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" id="logo"><path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/></svg><div><h1 id="wTitle">The House</h1><small id="wSub">Fase 1 · English House</small></div></div>
+   <div class="t"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" id="logo"><path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/></svg><div><h1 id="wTitle">The House</h1><small><span id="wSub">Fase 1 · English House</span> · <span id="saveSt">Salvo</span></small></div></div>
    <span class="pill" title="Sequência de dias"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 3 3 3S9 4 8 0z" fill="#ff7a59"/></svg><b id="streak">0</b></span>
    <span class="pill" title="Pontos (XP)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l2.3 5 5.7.6-4.3 3.8L13 15 8 12l-5 3 1.3-5.6L0 5.6 5.7 5z" fill="#ffd166"/></svg><b id="xp">0</b></span>
   </header>
@@ -932,28 +932,57 @@ use('downloads').then(d=>{cap.downloads=d;});
 const KEY='englishHouse.v1';
 let S = {learned:{},seen:{},xp:0,streak:0,lastDay:'',days:{},remind:'19:00',voice:'rounded',world:'house',passed:{}};
 try{ const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j) S=Object.assign(S,j); }catch(e){}
-let dbDoc=null, dbReady=false, saveT;
+let dbDoc=null, dbReady=false, saveT, dirty=false, lastSaved=0;
+/* IndexedDB mirror (survives when localStorage is cleared) */
+const idb={ open(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open('english-house',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); },
+ async get(k){ const d=await this.open(); return new Promise(res=>{ const t=d.transaction('kv').objectStore('kv').get(k); t.onsuccess=()=>res(t.result); t.onerror=()=>res(null); }); },
+ async set(k,v){ const d=await this.open(); return new Promise(res=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(true); t.onerror=()=>res(false); }); } };
+function stamp(){ S.savedAt=Date.now(); }
+function setSaveState(t){ const el=document.getElementById('saveSt'); if(el){ el.textContent=t; } }
+function writeLocal(){ const j=JSON.stringify(S); let ok=false; try{ localStorage.setItem(KEY,j); ok=true; }catch(e){} idb.set(KEY,j).catch(()=>{}); return ok; }
+function pushCloud(){ if(!(dbDoc&&dbReady)) return Promise.resolve(false); clearTimeout(saveT); dirty=false; setSaveState('Salvando…');
+ return dbDoc.set(JSON.parse(JSON.stringify(S))).then(()=>{ lastSaved=Date.now(); setSaveState('Salvo na nuvem ✓'); return true; }).catch(()=>{ dirty=true; setSaveState('Salvo neste aparelho'); return false; }); }
 function save(){
- try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
- if(dbDoc && dbReady){ clearTimeout(saveT); saveT=setTimeout(()=>{ dbDoc.set(JSON.parse(JSON.stringify(S))).catch(()=>{}); },800); }
+ stamp(); writeLocal();
+ if(dbDoc&&dbReady){ dirty=true; setSaveState('Salvando…'); clearTimeout(saveT); saveT=setTimeout(pushCloud,400); }
+ else setSaveState(PWA?'Salvo neste aparelho ✓':'Salvo neste aparelho');
 }
+function flushSave(){ writeLocal(); if(dirty) pushCloud(); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flushSave(); });
+addEventListener('pagehide',flushSave); addEventListener('beforeunload',flushSave);
+setInterval(()=>{ if(dirty) pushCloud(); },15000);
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
 function merge(a,b){
- const o={...b,...a}; o.learned={...b.learned,...a.learned}; o.seen={...b.seen,...a.seen};
- o.xp=Math.max(a.xp||0,b.xp||0); o.days={...b.days}; for(const k in a.days) o.days[k]=Math.max(a.days[k]||0,o.days[k]||0);
+ a=a||{}; b=b||{}; const o={...b,...a}; o.learned={...(b.learned||{}),...(a.learned||{})}; o.seen={...(b.seen||{}),...(a.seen||{})};
+ o.xp=Math.max(a.xp||0,b.xp||0); o.days={...(b.days||{})}; for(const k in (a.days||{})) o.days[k]=Math.max(a.days[k]||0,o.days[k]||0);
  if((b.lastDay||'')>(a.lastDay||'')){o.lastDay=b.lastDay;o.streak=b.streak;} else if(b.lastDay===a.lastDay){o.streak=Math.max(a.streak||0,b.streak||0);}
  return o;
 }
+function newer(a,b){ return (a&&a.savedAt||0)>(b&&b.savedAt||0); }
+function mergeAll(local,remote){
+ const o=merge(local,remote);
+ o.passed={...(remote.passed||{}),...(local.passed||{})}; o.srs={...(remote.srs||{}),...(local.srs||{})}; o.dlg={...(remote.dlg||{}),...(local.dlg||{})};
+ o.adminOpen=newer(remote,local)?{...(remote.adminOpen||{})}:{...(remote.adminOpen||{}),...(local.adminOpen||{})};
+ o.custom=[...(remote.custom||[]).filter(c=>!(local.custom||[]).some(x=>x.id===c.id)),...(local.custom||[])];
+ o.rooms={...(remote.rooms||{}),...(local.rooms||{})}; o.trh=(local.trh||[]).concat((remote.trh||[]).filter(r=>!(local.trh||[]).some(x=>x.at===r.at))).sort((x,y)=>y.at-x.at).slice(0,30);
+ if(!o.adminHash&&remote.adminHash) o.adminHash=remote.adminHash;
+ if(newer(remote,local)){ o.world=remote.world||o.world; o.remind=remote.remind||o.remind; }
+ o.savedAt=Math.max(local.savedAt||0,remote.savedAt||0); return o;
+}
+function applyLoaded(){ migrate(); syncCustom(); badge(); renderTop(); try{ if(WG[S.world]&&S.world!==world&&isOpen(S.world)) setWorld(S.world); else refreshMarks(); }catch(e){} }
+/* if localStorage came back empty, try the IndexedDB copy */
+(async()=>{ try{ const raw=await idb.get(KEY); if(!raw) return; const j=JSON.parse(raw); if(newer(j,S)){ S=mergeAll(S,j); applyLoaded(); writeLocal(); } }catch(e){} })();
+/* cloud copy (inside Claude) */
 (async()=>{
  const [db,user]=await Promise.all([use('db'),use('user')]);
  if(!db||!user) return;
  let id; try{ id=await user.id(); }catch(e){ return; }
  if(!id) return;
  dbDoc=db.doc('data/users/'+id+'/progress');
- try{
-  const snap=await dbDoc.get();
-  if(snap.exists){ const sd=snap.data(); S=merge(S,sd); S.passed={...(sd.passed||{}),...(S.passed||{})}; S.srs={...(sd.srs||{}),...(S.srs||{})}; S.dlg={...(sd.dlg||{}),...(S.dlg||{})}; S.adminOpen={...(sd.adminOpen||{}),...(S.adminOpen||{})}; S.custom=[...(sd.custom||[]).filter(c=>!(S.custom||[]).some(x=>x.id===c.id)),...(S.custom||[])]; if(!S.adminHash&&sd.adminHash) S.adminHash=sd.adminHash; migrate(); syncCustom(); badge(); dbReady=true; save(); renderTop(); refreshMarks(); }
-  else if(!(snap.metadata&&snap.metadata.fromCache)){ dbReady=true; save(); }
- }catch(e){}
+ const ready=(snap)=>{ if(dbReady) return; if(snap&&snap.exists){ S=mergeAll(S,snap.data()); applyLoaded(); } dbReady=true; writeLocal(); dirty=true; pushCloud(); };
+ try{ const snap=await dbDoc.get(); if(snap.exists||!(snap.metadata&&snap.metadata.fromCache)) ready(snap); }catch(e){}
+ if(!dbReady){ try{ const un=dbDoc.onSnapshot(snap=>{ if(snap.metadata&&snap.metadata.fromCache&&!snap.exists) return; ready(snap); try{ un&&un(); }catch(e){} },()=>{}); }catch(e){} }
+ let tries=0; const retry=setInterval(async()=>{ if(dbReady||++tries>8){ clearInterval(retry); return; } try{ const snap=await dbDoc.get(); if(snap.exists||!(snap.metadata&&snap.metadata.fromCache)) ready(snap); }catch(e){} },8000);
 })();
 const curStreak = () => (S.lastDay===today()||S.lastDay===dayShift(-1)) ? S.streak : 0;
 function addXP(n,why){
@@ -1659,7 +1688,7 @@ $('#loading').remove();
 let world = (WORLDS[S.world]&&isOpen(S.world))?S.world:'house', room=WORLDS[world].rooms[0], anim=null;
 function viewOf(k){ if(k==='ALL') return WORLDS[world].all||{t:[0,0,0],o:[11,15,17]}; if(ROOMS[k].v) return ROOMS[k].v; const [cx,cz]=ROOMS[k].c; return cz>0?{t:[cx,0,cz-.4],o:[2.5,7,7.5]}:{t:[cx,0,cz-.2],o:[2.5,8,7]}; }
 function fly(k,instant){
- room=k; const v=viewOf(k), asp=camera.aspect, f=asp<1?Math.min(1.9,0.8/asp+.15):1;
+ room=k; S.rooms=S.rooms||{}; if(S.rooms[world]!==k){ S.rooms[world]=k; save(); } const v=viewOf(k), asp=camera.aspect, f=asp<1?Math.min(1.9,0.8/asp+.15):1;
  const t=new THREE.Vector3(...v.t), p=t.clone().add(new THREE.Vector3(...v.o).multiplyScalar(f));
  if(instant){ anim=null; controls.target.copy(t); camera.position.copy(p); controls.update(); }
  else anim={t0:performance.now(),ft:controls.target.clone(),fp:camera.position.clone(),t,p};
@@ -1670,7 +1699,7 @@ function setWorld(w){
  $('#wTitle').textContent=WORLDS[w].title; $('#wSub').textContent='Fase '+WORLDS[w].n+' · '+WORLDS[w].pt;
  $('#logo').innerHTML = LOGO[w];
  if(selId) closeCard();
- fly(WORLDS[w].rooms[0]);
+ fly((S.rooms&&S.rooms[w]&&(S.rooms[w]==='ALL'||WORLDS[w].rooms.includes(S.rooms[w])))?S.rooms[w]:WORLDS[w].rooms[0]);
 }
 function renderRooms(){
  const ks=[...WORLDS[world].rooms,'ALL'];
@@ -1872,7 +1901,7 @@ function endQuiz(){
 }
 
 /* ---------- my words ---------- */
-let wf={q:'',w:'all',only:true};
+let wf=Object.assign({q:'',w:'all',only:true},(S.wf||{}));
 function wordsHTML(){
  const tot=Object.keys(S.learned).filter(i=>W[i]).length;
  return `<div class="pg"><h2>Minhas palavras</h2><p class="muted" id="wCount"></p>
@@ -1881,6 +1910,7 @@ function wordsHTML(){
  <div id="wList" class="wlist"></div></div>`;
 }
 function renderWords(){
+ S.wf={w:wf.w,only:wf.only,q:''}; 
  const q=wf.q.trim().toLowerCase();
  const ids=allIds().filter(i=>W[i]&&(!wf.only||S.learned[i])&&(wf.w==='all'||W[i].w===wf.w)&&(!q||W[i].en.toLowerCase().includes(q)||W[i].pt.toLowerCase().includes(q)));
  if(wf.only) ids.sort((a,b)=>S.learned[b]-S.learned[a]);
@@ -2092,6 +2122,17 @@ function setupAnims(){
 }
 
 
+/* ---------- progress transfer code ---------- */
+async function packState(){ const j=JSON.stringify(S); try{ if(window.CompressionStream){ const cs=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip')); const buf=await new Response(cs).arrayBuffer(); return 'EH1'+b64u(buf); } }catch(e){} return 'EH0'+b64u(new TextEncoder().encode(j)); }
+async function unpackState(code){ code=(code||'').trim().replace(/\s+/g,''); const kind=code.slice(0,3), bytes=b64uToBytes(code.slice(3)); let txt;
+ if(kind==='EH1'){ const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')); txt=await new Response(ds).text(); } else if(kind==='EH0'){ txt=new TextDecoder().decode(bytes); } else throw new Error('código inválido');
+ const j=JSON.parse(txt); if(!j||typeof j!=='object'||!j.learned) throw new Error('código inválido'); return j; }
+function bindTransfer(){
+ const c=document.getElementById('xCopy'), p=document.getElementById('xPaste'); if(!c) return;
+ c.onclick=async()=>{ save(); const code=await packState(); try{ await navigator.clipboard.writeText(code); toast('Código copiado! Cole na outra versão.'); }catch(e){ await modal(`<p style="margin:0 0 8px;font-weight:800">Copie este código</p><textarea readonly style="min-height:120px;font-size:12px">${esc(code)}</textarea><div class="row"><button class="btn pri" data-m="ok">Pronto</button></div>`); } };
+ p.onclick=async()=>{ const v=await modal(`<p style="margin:0 0 8px;font-weight:800">Cole o código de progresso</p><input placeholder="EH1…" style="width:100%" aria-label="Código"><p class="muted" style="margin:8px 0 0">O progresso dos dois lugares é somado: nada que você já fez aqui se perde.</p><div class="row"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="ok">Juntar progresso</button></div>`); if(!v) return;
+  try{ const j=await unpackState(v); S=mergeAll(S,j); applyLoaded(); save(); toast('Progresso juntado!'); openPanel(progressHTML()); bindProgress(); }catch(e){ toast('Código inválido'); } };
+}
 /* ---------- custom words (admin) ---------- */
 function syncCustom(){
  for(const k of Object.keys(W)) if(W[k].custom&&!(S.custom||[]).some(c=>c.id===k)) delete W[k];
@@ -2218,12 +2259,16 @@ $('#qSay').onclick=()=>game&&speak(W[game.list[game.i]].en,false,$('#qSay'),game
 $('#qQuit').onclick=()=>{ quitGame(); setTab('house'); };
 
 /* ---------- translator ---------- */
+
+function trHistHTML(){ const h=(S.trh||[]).slice(0,10); return h.length?`<h3 style="font-size:16px;margin:18px 0 6px">Recentes</h3><div class="dlist">${h.map((r,i)=>`<button class="drow" data-trh="${i}"><span><b>${esc(r.q)}</b><small>${esc(r.a)}</small></span></button>`).join('')}</div>`:''; }
+function addTrHist(q,a){ S.trh=[{q,a,at:Date.now()}].concat((S.trh||[]).filter(r=>r.q!==q)).slice(0,30); save(); const el=document.getElementById('trHist'); if(el) el.innerHTML=trHistHTML(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-trh]'); if(!b) return; const r=(S.trh||[])[+b.dataset.trh]; if(!r) return; const i=document.getElementById('trIn'); if(i){ i.value=r.q; const o=document.getElementById('trOut'); if(o){ o.innerHTML=`<div class="out"><div class="big"><span style="flex:1"></span></div></div>`; o.querySelector('.big span').textContent=r.a; } } });
 function translateHTML(){
  return `<div class="pg"><h2>Tradutor</h2><p class="muted">Tradução rápida e gratuita. Para explicações e jeitos mais naturais de falar, use a versão com IA no Claude.</p>
  <textarea id="trIn" placeholder="Ex.: Posso remarcar a reunião para amanhã?"></textarea>
  <div class="field"><select id="trTo" aria-label="Direção"><option value="pt|en">Português → Inglês</option><option value="en|pt">Inglês → Português</option><option value="pt|es">Português → Espanhol</option><option value="pt|fr">Português → Francês</option></select>
  <button class="btn pri" id="trGo" style="flex:1">Traduzir</button></div>
- <div id="trOut"></div>
+ <div id="trOut"></div><div id="trHist">${trHistHTML()}</div>
  <p class="muted" style="margin-top:14px"><a href="${APP_URL}" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">Abrir tradutor com IA no Claude</a></p></div>`;
 }
 function bindTranslate(){
@@ -2236,7 +2281,7 @@ function bindTranslate(){
    const tr=(r&&r.responseData&&r.responseData.translatedText)||''; if(!tr) throw 0;
    const isEn=pair.endsWith('|en');
    out.innerHTML=`<div class="out"><div class="big"><span style="flex:1" id="trMain"></span>${isEn?`<button class="say sm" id="trSay" aria-label="Ouvir">${SPK}</button>`:''}</div><div class="row"><button class="btn" id="trCopy">Copiar tradução</button></div></div>`;
-   $('#trMain').textContent=tr;
+   $('#trMain').textContent=tr; addTrHist(txt,tr);
    if(isEn) $('#trSay').onclick=()=>deviceSay(tr,false,$('#trSay'));
    $('#trCopy').onclick=()=>navigator.clipboard.writeText(tr).then(()=>toast('Copiado!'),()=>toast('Não deu para copiar'));
    addXP(3,'tradução');
@@ -2267,13 +2312,16 @@ function progressHTML(){
  <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
  <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
  <p class="muted" id="rmMsg"></p>
+ <h3 style="font-size:16px;margin-top:18px">Seu progresso em outro lugar</h3>
+ <p class="muted" style="margin:4px 0 0">${PWA?"O app instalado e a versão no Claude guardam o progresso separado. Para juntar, copie o código lá e cole aqui (ou o contrário).":"Esta versão salva na sua conta do Claude. O app instalado no iPhone guarda separado: copie o código aqui e cole lá."}</p>
+ <div class="row"><button class="btn pri" id="xCopy">Copiar código de progresso</button><button class="btn" id="xPaste">Colar código</button></div>
  <div class="row" style="margin-top:22px"><button class="btn" id="adminBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Área do administrador</button></div>
  ${lw.length?`<h3 style="font-size:16px;margin-top:14px">Palavras que você já sabe</h3><div class="words">${lw.map(id=>`<button data-word="${id}">${esc(W[id].en)}</button>`).join('')}</div>`:''}
  </div>`;
 }
 function bindProgress(){
   $('#rmTime').onchange=e=>{ S.remind=e.target.value; save(); };
- bindPush();
+ bindPush(); bindTransfer();
  $('#rmAdd').onclick=async()=>{
   const [hh,mm]=($('#rmTime').value||'19:00').split(':'); S.remind=hh+':'+mm; save();
   const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');

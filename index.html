@@ -270,7 +270,19 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .rp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .rp .btn.mic{flex:0 1 auto;min-height:40px;font-size:14px;background:var(--chip)}
 .rp .btn.mic.rec{background:#d62828;color:#fff}
-.rpPlay{display:flex;gap:6px}.rpPlay[hidden]{display:none}
+.rpPlay{display:flex;gap:6px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,20,18,.55);display:grid;place-items:center;padding:20px}
+.mbox{background:var(--sheet);color:var(--ink);border-radius:22px;padding:20px;width:min(380px,100%);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.adrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--chip);border-radius:14px;padding:10px 12px;margin-top:8px}
+.adrow>div:first-child{display:flex;flex-direction:column}.adrow small{color:var(--mute);font-weight:600;font-size:12px}
+.adbtns{display:flex;gap:6px;flex-wrap:wrap}
+.adf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.adf label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px;color:var(--mute)}.adf .wide{grid-column:1/-1}
+.adf input,.adf select{width:100%;color:var(--ink)}
+.adh{font-size:16px;margin:18px 0 6px}
+.btn.danger{background:#d62828;color:#fff}
+.xpchart{display:flex;align-items:flex-end;gap:2px;height:110px;background:var(--chip);border-radius:14px;padding:8px}
+.xpchart i{flex:1;background:var(--coral);border-radius:3px 3px 0 0;min-height:2px}.xpchart i.ok{background:#2e7d4f}.rpPlay[hidden]{display:none}
 </style>
 <div id="quest" aria-live="polite"><div class="q"><small id="qNum">ENCONTRE</small><h3 id="qWord"></h3><div class="bar"><i id="qBar"></i></div></div>
  <button class="say sm" id="qSay" aria-label="Ouvir"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15 7a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -300,9 +312,11 @@ const WORLDS = {
  gp:{n:7,title:'The GP',pt:'O médico',sub:'Consulta, sintomas e farmácia',rooms:['g1','g2','g3','g4']},
  bank:{n:8,title:'Bank & PPS',pt:'Banco e documentos',sub:'Conta, PPS e correios',rooms:['b1','b2','b3','b4']},
  interview:{n:9,title:'Job Interview',pt:'Entrevista de emprego',sub:'Inglês de agência e marketing',rooms:['i1','i2','i3','i4']},
- flat:{n:10,title:'Renting a Flat',pt:'Alugando apartamento',sub:'Visita, contrato e casa',rooms:['f1','f2','f3','f4']}
+ flat:{n:10,title:'Renting a Flat',pt:'Alugando apartamento',sub:'Visita, contrato e casa',rooms:['f1','f2','f3','f4']},
+ car:{n:11,title:'The Car',pt:'O carro',sub:'Partes do carro e posto',rooms:['cr1','cr2','cr3','cr4'],all:{t:[0,1,-1],o:[8,8,11]}},
+ body:{n:12,title:'The Human Body',pt:'O corpo humano',sub:'Partes do corpo e saúde',rooms:['bd1','bd2','bd3','bd4'],all:{t:[0,3,0],o:[4,3,11]}}
 };
-const ORDER=['house','office','cafe','market','street','pub','gp','bank','interview','flat'];
+const ORDER=['house','office','cafe','market','street','pub','gp','bank','interview','flat','car','body'];
 const ROOMS = {
  L:{w:'house',name:'Sala',en:'Living room',c:[-4,3]},
  K:{w:'house',name:'Cozinha',en:'Kitchen',c:[4,3]},
@@ -328,7 +342,9 @@ const ROOMS = {
  g1:{w:'gp',name:'Recepção',en:'Reception',c:[-4,3]}, g2:{w:'gp',name:'Espera',en:'Waiting room',c:[4,3]}, g3:{w:'gp',name:'Consultório',en:'Surgery',c:[-4,-3]}, g4:{w:'gp',name:'Farmácia',en:'Pharmacy',c:[4,-3]},
  b1:{w:'bank',name:'Guichês',en:'Bank counter',c:[-4,3]}, b2:{w:'bank',name:'Gerente',en:'Advisor desk',c:[4,3]}, b3:{w:'bank',name:'Autoatendimento',en:'Self-service',c:[-4,-3]}, b4:{w:'bank',name:'Correios',en:'Post office',c:[4,-3]},
  i1:{w:'interview',name:'Recepção',en:'Lobby',c:[-4,3]}, i2:{w:'interview',name:'Entrevista',en:'Interview room',c:[4,3]}, i3:{w:'interview',name:'Agência',en:'Agency floor',c:[-4,-3]}, i4:{w:'interview',name:'Apresentação',en:'Presentation',c:[4,-3]},
- f1:{w:'flat',name:'Entrada',en:'Hallway',c:[-4,3]}, f2:{w:'flat',name:'Estúdio',en:'Studio',c:[4,3]}, f3:{w:'flat',name:'Lavanderia',en:'Utility room',c:[-4,-3]}, f4:{w:'flat',name:'Imobiliária',en:'Letting agent',c:[4,-3]}
+ f1:{w:'flat',name:'Entrada',en:'Hallway',c:[-4,3]}, f2:{w:'flat',name:'Estúdio',en:'Studio',c:[4,3]}, f3:{w:'flat',name:'Lavanderia',en:'Utility room',c:[-4,-3]}, f4:{w:'flat',name:'Imobiliária',en:'Letting agent',c:[4,-3]},
+ cr1:{w:'car',name:'Frente',en:'Front',c:[0,0],v:{t:[3.2,1.4,0],o:[5,3,3.5]}}, cr2:{w:'car',name:'Por dentro',en:'Inside',c:[0,0],v:{t:[.4,1.6,0],o:[-3.5,5.5,2.5]}}, cr3:{w:'car',name:'Lateral e traseira',en:'Side and back',c:[0,0],v:{t:[-1.5,1,0],o:[-4.5,3,6]}}, cr4:{w:'car',name:'Posto',en:'Petrol station',c:[0,0],v:{t:[-1.2,.6,-4.4],o:[1.2,6.5,3.2]}},
+ bd1:{w:'body',name:'Rosto',en:'Face',c:[0,0],v:{t:[0,5.5,0],o:[.9,.4,3.4]}}, bd2:{w:'body',name:'Tronco e braços',en:'Body and arms',c:[0,0],v:{t:[0,4,0],o:[2.2,.8,6.5]}}, bd3:{w:'body',name:'Mãos',en:'Hands',c:[0,0],v:{t:[.15,4.1,0],o:[.4,.3,6.4]}}, bd4:{w:'body',name:'Pernas e pés',en:'Legs and feet',c:[0,0],v:{t:[0,1.3,0],o:[2.2,1.6,6]}}
 };
 /* id, room, en, us, pt, es, fr, example en, example pt, note (pt) */
 const VH = [
@@ -807,7 +823,94 @@ const DIALOGS = [
  ['o','Okay, I’ll send someone to have a look on Monday.','Ok, vou mandar alguém dar uma olhada na segunda.']]}
 ];
 
-const V = VH.concat(VO,VC,VM,VS,VP,VG,VB,VI,VF);
+const VK = [
+['k_bonnet','cr1','bonnet','hood','capô','capó','capot','Can you open the bonnet? I think the engine is overheating.','Pode abrir o capô? Acho que o motor está superaquecendo.','Na Irlanda/UK é bonnet; nos EUA é hood.'],
+['k_engine','cr1','engine','','motor','motor','moteur','The engine won’t start in the cold.','O motor não pega no frio.'],
+['k_headlights','cr1','headlights','','faróis','faros','phares','Turn on your headlights, it’s getting dark.','Liga os faróis, está escurecendo.'],
+['k_bumper','cr1','bumper','','para-choque','parachoques','pare-chocs','Someone scratched my bumper in the car park.','Alguém arranhou meu para-choque no estacionamento.','Car park = estacionamento (EUA: parking lot).'],
+['k_plate','cr1','number plate','license plate','placa do carro','matrícula','plaque d’immatriculation','Irish number plates show the year and the county.','As placas irlandesas mostram o ano e o condado.'],
+['k_windscreen','cr1','windscreen','windshield','para-brisa','parabrisas','pare-brise','There’s a crack in the windscreen.','Tem uma rachadura no para-brisa.'],
+['k_wipers','cr1','windscreen wipers','windshield wipers','limpadores de para-brisa','limpiaparabrisas','essuie-glaces','In Ireland you need your wipers on most days!','Na Irlanda você precisa do limpador ligado quase todo dia!'],
+['k_wheel','cr2','steering wheel','','volante','volante','volant','In Ireland the steering wheel is on the right.','Na Irlanda o volante fica do lado direito.'],
+['k_dash','cr2','dashboard','','painel','salpicadero','tableau de bord','A warning light came on on the dashboard.','Acendeu uma luz de alerta no painel.'],
+['k_belt','cr2','seat belt','','cinto de segurança','cinturón de seguridad','ceinture de sécurité','Put your seat belt on, please.','Coloca o cinto de segurança, por favor.'],
+['k_gear','cr2','gearstick','gear shift','câmbio','palanca de cambios','levier de vitesse','Most cars in Ireland have a manual gearstick.','A maioria dos carros na Irlanda tem câmbio manual.'],
+['k_handbrake','cr2','handbrake','parking brake','freio de mão','freno de mano','frein à main','Don’t forget to put the handbrake on.','Não esqueça de puxar o freio de mão.'],
+['k_glove','cr2','glove compartment','glovebox','porta-luvas','guantera','boîte à gants','The documents are in the glove compartment.','Os documentos estão no porta-luvas.'],
+['k_mirror','cr2','rear-view mirror','','retrovisor interno','retrovisor','rétroviseur intérieur','Check your rear-view mirror before you brake.','Olhe o retrovisor antes de frear.'],
+['k_satnav','cr2','sat nav','GPS','GPS (navegador)','navegador','GPS','The sat nav says turn left in 200 metres.','O GPS diz para virar à esquerda em 200 metros.'],
+['k_wingmirror','cr3','wing mirror','side mirror','retrovisor lateral','retrovisor lateral','rétroviseur extérieur','I knocked the wing mirror on a wall.','Bati o retrovisor lateral num muro.'],
+['k_handle','cr3','door handle','','maçaneta da porta','manilla','poignée de porte','The door handle is frozen this morning.','A maçaneta está congelada hoje de manhã.'],
+['k_tyre','cr3','tyre','tire','pneu','neumático','pneu','I think we have a flat tyre.','Acho que estamos com um pneu furado.','Flat tyre = pneu furado.'],
+['k_indicator','cr3','indicator','turn signal','seta (pisca)','intermitente','clignotant','Use your indicator before you turn.','Dá seta antes de virar.'],
+['k_boot','cr3','boot','trunk','porta-malas','maletero','coffre','Put the shopping in the boot.','Coloca as compras no porta-malas.','Falso amigo: boot aqui é porta-malas (EUA: trunk).'],
+['k_exhaust','cr3','exhaust pipe','tailpipe','escapamento','tubo de escape','pot d’échappement','There’s black smoke coming out of the exhaust pipe.','Está saindo fumaça preta do escapamento.'],
+['k_lplate','cr3','L plate','','placa de aprendiz (L)','placa L','plaque L','Learner drivers in Ireland must display an L plate.','Motoristas aprendizes na Irlanda devem usar a placa L.','Depois da carteira, por 2 anos usa-se a N plate (novice).'],
+['k_pump','cr4','petrol pump','gas pump','bomba de combustível','surtidor','pompe à essence','Pull up at pump number four.','Encosta na bomba número quatro.','Petrol = gasolina (EUA: gas). Diesel é diesel.'],
+['k_fuelcap','cr4','fuel cap','gas cap','tampa do tanque','tapón del depósito','bouchon de réservoir','Make sure you close the fuel cap.','Confere se fechou a tampa do tanque.'],
+['k_spare','cr4','spare tyre','spare tire','estepe','rueda de repuesto','roue de secours','Is there a spare tyre in the boot?','Tem estepe no porta-malas?'],
+['k_jack','cr4','jack','','macaco','gato','cric','You need a jack to change the tyre.','Você precisa de um macaco para trocar o pneu.'],
+['k_leads','cr4','jump leads','jumper cables','cabos de chupeta','pinzas de arranque','câbles de démarrage','My battery is dead. Have you got jump leads?','Minha bateria arriou. Você tem cabos de chupeta?','Dead battery = bateria arriada.'],
+['k_oil','cr4','engine oil','motor oil','óleo do motor','aceite del motor','huile moteur','When did you last check the engine oil?','Quando você checou o óleo do motor pela última vez?']
+];
+const VY = [
+['y_hair','bd1','hair','','cabelo','pelo','cheveux','I need to get my hair cut.','Preciso cortar o cabelo.','Hair é incontável: "my hair is long" (não "hairs").'],
+['y_forehead','bd1','forehead','','testa','frente','front','She kissed him on the forehead.','Ela deu um beijo na testa dele.','Pronúncia: "FOR-hed" ou "FOR-id".'],
+['y_eyebrow','bd1','eyebrow','','sobrancelha','ceja','sourcil','He raised an eyebrow in surprise.','Ele levantou a sobrancelha, surpreso.'],
+['y_eye','bd1','eye','','olho','ojo','œil','I’ve got something in my eye.','Entrou alguma coisa no meu olho.'],
+['y_ear','bd1','ear','','orelha / ouvido','oreja','oreille','My ears hurt on the plane.','Meus ouvidos doeram no avião.'],
+['y_nose','bd1','nose','','nariz','nariz','nez','I’ve a runny nose and a sore throat.','Estou com o nariz escorrendo e dor de garganta.'],
+['y_cheek','bd1','cheek','','bochecha','mejilla','joue','Her cheeks went red with the cold.','As bochechas dela ficaram vermelhas com o frio.'],
+['y_mouth','bd1','mouth','','boca','boca','bouche','Don’t talk with your mouth full!','Não fale de boca cheia!'],
+['y_chin','bd1','chin','','queixo','barbilla','menton','Keep your chin up, it’ll be fine.','Cabeça erguida, vai dar tudo certo.','Keep your chin up = não desanime.'],
+['y_neck','bd2','neck','','pescoço','cuello','cou','I slept badly and now my neck is stiff.','Dormi mal e agora estou com torcicolo.','Stiff neck = torcicolo.'],
+['y_shoulder','bd2','shoulder','','ombro','hombro','épaule','I hurt my shoulder at the gym.','Machuquei o ombro na academia.'],
+['y_chest','bd2','chest','','peito','pecho','poitrine','He felt a pain in his chest.','Ele sentiu uma dor no peito.'],
+['y_stomach','bd2','stomach','tummy','barriga / estômago','estómago','ventre','I’ve a stomach ache after that curry.','Estou com dor de barriga depois daquele curry.','Tummy é a forma informal.'],
+['y_arm','bd2','arm','','braço','brazo','bras','She broke her arm skiing.','Ela quebrou o braço esquiando.'],
+['y_elbow','bd2','elbow','','cotovelo','codo','coude','Don’t put your elbows on the table.','Não coloque os cotovelos na mesa.'],
+['y_wrist','bd2','wrist','','pulso','muñeca','poignet','I wear my running watch on my left wrist.','Uso meu relógio de corrida no pulso esquerdo.'],
+['y_hip','bd2','hip','','quadril','cadera','hanche','My hips are sore after the long run.','Meu quadril está dolorido depois do longão.'],
+['y_hand','bd3','hand','','mão','mano','main','Can you give me a hand with these boxes?','Pode me dar uma mão com essas caixas?','Give me a hand = me ajuda.'],
+['y_palm','bd3','palm','','palma da mão','palma','paume','She read my palm at the fair.','Ela leu a palma da minha mão na feira.'],
+['y_thumb','bd3','thumb','','polegar','pulgar','pouce','He gave me a thumbs up.','Ele fez um joinha pra mim.','O b é mudo: "THAM".'],
+['y_finger','bd3','finger','','dedo (da mão)','dedo','doigt','I cut my finger while chopping onions.','Cortei o dedo cortando cebola.','Dedo da mão = finger; do pé = toe.'],
+['y_nail','bd3','fingernail','','unha','uña','ongle','Stop biting your fingernails!','Para de roer as unhas!'],
+['y_thigh','bd4','thigh','','coxa','muslo','cuisse','My thighs are burning after the hill sprints.','Minhas coxas estão queimando depois dos tiros na subida.'],
+['y_knee','bd4','knee','','joelho','rodilla','genou','Runners often have knee problems.','Corredores costumam ter problemas no joelho.','O k é mudo: "NII".'],
+['y_leg','bd4','leg','','perna','pierna','jambe','Break a leg tonight!','Boa sorte hoje à noite!','Break a leg = boa sorte (antes de apresentação).'],
+['y_ankle','bd4','ankle','','tornozelo','tobillo','cheville','I twisted my ankle on the stairs.','Torci o tornozelo na escada.'],
+['y_foot','bd4','foot','','pé','pie','pied','Plural irregular: one foot, two feet.','Plural irregular: um pé, dois pés.','Plural: feet.'],
+['y_toe','bd4','toe','','dedo do pé','dedo del pie','orteil','I stubbed my toe on the bed.','Bati o dedo do pé na cama.'],
+['y_heel','bd4','heel','','calcanhar','talón','talon','These new shoes are hurting my heel.','Esses sapatos novos estão machucando meu calcanhar.']
+];
+const DIALOGS2 = [
+{id:'dk1',w:'car',t:'No posto de gasolina',lines:[
+ ['o','Hi there, which pump were you on?','Oi, em qual bomba você estava?'],
+ ['y','Pump four, please. Forty euro of diesel.','Bomba quatro, por favor. Quarenta euros de diesel.',['Pump four, please. Forty euro of petrol station.','Pump for, please. Forty euros diesels.']],
+ ['o','Anything else? Car wash, coffee?','Mais alguma coisa? Lavagem, café?'],
+ ['y','No thanks. Where can I check the tyre pressure?','Não, obrigado. Onde posso calibrar os pneus?',['No thanks. Where can I check the tyre pressing?','No thanks. Where I check pressure the tyre?']],
+ ['o','The air machine is just beside the car wash.','A máquina de ar fica do lado da lavagem.']]},
+{id:'dk2',w:'car',t:'Problema no carro',lines:[
+ ['y','Hi, my car won’t start. I think the battery is dead.','Oi, meu carro não pega. Acho que a bateria arriou.',['Hi, my car won’t start. I think the battery is died.','Hi, my car don’t start. The battery is death.']],
+ ['o','Do you have jump leads? I can give you a jump.','Você tem cabo de chupeta? Posso fazer uma chupeta.'],
+ ['y','Yes, they’re in the boot. Thanks a million!','Sim, estão no porta-malas. Muito obrigado!',['Yes, they’re in the boots. Thanks a million!','Yes, they’re in the bonnet of the trunk.']],
+ ['o','No bother. Open the bonnet and we’ll sort it.','Sem problema. Abre o capô que a gente resolve.']]},
+{id:'dy1',w:'body',t:'No fisioterapeuta',lines:[
+ ['o','So, where does it hurt?','Então, onde dói?'],
+ ['y','My right knee hurts when I run downhill.','Meu joelho direito dói quando corro na descida.',['My right knee hurts when I run down the hill of my knee.','My knee right is hurting me when I running.']],
+ ['o','How long has it been sore?','Há quanto tempo está dolorido?'],
+ ['y','For about two weeks, since my long run.','Há umas duas semanas, desde o meu longão.',['Since about two weeks, from my long run.','For two weeks ago, since my long running.']],
+ ['o','Okay, let’s look at your hips and ankles too.','Certo, vamos olhar seu quadril e tornozelos também.']]},
+{id:'dy2',w:'body',t:'Descrevendo uma pessoa',lines:[
+ ['o','What does your new flatmate look like?','Como é o seu novo colega de apartamento?'],
+ ['y','He’s tall, with short dark hair and brown eyes.','Ele é alto, de cabelo curto escuro e olhos castanhos.',['He’s tall, with short dark hairs and brown eye.','He is tall, short hair dark with eyes brown.']],
+ ['o','Does he have a beard?','Ele tem barba?'],
+ ['y','No, but he has a small scar on his chin.','Não, mas ele tem uma pequena cicatriz no queixo.',['No, but he has a small scarf on his chin.','No, but he have a small scar in his chin.']]]}
+];
+
+const V = VH.concat(VO,VC,VM,VS,VP,VG,VB,VI,VF,VK,VY);
+DIALOGS.push(...DIALOGS2);
 const W = {}; V.forEach(r=>W[r[0]]={id:r[0],room:r[1],w:ROOMS[r[1]].w,en:r[2],us:r[3],pt:r[4],es:r[5],fr:r[6],exEn:r[7],exPt:r[8],note:r[9]||''});
 const idsOf = (pred) => V.filter(r=>pred(W[r[0]])).map(r=>r[0]);
 
@@ -848,7 +951,7 @@ function merge(a,b){
  dbDoc=db.doc('data/users/'+id+'/progress');
  try{
   const snap=await dbDoc.get();
-  if(snap.exists){ const sd=snap.data(); S=merge(S,sd); S.passed={...(sd.passed||{}),...(S.passed||{})}; S.srs={...(sd.srs||{}),...(S.srs||{})}; S.dlg={...(sd.dlg||{}),...(S.dlg||{})}; migrate(); badge(); dbReady=true; save(); renderTop(); refreshMarks(); }
+  if(snap.exists){ const sd=snap.data(); S=merge(S,sd); S.passed={...(sd.passed||{}),...(S.passed||{})}; S.srs={...(sd.srs||{}),...(S.srs||{})}; S.dlg={...(sd.dlg||{}),...(S.dlg||{})}; S.adminOpen={...(sd.adminOpen||{}),...(S.adminOpen||{})}; S.custom=[...(sd.custom||[]).filter(c=>!(S.custom||[]).some(x=>x.id===c.id)),...(S.custom||[])]; if(!S.adminHash&&sd.adminHash) S.adminHash=sd.adminHash; migrate(); syncCustom(); badge(); dbReady=true; save(); renderTop(); refreshMarks(); }
   else if(!(snap.metadata&&snap.metadata.fromCache)){ dbReady=true; save(); }
  }catch(e){}
 })();
@@ -865,7 +968,7 @@ renderTop();
 const learnedIn = w => idsOf(x=>x.w===w&&S.learned[x.id]).length;
 function migrate(){ S.passed=S.passed||{}; if(S.unlockedOffice&&!S.passed.house) S.passed.house=10; S.srs=S.srs||{}; S.dlg=S.dlg||{}; const t=today(); for(const k of Object.keys({...S.seen,...S.learned})) if(!S.srs[k]) S.srs[k]={b:S.learned[k]?1:0,d:t}; }
 migrate();
-const isOpen = w => { const i=ORDER.indexOf(w); return i<=0 || !!S.passed[ORDER[i-1]]; };
+const isOpen = w => { const i=ORDER.indexOf(w); if(i<=0) return true; const ov=(S.adminOpen||{})[w]; if(ov!==undefined) return ov; return !!S.passed[ORDER[i-1]]; };
 const canQuiz = w => isOpen(w) && learnedIn(w)>=QUIZ_MIN;
 
 /* ---------- speech: Claude narrator first, device male voice as backup ---------- */
@@ -891,6 +994,7 @@ function clipWorld(clip){ const b=clip.replace(/_ex$/,''); if(W[b]) return W[b].
 function loadPack(w){ if(packs[w]) return packs[w]; packs[w]=fetch(AUDIO_BASE+'pack_'+w+'.json').then(r=>r.json()).then(j=>{ for(const k in j){ const bin=atob(j[k]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); blobs[k]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})); } }).catch(()=>{ packs[w]=null; }); return packs[w]; }
 const clipURL=clip=>PACKED?blobs[clip]:AUDIO_BASE+clip+'.mp3';
 function playClip(clip,slow,btn){
+ if(!clip) return false; { const bs=clip.replace(/_ex$/,''); if(W[bs]&&W[bs].custom) return false; }
  if(PACKED&&!blobs[clip]){ const p=loadPack(clipWorld(clip)); if(p) p.then(()=>{ if(blobs[clip]) playClip(clip,slow,btn); }); return true; }
  try{ if(curAudio){ curAudio.pause(); curAudio=null; } try{ speechSynthesis.cancel(); }catch(e){}
   const a=new Audio(clipURL(clip)); a.playbackRate=slow?0.75:1; a.preservesPitch=true; curAudio=a; setPlaying(btn);
@@ -1460,12 +1564,100 @@ item('f_rent',-3.95,-1,Math.PI/2,g=>{ B(g,.55,.7,.02,white,0,1.6,0); B(g,.55,.12
 item('f_inventory',-.6,-1.75,-.2,g=>{ B(g,.24,.02,.33,0x5a3d29,0,.785,0); paper(g,0,.8,0,.21,.29); for(let i=0;i<6;i++){ B(g,.02,.004,.02,0x2bb673,-.07,.805,-.1+i*.04); B(g,.12,.003,.008,0x9aa3a8,.03,.805,-.1+i*.04); } });
 item('f_viewing',3,1.8,-.5,g=>{ const a=B(g,.6,.8,.03,0xffd166,0,.42,.12); a.rotation.x=-.25; const b=B(g,.6,.8,.03,0xffd166,0,.42,-.12); b.rotation.x=.25; B(g,.45,.08,.01,dark,0,.6,.15).rotation.x=-.25; B(g,.35,.06,.01,0xd62828,0,.45,.18).rotation.x=-.25; });
 
+/* ===== WORLD 11: THE CAR ===== */
+startWorld('car');
+{ const gnd=new THREE.Mesh(new THREE.BoxGeometry(17,0.05,13),M(0x3d4247,{r:.9})); gnd.position.y=-0.02; gnd.receiveShadow=true; WG.car.add(gnd);
+  for(let i=0;i<4;i++){ const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.06,4.2),M(0xf2f2f2)); l.position.set(-6+i*4,0,3.6); WG.car.add(l); }
+  const pad=new THREE.Mesh(new THREE.BoxGeometry(8,.12,3.2),M(0x9aa3a8)); pad.position.set(-1,.06,-4.6); pad.receiveShadow=true; WG.car.add(pad);
+  const can=new THREE.Group(); const roof=new THREE.Mesh(new THREE.BoxGeometry(8.4,.3,3.6),M(0x2f6f9f)); roof.position.y=3.6; can.add(roof);
+  for(const x of [-4,2]){ const p=new THREE.Mesh(new THREE.BoxGeometry(.3,3.6,.3),M(0xf2f2f2)); p.position.set(x,1.8,0); can.add(p); }
+  can.position.set(-1,0,-4.6); can.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); WG.car.add(can); }
+const RED=0xc1121f, CS=1.6;
+const carG=(g,build)=>{ build(g); g.scale.setScalar(CS); };
+/* shell (decoration) */
+deco('cr2',0,0,0,g=>carG(g,g=>{
+ B(g,4.4,.62,1.8,RED,0,.62,0,{r:.35,m:.2});
+ B(g,1.5,.35,1.8,RED,-1.45,1.05,0,{r:.35,m:.2});
+ B(g,.08,.45,1.8,RED,-.72,1.15,0,{r:.35,m:.2});
+ [-.6,.1].forEach(x=>{ [-.45,.45].forEach(z=>{ B(g,.5,.12,.6,0x2b2b2b,x,.96,z); B(g,.12,.6,.6,0x2b2b2b,x-.25,1.25,z); }); });
+ [[1.4,.92],[-1.4,.92],[1.4,-.92],[-1.4,-.92]].forEach(([x,z],i)=>{ if(i===2) return; const t=C(g,.36,.36,.28,0x1b1b1b,x,.36,z,{},20); t.rotation.x=Math.PI/2; const h=C(g,.2,.2,.3,steel,x,.36,z,{m:.7,r:.3},16); h.rotation.x=Math.PI/2; });
+ B(g,.9,.03,.02,steel,.1,.95,-.91,{m:.6});
+}));
+item('k_bonnet',0,0,0,g=>carG(g,g=>{ const piv=new THREE.Group(); piv.position.set(.95,1.0,0); piv.rotation.z=.85; const b=B(piv,1.25,.05,1.75,0xd62839,.62,0,0,{r:.3,m:.2}); g.add(piv); }));
+item('k_engine',0,0,0,g=>carG(g,g=>{ B(g,1,.28,1.3,0x3a3a3a,1.6,.98,0); C(g,.12,.12,.18,0x9aa3a8,1.4,1.17,-.35,{m:.6},12); B(g,.3,.1,.4,0xd62828,1.8,1.17,.3); B(g,.5,.05,.2,steel,1.6,1.15,0,{m:.6}); }));
+item('k_headlights',0,0,0,g=>carG(g,g=>{ [-.6,.6].forEach(z=>{ const h=B(g,.06,.18,.36,0xfff7d6,2.2,.8,z,{r:.1}); h.material.emissive.setHex(0xfff1c1); h.material.emissiveIntensity=.5; }); }));
+item('k_bumper',0,0,0,g=>carG(g,g=>{ B(g,.16,.22,1.86,0x2b2b2b,2.25,.4,0); B(g,.16,.22,1.86,0x2b2b2b,-2.25,.4,0); }));
+item('k_plate',0,0,0,g=>carG(g,g=>{ B(g,.02,.15,.55,white,2.34,.45,0); B(g,.025,.15,.07,0x2f6f9f,2.345,.45,-.24); B(g,.025,.04,.35,dark,2.345,.45,.03); }));
+item('k_windscreen',0,0,0,g=>carG(g,g=>{ const w=B(g,.05,.6,1.7,glass,.55,1.22,0,{t:.45,r:.05}); w.rotation.z=.55; B(g,.05,.05,1.75,0x2b2b2b,.7,1.5,0).rotation.z=.55; }));
+item('k_wipers',0,0,0,g=>carG(g,g=>{ [-.4,.3].forEach(z=>{ const a=B(g,.03,.03,.6,dark,.82,.96,z); a.rotation.y=.4; }); }));
+item('k_wheel',0,0,0,g=>carG(g,g=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,8,24),M(dark)); t.position.set(.25,1.2,.45); t.rotation.y=Math.PI/2; t.rotation.x=.45; g.add(t); C(g,.06,.06,.05,dark,.25,1.2,.45,{},12).rotation.z=Math.PI/2; C(g,.025,.025,.3,dark,.38,1.12,.45,{},6).rotation.z=1.1; }));
+item('k_dash',0,0,0,g=>carG(g,g=>{ B(g,.35,.22,1.7,0x2b2b2b,.55,1.02,0); }));
+item('k_satnav',0,0,0,g=>carG(g,g=>{ const s=B(g,.04,.16,.25,dark,.42,1.22,.02); s.rotation.z=-.3; const sc=B(g,.01,.13,.22,0x7cc4e4,.405,1.225,.02); sc.rotation.z=-.3; sc.material.emissive.setHex(0x2f6f9f); sc.material.emissiveIntensity=.4; }));
+item('k_glove',0,0,0,g=>carG(g,g=>{ B(g,.02,.1,.4,0x444444,.37,1.0,-.45); B(g,.025,.02,.08,steel,.36,1.02,-.45); }));
+item('k_mirror',0,0,0,g=>carG(g,g=>{ B(g,.04,.06,.24,dark,.72,1.44,0); C(g,.01,.01,.1,dark,.76,1.5,0,{},6); }));
+item('k_belt',0,0,0,g=>carG(g,g=>{ const s=B(g,.02,.7,.07,0x24435c,-.18,1.15,.45); s.rotation.x=-.7; }));
+item('k_gear',0,0,0,g=>carG(g,g=>{ B(g,.2,.12,.18,0x2b2b2b,.15,.96,0); C(g,.012,.012,.16,steel,.15,1.08,0,{m:.6},6); Sph(g,.04,dark,.15,1.17,0); }));
+item('k_handbrake',0,0,0,g=>carG(g,g=>{ const h=B(g,.3,.04,.05,0x444444,-.2,1.06,0); h.rotation.z=.3; }));
+item('k_wingmirror',0,0,0,g=>carG(g,g=>{ [-1,1].forEach(s=>{ B(g,.06,.04,.14,RED,.75,1.03,s*.98); B(g,.14,.12,.08,RED,.72,1.1,s*1.06); B(g,.01,.09,.06,0xcfe8ef,.64,1.1,s*1.06,{m:.6}); }); }));
+item('k_handle',0,0,0,g=>carG(g,g=>{ B(g,.16,.03,.03,steel,.0,.82,.915,{m:.7}); B(g,.16,.03,.03,steel,-1.1,.82,.915,{m:.7}); }));
+item('k_tyre',0,0,0,g=>carG(g,g=>{ const t=C(g,.36,.36,.28,0x1b1b1b,1.4,.36,-.92,{},20); t.rotation.x=Math.PI/2; const h=C(g,.2,.2,.3,steel,1.4,.36,-.92,{m:.7,r:.3},16); h.rotation.x=Math.PI/2; for(let i=0;i<5;i++){ const sp=B(g,.04,.3,.31,0xb0b5b9,1.4,.36,-.92); sp.rotation.x=0; sp.rotation.z=i*Math.PI/5; } }));
+item('k_indicator',0,0,0,g=>carG(g,g=>{ [[2.18,.72],[2.18,-.72],[-2.18,.72],[-2.18,-.72]].forEach(([x,z])=>{ const l=B(g,.04,.08,.18,0xff9f1c,x,.86,z); l.material.emissive.setHex(0xff9f1c); l.material.emissiveIntensity=.35; }); }));
+item('k_boot',0,0,0,g=>carG(g,g=>{ B(g,.9,.06,1.75,0xd62839,-1.75,1.24,0,{r:.3,m:.2}); [-.6,.6].forEach(z=>{ const l=B(g,.05,.16,.32,0xd62828,-2.21,.85,z); l.material.emissive.setHex(0xa00000); l.material.emissiveIntensity=.4; }); }));
+item('k_exhaust',0,0,0,g=>carG(g,g=>{ const e=C(g,.05,.05,.3,steel,-2.3,.3,-.5,{m:.7,r:.3},12); e.rotation.z=Math.PI/2; }));
+item('k_lplate',0,0,0,g=>carG(g,g=>{ B(g,.02,.22,.22,white,-2.36,.7,.5); B(g,.025,.15,.04,0xd62828,-2.365,.71,.46); B(g,.025,.04,.1,0xd62828,-2.365,.655,.5); }));
+item('k_fuelcap',0,0,0,g=>carG(g,g=>{ const c=C(g,.08,.08,.02,0x8a0a14,-1.35,.98,-.905,{},16); c.rotation.x=Math.PI/2; }));
+item('k_pump',-1.2,-4.8,0,g=>{ B(g,.9,1.8,.6,0x2bb673,0,.9,0); B(g,.6,.4,.02,dark,0,1.35,.31); B(g,.5,.3,.01,0x7cc4e4,0,1.35,.32); B(g,.12,.3,.12,dark,.5,1,.2); C(g,.02,.02,1,dark,.5,.5,.35,{},6).rotation.x=.3; B(g,.9,.25,.62,white,0,1.92,0); });
+item('k_spare',-3.4,-4.2,0,g=>{ const t=C(g,.58,.58,.42,0x1b1b1b,0,.62,0,{},22); t.rotation.z=Math.PI/2-0.25; const h=C(g,.32,.32,.44,steel,0,.62,0,{m:.6},18); h.rotation.z=Math.PI/2-.25; });
+item('k_jack',-4.4,-3.2,0,g=>{ B(g,.6,.08,.25,0xd62828,0,.04,0); const a=B(g,.06,.4,.06,0xd62828,-.1,.25,0); a.rotation.z=.6; const b=B(g,.06,.4,.06,0xd62828,.1,.25,0); b.rotation.z=-.6; B(g,.3,.06,.2,0xd62828,0,.45,0); C(g,.015,.015,.8,steel,.5,.25,0,{m:.6},6).rotation.z=Math.PI/2.3; });
+item('k_leads',2.0,-4.4,0,g=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(.32,.04,8,24),M(dark)); r.rotation.x=Math.PI/2; r.position.y=.12; g.add(r); B(g,.14,.08,.08,0xd62828,.4,.1,.2); B(g,.14,.08,.08,dark,.45,.1,-.15); const r2=new THREE.Mesh(new THREE.TorusGeometry(.26,.04,8,24),M(0xd62828)); r2.rotation.x=Math.PI/2; r2.position.y=.2; g.add(r2); });
+item('k_oil',.6,-4.6,0,g=>{ B(g,.35,.5,.18,0xffd23f,0,.37,0); C(g,.05,.05,.1,dark,.1,.67,0,{},10); B(g,.25,.15,.01,0x24435c,0,.4,.095); });
+
+/* ===== WORLD 12: THE HUMAN BODY ===== */
+startWorld('body');
+{ const pl=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.4,.3,48),M(0x6d597a)); pl.position.y=-.15; pl.receiveShadow=true; WG.body.add(pl);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(3.25,.05,8,64),M(0xffd166)); ring.rotation.x=Math.PI/2; ring.position.y=.01; WG.body.add(ring); }
+const SK=0xe2b48c, SK2=0xd9a57a;
+const limb=(g,a,b,r,col,o)=>{ const A=new THREE.Vector3(...a), Bv=new THREE.Vector3(...b), d=Bv.clone().sub(A), len=d.length(); const m=add(g,new THREE.CylinderGeometry(r,r*.92,len,16),col,0,0,0,o); m.position.copy(A).add(Bv).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); return m; };
+deco('bd1',0,0,0,g=>{ const h=Sph(g,.55,SK,0,5.6,0); h.scale.set(.92,1.08,.95); });
+deco('bd2',0,0,0,g=>{ limb(g,[1.15,4.45,0],[1.75,4.1,.15],.17,SK); limb(g,[1.75,4.1,.15],[1.75,5.05,.25],.15,SK); });
+deco('bd2',0,0,0,g=>{ limb(g,[-1.4,3.65,0],[-1.45,2.95,.05],.15,SK); });
+deco('bd4',0,0,0,g=>{ B(g,1.36,.5,.64,0x24435c,0,3.08,0); limb(g,[-.36,3.0,0],[-.38,2.55,0],.31,0x24435c); limb(g,[.36,3.0,0],[.38,2.55,0],.31,0x24435c); });
+item('y_hair',0,0,0,g=>{ const h=add(g,new THREE.SphereGeometry(.58,24,16,0,Math.PI*2,0,Math.PI*.48),0x3b2414,0,5.68,-.03); h.scale.set(.95,1.05,1); });
+item('y_forehead',0,0,0,g=>{ const f=Sph(g,.24,SK,0,5.86,.36); f.scale.set(1.2,.45,.5); });
+item('y_eyebrow',0,0,0,g=>{ [-.19,.19].forEach(x=>{ const e=B(g,.17,.035,.05,0x3b2414,x,5.76,.5); e.rotation.z=x>0?-.12:.12; }); });
+item('y_eye',0,0,0,g=>{ [-.19,.19].forEach(x=>{ Sph(g,.075,white,x,5.63,.46); Sph(g,.04,0x5b3a29,x,5.63,.52); Sph(g,.018,dark,x,5.63,.555); }); });
+item('y_ear',0,0,0,g=>{ [-1,1].forEach(s=>{ const e=Sph(g,.12,SK2,s*.52,5.6,0); e.scale.set(.45,1.1,.8); }); });
+item('y_nose',0,0,0,g=>{ const n=C(g,.0,.09,.28,SK2,0,5.5,.52,{},12); n.rotation.x=-.35; Sph(g,.07,SK2,0,5.4,.56); });
+item('y_cheek',0,0,0,g=>{ [-.3,.3].forEach(x=>{ const c=Sph(g,.12,0xe8a08a,x,5.43,.4); c.scale.set(1,.8,.5); }); });
+item('y_mouth',0,0,0,g=>{ const m=B(g,.26,.06,.06,0xb5485a,0,5.25,.49); B(g,.2,.03,.06,0x8c2f3f,0,5.27,.5); });
+item('y_chin',0,0,0,g=>{ const c=Sph(g,.14,SK,0,5.08,.36); c.scale.set(1.2,.8,.8); });
+item('y_neck',0,0,0,g=>{ C(g,.2,.23,.45,SK,0,4.92,0,{},18); });
+item('y_shoulder',0,0,0,g=>{ [-1,1].forEach(s=>Sph(g,.3,SK,s*.88,4.55,0)); });
+item('y_chest',0,0,0,g=>{ const c=B(g,1.5,.85,.66,SK,0,4.3,0,{r:.6}); const p=Sph(g,.36,SK,-.3,4.35,.2); p.scale.set(1,.7,.4); const q=Sph(g,.36,SK,.3,4.35,.2); q.scale.set(1,.7,.4); });
+item('y_stomach',0,0,0,g=>{ B(g,1.25,.6,.58,SK,0,3.6,0); [-.12,.12].forEach(x=>[3.75,3.55].forEach(y=>{ const a=Sph(g,.1,SK2,x,y,.27); a.scale.set(1,.8,.3); })); });
+item('y_hip',0,0,0,g=>{ [-1,1].forEach(s=>Sph(g,.24,0x24435c,s*.6,3.2,0)); });
+item('y_arm',0,0,0,g=>{ limb(g,[-.95,4.45,0],[-1.35,3.7,0],.17,SK); });
+item('y_elbow',0,0,0,g=>{ Sph(g,.16,SK2,-1.38,3.68,0); });
+item('y_wrist',0,0,0,g=>{ const w=C(g,.12,.12,.12,SK2,-1.46,2.92,.05,{},14); const band=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,6,18),M(0x2b2b2b)); band.rotation.x=Math.PI/2; band.position.set(-1.46,2.95,.05); g.add(band); B(g,.12,.03,.1,dark,-1.46,2.95,.16); });
+item('y_hand',0,0,0,g=>{ const h=Sph(g,.17,SK,-1.48,2.7,.07); h.scale.set(.75,1.2,.55); });
+item('y_palm',0,0,0,g=>{ const p=B(g,.4,.42,.12,SK,1.75,5.3,.28,{r:.7}); });
+item('y_thumb',0,0,0,g=>{ limb(g,[1.55,5.2,.32],[1.4,5.45,.38],.055,SK2); });
+item('y_finger',0,0,0,g=>{ [-.13,-.04,.05,.14].forEach((x,i)=>limb(g,[1.75+x,5.5,.28],[1.75+x*1.15,5.74+(i===1||i===2?.06:0),.28],.045,SK2)); });
+item('y_nail',0,0,0,g=>{ [-.13,-.04,.05,.14].forEach((x,i)=>{ const n=B(g,.06,.05,.02,0xf4c7c3,1.75+x*1.15,5.73+(i===1||i===2?.06:0),.33); }); });
+item('y_thigh',0,0,0,g=>{ limb(g,[-.38,2.55,0],[-.4,1.75,0],.27,SK); limb(g,[.38,2.55,0],[.4,1.75,0],.27,SK); });
+item('y_knee',0,0,0,g=>{ [-.4,.4].forEach(x=>Sph(g,.22,SK2,x,1.65,.05)); });
+item('y_leg',0,0,0,g=>{ limb(g,[-.4,1.55,0],[-.38,.5,0],.19,SK); limb(g,[.4,1.55,0],[.38,.5,0],.19,SK); });
+item('y_ankle',0,0,0,g=>{ [-.38,.38].forEach(x=>Sph(g,.13,SK2,x,.42,0)); });
+item('y_foot',0,0,0,g=>{ [-.38,.38].forEach(x=>{ const f=B(g,.34,.2,.75,SK,x,.12,.2,{r:.7}); }); });
+item('y_toe',0,0,0,g=>{ [-.38,.38].forEach(x=>{ for(let i=0;i<5;i++) Sph(g,.045-(i*.004),SK2,x-.12+i*.06,.1,.6); }); });
+item('y_heel',0,0,0,g=>{ [-.38,.38].forEach(x=>Sph(g,.14,SK2,x,.13,-.15)); });
+
 for(const id in groups) addMark(id);
 $('#loading').remove();
 
 /* ---------- worlds, rooms, camera ---------- */
 let world = (WORLDS[S.world]&&isOpen(S.world))?S.world:'house', room=WORLDS[world].rooms[0], anim=null;
-function viewOf(k){ if(k==='ALL') return {t:[0,0,0],o:[11,15,17]}; const [cx,cz]=ROOMS[k].c; return cz>0?{t:[cx,0,cz-.4],o:[2.5,7,7.5]}:{t:[cx,0,cz-.2],o:[2.5,8,7]}; }
+function viewOf(k){ if(k==='ALL') return WORLDS[world].all||{t:[0,0,0],o:[11,15,17]}; if(ROOMS[k].v) return ROOMS[k].v; const [cx,cz]=ROOMS[k].c; return cz>0?{t:[cx,0,cz-.4],o:[2.5,7,7.5]}:{t:[cx,0,cz-.2],o:[2.5,8,7]}; }
 function fly(k,instant){
  room=k; const v=viewOf(k), asp=camera.aspect, f=asp<1?Math.min(1.9,0.8/asp+.15):1;
  const t=new THREE.Vector3(...v.t), p=t.clone().add(new THREE.Vector3(...v.o).multiplyScalar(f));
@@ -1514,6 +1706,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 function glow(id,on,color=0xff7a59){ (groups[id]||[]).forEach(g=>g.traverse(o=>{ if(o.isMesh){ o.material.emissive.setHex(on?color:0); o.material.emissiveIntensity=on?.45:0; } })); }
 function pick(id){
  if(game){ answer(id); return; }
+ if(W[id].custom){ openCard(id); return; }
  if(selId) glow(selId,false); selId=id; glow(id,true); openCard(id);
  if(room!=='ALL'&&W[id].room!==room) fly(W[id].room); else refreshMarks();
  const b=document.querySelector(`#strip [data-word="${id}"]`); if(b) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
@@ -1525,8 +1718,8 @@ function openCard(id){
  const w=W[id]; cardId=id; closePanel();
  $('#cWord').textContent=w.en; $('#cUs').textContent=w.us?('Também se diz: '+w.us):'';
  $('#cNote').innerHTML=w.note?`<div class="note">${esc(w.note)}</div>`:'';
- $('#cPt').textContent=w.pt; $('#cEs').textContent=w.es; $('#cFr').textContent=w.fr; $('#cRoom').textContent=ROOMS[w.room].en;
- $('#cEx').innerHTML=exHTML(w.exEn,w.exPt,id+'_ex'); $('#cRp1').innerHTML=rpRow(id,'Repita a palavra'); $('#cRp2').innerHTML=rpRow(id+'_ex','Repita a frase'); $('#cAi').innerHTML='';
+ $('#cPt').textContent=w.pt; $('#cEs').textContent=w.es; $('#cFr').textContent=w.fr; $('#cRoom').textContent=w.room?ROOMS[w.room].en:'Extra';
+ $('#cEx').innerHTML=w.exEn?exHTML(w.exEn,w.exPt,w.custom?'':id+'_ex'):''; $('#cRp1').innerHTML=w.custom?'':rpRow(id,'Repita a palavra'); $('#cRp2').innerHTML=w.custom?'':rpRow(id+'_ex','Repita a frase'); $('#cAi').innerHTML='';
  setLearnBtn(); refreshAi(); setTab('house');
  $('#card').classList.add('open');
  if(!S.seen[id]){ S.seen[id]=1; srsAdd(id); addXP(2,'palavra nova'); badge(); }
@@ -1578,6 +1771,7 @@ $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]');
  if(t==='game'){ if(PACKED) ORDER.filter(isOpen).forEach(loadPack); openPanel(trainHTML()); }
  if(t==='translate'){ openPanel(translateHTML()); bindTranslate(); }
  if(t==='progress'){ openPanel(progressHTML()); bindProgress(); }
+ if(t!=='progress'&&t!=='house') {}
  if(t==='words'){ openPanel(wordsHTML()); renderWords(); }
 });
 function openPanel(html){ $('#panelBody').innerHTML=html; $('#panel').classList.add('open'); refreshAi(); }
@@ -1593,9 +1787,11 @@ const LOGO={
  gp:'<rect x="3" y="3" width="20" height="20" rx="5" fill="#ffd166"/><path d="M13 7v12M7 13h12" stroke="#ff7a59" stroke-width="4" stroke-linecap="round"/>',
  bank:'<path d="M3 9 13 3l10 6z" fill="#ffd166"/><path d="M5.5 11v8M10.5 11v8M15.5 11v8M20.5 11v8" stroke="#ffd166" stroke-width="2.4"/><path d="M3 21h20" stroke="#ff7a59" stroke-width="2.6"/>',
  interview:'<rect x="3" y="8" width="20" height="13" rx="2.5" fill="#ffd166"/><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h5A1.5 1.5 0 0 1 17 5.5V8" fill="none" stroke="#ffd166" stroke-width="2.2"/><path d="M3 13h20" stroke="#ff7a59" stroke-width="2.2"/>',
- flat:'<circle cx="9" cy="13" r="5" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M13.5 13H23M20 13v4M23 13v3" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="13" r="1.6" fill="#ff7a59"/>'
+ flat:'<circle cx="9" cy="13" r="5" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M13.5 13H23M20 13v4M23 13v3" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="13" r="1.6" fill="#ff7a59"/>',
+ car:'<path d="M3 15l2.5-5.5A2 2 0 0 1 7.3 8.3h11.4a2 2 0 0 1 1.8 1.2L23 15v4H3z" fill="#ffd166"/><circle cx="7.5" cy="19.5" r="2.3" fill="#ff7a59"/><circle cx="18.5" cy="19.5" r="2.3" fill="#ff7a59"/><path d="M7 10.5h12l1.3 3.5H5.6z" fill="#8a0a14"/>',
+ body:'<circle cx="13" cy="5" r="3" fill="#ffd166"/><path d="M13 9v8M6 11.5l7-2 7 2M13 17l-4 6M13 17l4 6" stroke="#ffd166" stroke-width="2.8" stroke-linecap="round" fill="none"/>'
 };
-const ICONBG={house:'#16302b',office:'#24435c',cafe:'#6d4c33',market:'#2d6a4f',street:'#5a4766',pub:'#3e2a1f',gp:'#2f6f9f',bank:'#1f3a50',interview:'#6d597a',flat:'#8b5a2b'};
+const ICONBG={house:'#16302b',office:'#24435c',cafe:'#6d4c33',market:'#2d6a4f',street:'#5a4766',pub:'#3e2a1f',gp:'#2f6f9f',bank:'#1f3a50',interview:'#6d597a',flat:'#8b5a2b',car:'#8a0a14',body:'#6d597a'};
 const bigIcon=w=>`<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="${ICONBG[w]}"/><g transform="translate(9 9) scale(1.46)">${LOGO[w]}</g></svg>`;
 const LOCK='<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#5d6762"/><rect x="17" y="25" width="22" height="17" rx="4" fill="#f3efe6"/><path d="M21 25v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#f3efe6" stroke-width="4"/></svg>';
 function mapHTML(){
@@ -1686,7 +1882,7 @@ function wordsHTML(){
 }
 function renderWords(){
  const q=wf.q.trim().toLowerCase();
- const ids=V.map(r=>r[0]).filter(i=>(!wf.only||S.learned[i])&&(wf.w==='all'||W[i].w===wf.w)&&(!q||W[i].en.toLowerCase().includes(q)||W[i].pt.toLowerCase().includes(q)));
+ const ids=allIds().filter(i=>W[i]&&(!wf.only||S.learned[i])&&(wf.w==='all'||W[i].w===wf.w)&&(!q||W[i].en.toLowerCase().includes(q)||W[i].pt.toLowerCase().includes(q)));
  if(wf.only) ids.sort((a,b)=>S.learned[b]-S.learned[a]);
  $('#wCount').textContent= wf.only ? (ids.length? ids.length+' palavra'+(ids.length>1?'s':'')+' aprendida'+(ids.length>1?'s':'') : '') : ids.length+' palavras';
  $('#wList').innerHTML= ids.length ? ids.map(i=>{ const lock=!isOpen(W[i].w);
@@ -1708,7 +1904,7 @@ function srsAdd(id,box=0,due=dayShift(1)){ S.srs=S.srs||{}; if(!S.srs[id]) S.srs
 const dueIds=()=>Object.keys(S.srs||{}).filter(i=>W[i]&&isOpen(W[i].w)&&S.srs[i].d<=today());
 function badge(){ const n=dueIds().length, el=document.getElementById('tBadge'); if(el){ el.textContent=n>99?'99+':n; el.style.display=n?'':'none'; } }
 let rv=null;
-function pickType(id){ const b=(S.srs[id]||{b:0}).b, t=b<2?['img','audio','img']:b<4?['audio','pt','img']:['pt','audio','pt']; return t[Math.floor(Math.random()*t.length)]; }
+function pickType(id){ if(W[id].custom) return 'pt'; const b=(S.srs[id]||{b:0}).b, t=b<2?['img','audio','img']:b<4?['audio','pt','img']:['pt','audio','pt']; return t[Math.floor(Math.random()*t.length)]; }
 function optsFor(id){ const same=idsOf(x=>x.w===W[id].w&&x.id!==id&&x.en!==W[id].en); return shuffle([id,...shuffle(same).slice(0,3)]); }
 function startReview(){
  const ids=shuffle(dueIds()).slice(0,15);
@@ -1728,9 +1924,10 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-rva]'); if(!a||!rv||rv.answered) return; rv.answered=true;
  const {id}=rv.q[rv.i], ok=a.dataset.rva===id, s=S.srs[id]||(S.srs[id]={b:0,d:today()});
  document.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; if(b.dataset.rva===id) b.classList.add('right'); });
+ if(!W[id].custom&&false) {}
  if(ok){ if(!rv.again[id]){ s.b=Math.min(s.b+1,INT.length-1); s.d=dayShift(INT[s.b]); rv.ok++; } }
  else { a.classList.add('wrong'); s.b=0; s.d=dayShift(1); if(!rv.again[id]){ rv.again[id]=1; rv.q.push({id,t:'img'}); } }
- playClip(id,false,null);
+ speak(W[id].en,false,null,id);
  $('#rvfb').innerHTML=`<div class="tip" style="margin-top:12px"><b>${ok?'Correct!':'Not quite.'}</b> ${esc(W[id].en)} = ${esc(W[id].pt)}${ok&&!rv.again[id]?` · volta em ${INT[s.b]} dia${INT[s.b]>1?'s':''}`:''}</div><div class="row"><button class="btn pri" id="rvNext">${rv.i+1<rv.q.length?'Próxima':'Terminar'}</button></div>`;
  $('#rvNext').onclick=()=>{ rv.i++; if(rv.i<rv.q.length) renderRv(); else endReview(); };
 });
@@ -1742,7 +1939,7 @@ function endReview(){ const {ok,tot}=rv; rv=null; if(ok) addXP(ok*2,'revisão');
 let dt=null;
 const toks=s=>s.replace(/[’]/g,"'").split(/\s+/).map(t=>t.replace(/^[^\w']+|[^\w']+$/g,'')).filter(Boolean);
 function startDictation(){
- let pool=V.map(r=>r[0]).filter(i=>isOpen(W[i].w)&&(S.seen[i]||S.learned[i]));
+ let pool=allIds().filter(i=>W[i]&&W[i].exEn&&isOpen(W[i].w)&&(S.seen[i]||S.learned[i]));
  if(pool.length<5) pool=idsOf(x=>x.w===world);
  dt={list:shuffle(pool).slice(0,5),i:0,ok:0}; renderDt();
 }
@@ -1753,9 +1950,9 @@ function renderDt(){
  <div class="row" style="margin-top:6px"><button class="btn pri" data-say="${esc(W[id].exEn)}" data-clip="${id}_ex">${SPK} Ouvir</button><button class="btn" id="dtSlow">Devagar</button></div>
  <div class="dtans" id="dtAns"></div><div class="dtchips" id="dtChips"></div><div id="dtfb"></div>
  <div class="row"><button class="btn" id="dtClear">Limpar</button><button class="btn pri" id="dtCheck">Verificar</button></div></div>`;
- $('#dtSlow').onclick=()=>playClip(id+'_ex',true,$('#dtSlow'));
+ $('#dtSlow').onclick=()=>speak(W[id].exEn,true,$('#dtSlow'),id+'_ex');
  $('#dtClear').onclick=()=>{ if(dt.done) return; dt.ans=[]; drawDt(); };
- $('#dtCheck').onclick=checkDt; drawDt(); playClip(id+'_ex',false,null);
+ $('#dtCheck').onclick=checkDt; drawDt(); speak(W[id].exEn,false,null,id+'_ex');
 }
 function drawDt(){
  $('#dtAns').innerHTML=dt.ans.length?dt.ans.map((c,j)=>`<button class="chip on" data-dta="${j}">${esc(c.t)}</button>`).join(''):'<span class="muted">Toque nas palavras abaixo na ordem certa</span>';
@@ -1894,6 +2091,106 @@ function setupAnims(){
  const pe=groups['c_pendant']&&groups['c_pendant'][0]; if(pe){ const z0=pe.rotation.z; addAnim('cafe',t=>{ pe.rotation.z=z0+Math.sin(t*1.2)*.015; }); }
 }
 
+
+/* ---------- custom words (admin) ---------- */
+function syncCustom(){
+ for(const k of Object.keys(W)) if(W[k].custom&&!(S.custom||[]).some(c=>c.id===k)) delete W[k];
+ for(const c of (S.custom||[])) W[c.id]={id:c.id,room:null,w:c.w,en:c.en,us:'',pt:c.pt,es:c.es||'',fr:c.fr||'',exEn:c.exEn||'',exPt:c.exPt||'',note:'Palavra extra adicionada por você.',custom:true};
+}
+const allIds=()=>V.map(r=>r[0]).concat((S.custom||[]).map(c=>c.id));
+
+/* ---------- modal confirm / prompt ---------- */
+function modal(html){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="mbox">${html}</div>`; document.body.appendChild(m);
+ const done=v=>{ m.remove(); res(v); };
+ m.addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(b){ const inp=m.querySelector('input'); done(b.dataset.m==='ok'?(inp?inp.value:true):null); } else if(e.target===m) done(null); });
+ m.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const inp=m.querySelector('input'); done(inp?inp.value:true); } if(e.key==='Escape') done(null); });
+ const f=m.querySelector('input'); if(f) setTimeout(()=>f.focus(),50); }); }
+const askConfirm=(t,ok='Confirmar')=>modal(`<p style="margin:0 0 14px;font-weight:700">${esc(t)}</p><div class="row"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="ok">${esc(ok)}</button></div>`);
+const askPin=(t)=>modal(`<p style="margin:0 0 10px;font-weight:800">${esc(t)}</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center" aria-label="PIN"><div class="row"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="ok">Entrar</button></div>`);
+
+/* ---------- admin access ---------- */
+let adminOn=false;
+async function pinHash(p){ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('english-house:'+p)); return b64u(d); }
+async function openAdmin(){
+ $('#panel').scrollTop=0;
+ if(adminOn){ openPanel(adminHTML()); bindAdmin(); $('#panel').scrollTop=0; return; }
+ if(!S.adminHash){
+  const a=await askPin('Crie um PIN de administrador (4 a 8 números)'); if(a==null) return;
+  if(!/^\d{4,8}$/.test(a)){ toast('Use de 4 a 8 números'); return; }
+  const b=await askPin('Digite o PIN de novo para confirmar'); if(b!==a){ toast('Os PINs não batem'); return; }
+  S.adminHash=await pinHash(a); save(); adminOn=true; toast('PIN criado'); openPanel(adminHTML()); bindAdmin(); $('#panel').scrollTop=0; return;
+ }
+ const p=await askPin('PIN do administrador'); if(p==null) return;
+ if(await pinHash(p)===S.adminHash){ adminOn=true; openPanel(adminHTML()); bindAdmin(); $('#panel').scrollTop=0; } else toast('PIN incorreto');
+}
+document.addEventListener('click',e=>{ if(e.target.closest('#adminBtn')) openAdmin(); });
+
+/* ---------- admin panel ---------- */
+let adTab='phases';
+function adminHTML(){
+ const tabs=[['phases','Fases'],['progress','Progresso'],['words','Palavras'],['data','Backup e dados']];
+ let body='';
+ if(adTab==='phases') body=`<p class="muted">Libere ou bloqueie fases sem fazer a prova, ou zere o progresso de uma fase.</p>${ORDER.map((w,i)=>{ const ids=idsOf(x=>x.w===w), got=ids.filter(id=>S.learned[id]).length, ov=(S.adminOpen||{})[w], open=isOpen(w);
+  return `<div class="adrow"><div><b>${i+1}. ${esc(WORLDS[w].title)}</b><small>${open?'Liberada':'Bloqueada'}${ov===true?' (pelo admin)':ov===false?' (bloqueada pelo admin)':''} · ${got}/${ids.length} aprendidas${S.passed[w]?' · prova '+S.passed[w]+'/'+QUIZ_N:''}</small></div>
+  <div class="adbtns">${i===0?'':`<button class="mini ${open?'':'pri'}" data-ad-open="${w}" data-v="${open?0:1}">${open?'Bloquear':'Liberar'}</button>`}<button class="mini" data-ad-learn="${w}">Marcar todas</button><button class="mini" data-ad-reset="${w}">Zerar</button></div></div>`; }).join('')}
+  <div class="row"><button class="btn" data-ad-allopen="1">Liberar todas as fases</button><button class="btn" data-ad-allopen="0">Voltar ao normal (provas)</button></div>`;
+ if(adTab==='progress') body=`<p class="muted">Ajuste seus números. As mudanças são salvas na hora.</p>
+  <div class="adf"><label>XP total<input type="number" min="0" id="adXP" value="${S.xp}"></label><label>Dias seguidos<input type="number" min="0" id="adStreak" value="${curStreak()}"></label></div>
+  <div class="row"><button class="btn pri" id="adSaveNums">Salvar números</button></div>
+  <h3 class="adh">Revisão</h3><div class="row"><button class="btn" id="adDueAll">Colocar tudo para revisar hoje</button><button class="btn" id="adSrsReset">Zerar intervalos da revisão</button></div>
+  <h3 class="adh">Zona de perigo</h3><div class="row"><button class="btn danger" id="adWipe">Apagar todo o progresso</button></div>`;
+ if(adTab==='words'){ const cs=S.custom||[];
+  body=`<p class="muted">Adicione palavras e frases suas. Elas entram na lista Minhas palavras, na Revisão do dia e no Ditado (com a voz do celular).</p>
+  <div class="adf"><label>Inglês<input id="awEn" placeholder="ex.: kettle"></label><label>Português<input id="awPt" placeholder="ex.: chaleira"></label>
+  <label class="wide">Frase em inglês (opcional)<input id="awExEn" placeholder="ex.: I’ll put the kettle on."></label><label class="wide">Tradução da frase<input id="awExPt" placeholder="ex.: Vou ligar a chaleira."></label>
+  <label class="wide">Fase<select id="awW">${ORDER.map(w=>`<option value="${w}" ${w===world?'selected':''}>${esc(WORLDS[w].title)}</option>`).join('')}</select></label></div>
+  <div class="row"><button class="btn pri" id="awAdd">Adicionar palavra</button>${cap.sample?'<button class="btn" id="awAi">Completar com IA</button>':''}</div>
+  <h3 class="adh">Suas palavras (${cs.length})</h3><div class="wlist">${cs.length?cs.map(c=>`<div class="wrow"><button class="say sm" data-say="${esc(c.en)}" aria-label="Ouvir">${SPK}</button><button class="wtxt" data-word="${c.id}"><b>${esc(c.en)}</b><span>${esc(c.pt)} · ${esc(WORLDS[c.w].title)}</span></button><button class="mini" data-ad-del="${c.id}">Apagar</button></div>`).join(''):'<div class="tip">Nenhuma ainda.</div>'}</div>`; }
+ if(adTab==='data'){ const last30=[...Array(30)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-29+i); const k=today(d); return {k,v:S.days[k]||0,d}; }), mx=Math.max(10,...last30.map(x=>x.v)), active=last30.filter(x=>x.v).length, tot=last30.reduce((a,x)=>a+x.v,0);
+  const srs=Object.values(S.srs||{}), boxes=[0,1,2,3,4,5].map(b=>srs.filter(s=>s.b===b).length);
+  body=`<div class="stats"><div><b>${active}</b><small>dias ativos (30d)</small></div><div><b>${tot}</b><small>XP em 30 dias</small></div><div><b>${Object.keys(S.dlg||{}).length}</b><small>diálogos feitos</small></div></div>
+  <h3 class="adh">XP por dia (últimos 30 dias)</h3><div class="xpchart">${last30.map(x=>`<i title="${x.k}: ${x.v} XP" style="height:${Math.max(2,x.v/mx*100)}%" class="${x.v>=GOAL?'ok':''}"></i>`).join('')}</div><p class="muted" style="margin:4px 0 0">Barras verdes: dias com a meta de ${GOAL} XP batida.</p>
+  <h3 class="adh">Memória das palavras</h3>${['Nova','1 dia','2 dias','4 dias','1 semana','15+ dias'].map((l,b)=>`<div class="rbar"><div><span>${l}</span><span>${boxes[b]}</span></div><span><i style="width:${srs.length?boxes[b]/srs.length*100:0}%"></i></span></div>`).join('')}
+  <h3 class="adh">Backup</h3><p class="muted" style="margin:0">Salve seu progresso num arquivo e restaure quando quiser (por exemplo, para passar do app do Claude para o app instalado).</p>
+  <div class="row"><button class="btn pri" id="adExport">Exportar backup</button><label class="btn" style="cursor:pointer">Importar backup<input type="file" id="adImport" accept=".json,application/json" hidden></label></div>
+  <h3 class="adh">Segurança</h3><div class="row"><button class="btn" id="adPin">Trocar PIN</button><button class="btn" id="adLock">Sair do admin</button></div>`; }
+ return `<div class="pg"><h2>Administrador</h2><div class="chips">${tabs.map(([k,l])=>`<button data-adtab="${k}" aria-pressed="${adTab===k}">${l}</button>`).join('')}</div>${body}</div>`;
+}
+function reAdmin(){ const p=$('#panel'), st=p.scrollTop; openPanel(adminHTML()); bindAdmin(); p.scrollTop=st; refreshMarks(); renderTop(); }
+function bindAdmin(){
+ const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+ on('adSaveNums',()=>{ const x=Math.max(0,parseInt($('#adXP').value)||0), st=Math.max(0,parseInt($('#adStreak').value)||0); S.xp=x; S.streak=st; S.lastDay=st?today():''; save(); toast('Números salvos'); reAdmin(); });
+ on('adDueAll',()=>{ for(const k in S.srs) S.srs[k].d=today(); save(); badge(); toast('Tudo na revisão de hoje'); });
+ on('adSrsReset',async()=>{ if(!await askConfirm('Zerar os intervalos da revisão de todas as palavras?')) return; for(const k in S.srs) S.srs[k]={b:0,d:today()}; save(); badge(); toast('Intervalos zerados'); });
+ on('adWipe',async()=>{ if(!await askConfirm('Apagar TODO o progresso (XP, palavras, fases, revisão)? Isso não pode ser desfeito. Faça um backup antes se quiser.','Apagar tudo')) return;
+  const keep={adminHash:S.adminHash,custom:S.custom,remind:S.remind,voice:S.voice}; S=Object.assign({learned:{},seen:{},xp:0,streak:0,lastDay:'',days:{},world:'house',passed:{},srs:{},dlg:{},adminOpen:{}},keep); save(); setWorld('house'); badge(); toast('Progresso apagado'); reAdmin(); });
+ on('awAdd',()=>{ const en=$('#awEn').value.trim(), pt=$('#awPt').value.trim(); if(!en||!pt){ toast('Preencha inglês e português'); return; }
+  S.custom=S.custom||[]; const id='u_'+Date.now().toString(36);
+  S.custom.push({id,w:$('#awW').value,en,pt,exEn:$('#awExEn').value.trim(),exPt:$('#awExPt').value.trim()}); syncCustom(); srsAdd(id,0,today()); S.seen[id]=1; save(); badge(); toast('Palavra adicionada'); reAdmin(); });
+ on('awAi',async()=>{ const en=$('#awEn').value.trim()||$('#awPt').value.trim(); if(!en){ toast('Escreva a palavra primeiro'); return; } const b=$('#awAi'); b.disabled=true; b.textContent='Pensando…';
+  try{ const r=await cap.sample.json(`Palavra ou expressão: "${en}". Se estiver em português, traduza para inglês (prefira o inglês da Irlanda/UK). Responda SOMENTE JSON: {"en":"palavra em inglês","pt":"tradução em português do Brasil","exEn":"frase curta e natural do dia a dia em inglês usando a palavra","exPt":"tradução natural da frase"}`,{modelTier:'quick'});
+   if(r){ $('#awEn').value=r.en||en; $('#awPt').value=r.pt||''; $('#awExEn').value=r.exEn||''; $('#awExPt').value=r.exPt||''; } }catch(e){ toast('A IA não respondeu agora'); }
+  b.disabled=false; b.textContent='Completar com IA'; });
+ on('adExport',async()=>{ const data=JSON.stringify({app:'english-house',v:1,at:new Date().toISOString(),state:S},null,1), name='english-house-backup-'+today()+'.json';
+  if(cap.downloads){ try{ await cap.downloads.save({filename:name,data}); toast('Backup salvo'); }catch(e){ if(!(e&&e.code==='declined')) toast('Não deu para salvar'); } return; }
+  try{ const u=URL.createObjectURL(new Blob([data],{type:'application/json'})); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('Backup salvo'); }catch(e){ toast('Não deu para salvar'); } });
+ const imp=document.getElementById('adImport'); if(imp) imp.onchange=async()=>{ const f=imp.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()); if(!j||j.app!=='english-house'||!j.state) throw 0;
+   if(!await askConfirm('Substituir o progresso atual pelo backup de '+(j.at||'').slice(0,10)+'?','Restaurar')) return;
+   const pin=S.adminHash; S=Object.assign({learned:{},seen:{},days:{},passed:{},srs:{},dlg:{}},j.state); if(!S.adminHash) S.adminHash=pin; migrate(); syncCustom(); save(); setWorld(WORLDS[S.world]&&isOpen(S.world)?S.world:'house'); badge(); toast('Backup restaurado'); reAdmin(); }catch(e){ toast('Arquivo de backup inválido'); } };
+ on('adPin',async()=>{ const a=await askPin('Novo PIN (4 a 8 números)'); if(a==null) return; if(!/^\d{4,8}$/.test(a)){ toast('Use de 4 a 8 números'); return; } const b=await askPin('Confirme o novo PIN'); if(a!==b){ toast('Os PINs não batem'); return; } S.adminHash=await pinHash(a); save(); toast('PIN trocado'); });
+ on('adLock',()=>{ adminOn=false; closePanel(); setTab('house'); toast('Saiu do admin'); });
+}
+document.addEventListener('click',async e=>{
+ if(!adminOn) return;
+ const t=e.target.closest('[data-adtab]'); if(t){ adTab=t.dataset.adtab; reAdmin(); return; }
+ const o=e.target.closest('[data-ad-open]'); if(o){ S.adminOpen=S.adminOpen||{}; S.adminOpen[o.dataset.adOpen]=o.dataset.v==='1'; if(!isOpen(world)) setWorld('house'); save(); reAdmin(); return; }
+ const a=e.target.closest('[data-ad-allopen]'); if(a){ S.adminOpen={}; if(a.dataset.adAllopen==='1') ORDER.forEach(w=>S.adminOpen[w]=true); if(!isOpen(world)) setWorld('house'); save(); toast(a.dataset.adAllopen==='1'?'Todas as fases liberadas':'Fases voltaram a depender das provas'); reAdmin(); return; }
+ const l=e.target.closest('[data-ad-learn]'); if(l){ const w=l.dataset.adLearn; idsOf(x=>x.w===w).forEach(id=>{ if(!S.learned[id]){ S.learned[id]=Date.now(); S.seen[id]=1; srsAdd(id,1); } }); save(); badge(); toast('Todas marcadas em '+WORLDS[w].title); reAdmin(); return; }
+ const r=e.target.closest('[data-ad-reset]'); if(r){ const w=r.dataset.adReset; if(!await askConfirm('Zerar o progresso de '+WORLDS[w].title+'? Palavras aprendidas, vistas, revisão e prova desta fase serão apagadas.','Zerar')) return;
+  idsOf(x=>x.w===w).forEach(id=>{ delete S.learned[id]; delete S.seen[id]; if(S.srs) delete S.srs[id]; }); delete S.passed[w]; DIALOGS.filter(d=>d.w===w).forEach(d=>{ if(S.dlg) delete S.dlg[d.id]; }); save(); badge(); toast('Fase zerada'); reAdmin(); return; }
+ const d=e.target.closest('[data-ad-del]'); if(d){ if(!await askConfirm('Apagar esta palavra?','Apagar')) return; const id=d.dataset.adDel; S.custom=(S.custom||[]).filter(c=>c.id!==id); delete S.learned[id]; delete S.seen[id]; if(S.srs) delete S.srs[id]; syncCustom(); save(); badge(); reAdmin(); }
+});
+
 /* ---------- game ---------- */
 let game=null;
 function gameIntro(){
@@ -1970,6 +2267,7 @@ function progressHTML(){
  <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
  <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
  <p class="muted" id="rmMsg"></p>
+ <div class="row" style="margin-top:22px"><button class="btn" id="adminBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Área do administrador</button></div>
  ${lw.length?`<h3 style="font-size:16px;margin-top:14px">Palavras que você já sabe</h3><div class="words">${lw.map(id=>`<button data-word="${id}">${esc(W[id].en)}</button>`).join('')}</div>`:''}
  </div>`;
 }
@@ -1991,7 +2289,7 @@ function bindProgress(){
 /* ---------- loop ---------- */
 function resize(){ document.documentElement.style.setProperty('--tabh',$('#tabs').offsetHeight+'px'); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
-setupAnims(); badge();
+syncCustom(); setupAnims(); badge();
 setWorld(world); fly(room,true);
 const ease=t=>1-(1-t)**3;
 renderer.setAnimationLoop(now=>{

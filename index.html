@@ -48,6 +48,7 @@ header small{display:block;font-size:12px;font-weight:700;opacity:.65;font-famil
  <div>
   <header>
    <div class="t"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true" id="logo"><path d="M3 12 13 3l10 9v11H3z" fill="#ffd166"/><path d="M10 23v-7h6v7" fill="#ff7a59"/></svg><div><h1 id="wTitle">The House</h1><small><span id="wSub">Fase 1 · English House</span> · <span id="saveSt">Salvo</span></small></div></div>
+   <button class="acctbtn" id="acctBtn" aria-label="Conta" title="Conta"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.6" fill="currentColor"/><path d="M3 18a7 7 0 0 1 14 0z" fill="currentColor"/></svg></button>
    <span class="pill" title="Sequência de dias"><svg id="flameIco" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" style="transition:transform .4s"><path d="M8 0c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 3 3 3S9 4 8 0z" fill="#ff7a59"/></svg><b id="streak">0</b></span>
    <span class="pill" title="Pontos (XP)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l2.3 5 5.7.6-4.3 3.8L13 15 8 12l-5 3 1.3-5.6L0 5.6 5.7 5z" fill="#ffd166"/></svg><b id="xp">0</b></span>
   </header>
@@ -274,6 +275,11 @@ textarea{width:100%;resize:vertical;min-height:110px}
 .rp .btn.mic{flex:0 1 auto;min-height:40px;font-size:14px;background:var(--chip)}
 .rp .btn.mic.rec{background:#d62828;color:#fff}
 .rpPlay{display:flex;gap:6px}
+.acctbtn{width:36px;height:36px;min-height:36px;border-radius:50%;background:rgba(255,255,255,.12);color:#f3efe6;display:grid;place-items:center;flex:none}
+.acctbtn.on{background:var(--butter);color:#1d2421;font:700 16px Fredoka,sans-serif}
+.setbox{background:var(--chip);border-radius:16px;padding:12px 14px;margin-top:8px}.setbox>b{display:block}
+.setbox .row{margin-top:8px}
+header .t{min-width:0}header .t>div{min-width:0}header .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.setbox .field{margin:8px 0 4px}
 #splash{position:fixed;inset:0;z-index:100;background:#16302b;display:grid;place-items:center;transition:opacity .5s}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sbox{text-align:center;color:#f3efe6}#splash .simg{width:150px;height:150px;margin:0 auto}#splash .simg svg,#paddy svg,.irhead svg{width:100%;height:100%}
@@ -1050,12 +1056,12 @@ function stamp(){ S.savedAt=Date.now(); }
 function setSaveState(t){ const el=document.getElementById('saveSt'); if(el){ el.textContent=t; } }
 function writeLocal(){ const j=JSON.stringify(S); let ok=false; try{ localStorage.setItem(KEY,j); ok=true; }catch(e){} idb.set(KEY,j).catch(()=>{}); return ok; }
 function pushCloud(){ if(!(dbDoc&&dbReady)) return Promise.resolve(false); clearTimeout(saveT); dirty=false; setSaveState('Salvando…');
- return dbDoc.set(JSON.parse(JSON.stringify(S))).then(()=>{ lastSaved=Date.now(); setSaveState('Salvo na nuvem ✓'); return true; }).catch(()=>{ dirty=true; setSaveState('Salvo neste aparelho'); return false; }); }
+ return dbDoc.set(JSON.parse(JSON.stringify(S))).then(()=>{ lastSaved=Date.now(); setSaveState('Salvo na nuvem ✓'); return true; }).catch(()=>{ dirty=true; setSaveState('Salvo no aparelho'); return false; }); }
 function save(){
  stamp(); writeLocal();
  if(dbDoc&&dbReady){ dirty=true; setSaveState('Salvando…'); clearTimeout(saveT); saveT=setTimeout(pushCloud,400); }
  else if(typeof sbUser!=='undefined'&&sbUser){ setSaveState('Salvando…'); sbSchedule(); }
- else setSaveState(PWA?'Salvo neste aparelho ✓':'Salvo neste aparelho');
+ else setSaveState(PWA?'Salvo ✓':'Salvo no aparelho');
 }
 function flushSave(){ writeLocal(); if(dirty) pushCloud(); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flushSave(); });
@@ -2331,19 +2337,31 @@ function sbInit(){ if(!PWA||!window.supabase) return; try{ sb=window.supabase.cr
  sb.auth.getSession().then(({data})=>{ sbUser=data&&data.session&&data.session.user||null; if(sbUser) sbPull(true); renderAcct(); }); }
 async function sbPull(push){ if(!sb||!sbUser) return; try{ setSaveState('Sincronizando…'); const {data,error}=await sb.from('progress').select('state,updated_at').eq('user_id',sbUser.id).maybeSingle(); if(error) throw error;
   if(data&&data.state&&data.state.learned){ S=mergeAll(S,data.state); applyLoaded(); writeLocal(); }
-  if(push) await sbPush(); else setSaveState('Sincronizado ✓'); }catch(e){ setSaveState('Salvo neste aparelho (sem conexão)'); } }
-async function sbPush(){ if(!sb||!sbUser||sbBusy) return; sbBusy=true; try{ const {error}=await sb.from('progress').upsert({user_id:sbUser.id,state:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()}); setSaveState(error?'Salvo neste aparelho':'Sincronizado ✓'); }catch(e){ setSaveState('Salvo neste aparelho'); } sbBusy=false; }
+  if(push) await sbPush(); else setSaveState('Sincronizado ✓'); }catch(e){ setSaveState('Salvo (offline)'); } }
+async function sbPush(){ if(!sb||!sbUser||sbBusy) return; sbBusy=true; try{ const {error}=await sb.from('progress').upsert({user_id:sbUser.id,state:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()}); setSaveState(error?'Salvo no aparelho':'Sincronizado ✓'); }catch(e){ setSaveState('Salvo no aparelho'); } sbBusy=false; }
 function sbSchedule(){ if(!sbUser) return; clearTimeout(sbPushT); sbPushT=setTimeout(sbPush,1500); }
 document.addEventListener('visibilitychange',()=>{ if(!sbUser) return; if(document.visibilityState==='visible') sbPull(false); else { clearTimeout(sbPushT); sbPush(); } });
+function accountScreen(){
+ const logged=PWA&&sb&&sbUser;
+ return `<div class="pg acctpg"><div class="irhead">${PADDY}<div><h2>${logged?'Sua conta':'Entrar no English House'}</h2><p class="muted" style="margin:0">${logged?'Tudo o que você faz fica salvo na nuvem.':'Salve seu progresso e use em qualquer aparelho.'}</p></div></div>
+ <div id="acct">${acctHTML()}</div>
+ ${logged&&isAdmin()?`<div class="row"><button class="btn" id="adminBtn">Área do administrador</button></div>`:''}
+ ${!PWA?'':`<p class="muted" style="margin-top:14px;font-size:13px">Seu e-mail é usado só para login e sincronização. Seus dados ficam guardados com segurança no Supabase (UE).</p>`}</div>`;
+}
+function openAccount(){ closeCard(); openPanel(accountScreen()); bindAcct(); $('#panel').scrollTop=0; }
+document.addEventListener('click',e=>{ if(e.target.closest('#acctBtn')) openAccount(); });
+function acctBadge(){ const b=document.getElementById('acctBtn'); if(!b) return; const on=PWA&&typeof sbUser!=='undefined'&&sbUser; b.classList.toggle('on',!!on); b.innerHTML=on?`<span>${esc(((sbUser.email||'?')[0]||'?').toUpperCase())}</span>`:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.6" fill="currentColor"/><path d="M3 18a7 7 0 0 1 14 0z" fill="currentColor"/></svg>'; }
+function welcomeCheck(){ if(!PWA||!sb) return; let seen=false; try{ seen=localStorage.getItem('eh.welcomed')==='1'; }catch(e){} if(seen||sbUser) return;
+ setTimeout(()=>{ if(sbUser) return; try{ localStorage.setItem('eh.welcomed','1'); }catch(e){} openPanel(accountScreen()+`<div class="row" style="padding:0 2px"><button class="btn" data-close>Continuar sem conta</button></div>`); bindAcct(); },1200); }
 function acctHTML(){
- if(!PWA) return `<p class="muted" style="margin:4px 0 0">A sincronização automática entre aparelhos funciona no app instalado (mtsrikel.github.io/english-house). Aqui, o progresso fica na sua conta do Claude.</p>`;
+ if(!PWA) return `<div class="setbox"><b>Você está na versão do Claude</b><p class="muted" style="margin:4px 0 0">Aqui o progresso já fica salvo na sua conta do Claude. Login com e-mail e sincronização entre aparelhos ficam no app instalado: mtsrikel.github.io/english-house</p></div>`;
  if(!sb) return `<p class="muted" style="margin:4px 0 0">Sincronização indisponível agora (sem internet). Tente de novo mais tarde.</p>`;
  if(sbUser) return `<div class="tip" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1"><b>Conectado:</b> ${esc(sbUser.email||'')}<br><span class="muted">Seu progresso sincroniza sozinho entre iPhone, iPad e computador.</span></span></div><div class="row"><button class="btn pri" id="sbNow">Sincronizar agora</button><button class="btn" id="sbOut">Sair da conta</button></div>`;
  return `<p class="muted" style="margin:4px 0 0">Entre com e-mail e senha para salvar seu progresso na nuvem e usar em outros aparelhos.</p>
  <div class="adf"><label class="wide">E-mail<input type="email" id="sbEmail" autocomplete="email" placeholder="voce@email.com"></label><label class="wide">Senha (mín. 6 caracteres)<input type="password" id="sbPass" autocomplete="current-password"></label></div>
  <div class="row"><button class="btn pri" id="sbIn">Entrar</button><button class="btn" id="sbUp">Criar conta</button></div><p class="muted" id="sbMsg" style="margin:6px 0 0"></p>`;
 }
-function renderAcct(){ const el=document.getElementById('acct'); if(el){ el.innerHTML=acctHTML(); bindAcct(); } }
+function renderAcct(){ acctBadge(); const el=document.getElementById('acct'); if(el){ const pg=el.closest('.acctpg'); if(pg){ openPanel(accountScreen()); bindAcct(); } else { el.innerHTML=acctHTML(); bindAcct(); } } }
 function bindAcct(){
  const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; }, msg=t=>{ const m=document.getElementById('sbMsg'); if(m) m.textContent=t; };
  const creds=()=>({email:($('#sbEmail').value||'').trim(),password:$('#sbPass').value||''});
@@ -2383,10 +2401,15 @@ const askConfirm=(t,ok='Confirmar')=>modal(`<p style="margin:0 0 14px;font-weigh
 const askPin=(t)=>modal(`<p style="margin:0 0 10px;font-weight:800">${esc(t)}</p><input type="password" inputmode="numeric" autocomplete="off" maxlength="8" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center" aria-label="PIN"><div class="row"><button class="btn" data-m="no">Cancelar</button><button class="btn pri" data-m="ok">Entrar</button></div>`);
 
 /* ---------- admin access ---------- */
-let adminOn=false;
+let adminOn=false, ownerFlag=false;
+use('user').then(u=>u&&u.isOwner()).then(v=>{ ownerFlag=!!v; }).catch(()=>{});
+const ADMIN_EMAIL='mtsrikel@gmail.com';
+function isAdmin(){ return PWA ? !!(typeof sbUser!=='undefined'&&sbUser&&(sbUser.email||'').toLowerCase()===ADMIN_EMAIL) : ownerFlag; }
 async function pinHash(p){ const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('english-house:'+p)); return b64u(d); }
 async function openAdmin(){
  $('#panel').scrollTop=0;
+ if(!isAdmin()){ toast('Área restrita ao administrador'); return; }
+ adminOn=true; openPanel(adminHTML()); bindAdmin(); $('#panel').scrollTop=0; return;
  if(adminOn){ openPanel(adminHTML()); bindAdmin(); $('#panel').scrollTop=0; return; }
  if(!S.adminHash){
   const a=await askPin('Crie um PIN de administrador (4 a 8 números)'); if(a==null) return;
@@ -2653,45 +2676,40 @@ function bindTranslate(){
 }
 
 /* ---------- progress, narrator, reminder ---------- */
+let pgTab='summary';
 function progressHTML(){
  const t=today(), done=S.days[t]||0, pct=Math.min(1,done/GOAL), learned=Object.keys(S.learned).length;
  const R=40, Cc=2*Math.PI*R;
  const wk=[...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); const k=today(d); return `<div><i class="${(S.days[k]||0)>0?'on':''}"></i>${'DSTQQSS'[d.getDay()]}</div>`; }).join('');
- const bars=w=>WORLDS[w].rooms.map(k=>{ const ids=idsOf(x=>x.room===k), got=ids.filter(i=>S.learned[i]).length; return `<div class="rbar"><div><span>${ROOMS[k].name}</span><span>${got}/${ids.length}</span></div><span><i style="width:${got/ids.length*100}%"></i></span></div>`; }).join('');
- const lw=Object.keys(S.learned).filter(i=>W[i]).sort((a,b)=>S.learned[b]-S.learned[a]).slice(0,40);
- const cur=(cap.tts&&!ttsBroken)?S.voice:'device';
- return `<div class="pg"><h2>Seu progresso</h2>
- <div class="goal"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="12"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ff7a59" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc*(1-pct)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka" font-size="22" fill="currentColor">${done}</text></svg>
+ const lw=Object.keys(S.learned).filter(i=>W[i]).sort((a,b)=>S.learned[b]-S.learned[a]).slice(0,24);
+ const tabs=[['summary','Resumo'],['awards','Conquistas'],['settings','Ajustes']];
+ let body='';
+ if(pgTab==='summary') body=`<div class="goal"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--chip)" stroke-width="12"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="#ff7a59" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc*(1-pct)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka" font-size="22" fill="currentColor">${done}</text></svg>
   <div><h3 style="font-size:20px">${pct>=1?'Meta de hoje batida!':'Meta de hoje: '+GOAL+' XP'}</h3><p class="muted" style="margin:4px 0 0">${pct>=1?'Volte amanhã para manter a sequência.':'Faltam '+(GOAL-done)+' XP. Uma rodada do jogo já resolve.'}</p></div></div>
- <div class="stats"><div><b>${curStreak()}</b><small>dias seguidos</small></div><div><b>${learned}</b><small>palavras aprendidas</small></div><div><b>${S.xp}</b><small>XP total</small></div></div>
- <div class="row"><button class="btn pri" id="wkCard">Compartilhar minha semana</button></div>
- ${leagueHTML()}
- ${achHTML()}
- <h3 style="font-size:16px;margin-top:16px">Últimos 7 dias</h3><div class="week">${wk}</div>
- <h3 style="font-size:16px;margin-top:14px">Por fase</h3>${ORDER.map(w=>{ const ids=idsOf(x=>x.w===w), got=ids.filter(i=>S.learned[i]).length; return `<div class="rbar"><div><span>${WORLDS[w].title}${isOpen(w)?'':' · bloqueada'}</span><span>${got}/${ids.length}</span></div><span><i style="width:${got/ids.length*100}%"></i></span></div>`; }).join('')}
- <h3 style="font-size:16px;margin-top:18px">Narrador</h3>
- <div class="tip" style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Alan, inglês britânico.</b> Todas as palavras e frases do app foram gravadas com ele e funcionam até sem internet. Frases novas da IA usam a voz do Claude ou do celular.</span><button class="say sm" type="button" data-say="sofa" data-clip="sofa" aria-label="Ouvir o narrador">${SPK}</button></div>
- <h3 style="font-size:16px;margin-top:18px">Notificação diária</h3>
- ${pushHTML()}
- <h3 style="font-size:16px;margin-top:18px">Lembrete no calendário</h3>
- <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
- <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
- <p class="muted" id="rmMsg"></p>
- <h3 style="font-size:16px;margin-top:18px">Conta e sincronização</h3>
- <div id="acct">${acctHTML()}</div>
- <h3 style="font-size:16px;margin-top:18px">Seu progresso em outro lugar</h3>
- <p class="muted" style="margin:4px 0 0">${PWA?"O app instalado e a versão no Claude guardam o progresso separado. Para juntar, copie o código lá e cole aqui (ou o contrário).":"Esta versão salva na sua conta do Claude. O app instalado no iPhone guarda separado: copie o código aqui e cole lá."}</p>
- <div class="row"><button class="btn pri" id="xCopy">Copiar código de progresso</button><button class="btn" id="xPaste">Colar código</button></div>
- <div class="row" style="margin-top:22px"><button class="btn" id="adminBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Área do administrador</button></div>
- ${lw.length?`<h3 style="font-size:16px;margin-top:14px">Palavras que você já sabe</h3><div class="words">${lw.map(id=>`<button data-word="${id}">${esc(W[id].en)}</button>`).join('')}</div>`:''}
- ${credHTML()}
- </div>`;
+  <div class="stats"><div><b>${curStreak()}</b><small>dias seguidos</small></div><div><b>${learned}</b><small>palavras aprendidas</small></div><div><b>${S.xp}</b><small>XP total</small></div></div>
+  <h3 class="adh">Últimos 7 dias</h3><div class="week">${wk}</div>
+  <h3 class="adh">Por fase</h3>${ORDER.map(w=>{ const ids=idsOf(x=>x.w===w), got=ids.filter(i=>S.learned[i]).length; return `<div class="rbar"><div><span>${WORLDS[w].title}${isOpen(w)?'':' · bloqueada'}</span><span>${got}/${ids.length}</span></div><span><i style="width:${got/ids.length*100}%"></i></span></div>`; }).join('')}
+  ${lw.length?`<h3 class="adh">Aprendidas recentemente</h3><div class="words">${lw.map(id=>`<button data-word="${id}">${esc(W[id].en)}</button>`).join('')}</div>`:''}`;
+ if(pgTab==='awards') body=`<div class="row" style="margin-top:4px"><button class="btn pri" id="wkCard">Compartilhar minha semana</button></div>${leagueHTML()}${achHTML()}`;
+ if(pgTab==='settings') body=`<h3 class="adh" style="margin-top:6px">Lembretes</h3>
+  <div class="setbox"><b>Notificação diária</b>${pushHTML()}</div>
+  <div class="setbox"><b>Lembrete no calendário</b><p class="muted" style="margin:4px 0 0">Adicione ao calendário do celular. Ele avisa todo dia, com o link do app.</p>
+  <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div><p class="muted" id="rmMsg" style="margin:0"></p></div>
+  <h3 class="adh">Áudio</h3>
+  <div class="setbox" style="display:flex;gap:10px;align-items:center"><span style="flex:1"><b>Narrador: Alan (inglês britânico)</b><br><span class="muted">Palavras e frases gravadas, funcionam até sem internet.</span></span><button class="say sm" type="button" data-say="sofa" data-clip="sofa" aria-label="Ouvir o narrador">${SPK}</button></div>
+  <h3 class="adh">Progresso em outro lugar</h3>
+  <div class="setbox"><p class="muted" style="margin:0">${PWA?"Com a conta conectada, tudo sincroniza sozinho. Para juntar com a versão no Claude, use o código.":"Esta versão salva na sua conta do Claude. Para levar ao app instalado, use o código."}</p>
+  <div class="row"><button class="btn" id="xCopy">Copiar código</button><button class="btn" id="xPaste">Colar código</button></div></div>
+  ${isAdmin()?`<h3 class="adh">Administrador</h3><div class="row"><button class="btn" id="adminBtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>Área do administrador</button></div>`:''}
+  <details class="setbox" style="margin-top:14px"><summary style="font-weight:800;cursor:pointer">Créditos dos modelos 3D</summary>${credHTML()}</details>`;
+ return `<div class="pg"><h2>Seu progresso</h2><div class="chips">${tabs.map(([k,l])=>`<button data-pgtab="${k}" aria-pressed="${pgTab===k}">${l}</button>`).join('')}</div>${body}</div>`;
 }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pgtab]'); if(!b) return; pgTab=b.dataset.pgtab; openPanel(progressHTML()); bindProgress(); $('#panel').scrollTop=0; });
 const CRED3D=[["Bus", "Poly by Google", "4CPpvEmrMoF"], ["Bike", "Poly by Google", "eRg_VrQlvXY"], ["Duck", "Poly by Google", "6HpauUCfIAb"], ["Fountain", "Poly by Google", "4KKY7CmNe_r"], ["Slide", "Poly by Google", "dDe3njWPbg0"], ["Swing set", "Poly by Google", "e-IJdcqZH4p"], ["Dartboard", "Jarlan Perez", "drNqt_5ReeP"], ["Acoustic Guitar", "Dave Edwards", "bf6_h_1wp2D"], ["Violin", "jeremy", "fhj0GK-0kJu"], ["Vending Machine", "dook", "yNG4vqWVq0"], ["Water Cooler", "J-Toastie", "zWi9p5FSxD"], ["Office Printer / Copier", "Bruno Oliveira", "bgNnmejxBa-"], ["Fire Extinguisher", "dook", "LtrzDvRya9"], ["Vacuum Cleaner", "Zoe XR", "1_kdZRnuCo8"], ["Teapot", "Ashley Alicea", "4JhDaBp6gJj"]];
-function credHTML(){ return `<h3 style="font-size:16px;margin-top:18px">Créditos dos modelos 3D</h3><p class="muted" style="margin:4px 0 8px">Móveis, comidas, carros e cidade: <a href="https://kenney.nl" target="_blank" rel="noopener" style="color:var(--coral)">Kenney</a> (CC0). Outros objetos: <a href="https://poly.pizza" target="_blank" rel="noopener" style="color:var(--coral)">Poly Pizza</a>. Estes são usados sob a licença <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:var(--coral)">CC BY 3.0</a>:</p><ul class="muted" style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">${CRED3D.map(([t,a,id])=>`<li><a href="https://poly.pizza/m/${id}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a> — ${esc(a)}</li>`).join('')}</ul>`; }
+function credHTML(){ return `<p class="muted" style="margin:8px 0 8px">Móveis, comidas, carros e cidade: <a href="https://kenney.nl" target="_blank" rel="noopener" style="color:var(--coral)">Kenney</a> (CC0). Outros objetos: <a href="https://poly.pizza" target="_blank" rel="noopener" style="color:var(--coral)">Poly Pizza</a>. Estes são usados sob a licença <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:var(--coral)">CC BY 3.0</a>:</p><ul class="muted" style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">${CRED3D.map(([t,a,id])=>`<li><a href="https://poly.pizza/m/${id}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a> — ${esc(a)}</li>`).join('')}</ul>`; }
 function bindProgress(){
-  $('#rmTime').onchange=e=>{ S.remind=e.target.value; save(); };
- bindPush(); bindTransfer(); bindAcct(); const wc=document.getElementById('wkCard'); if(wc) wc.onclick=weeklyCard; fillLeagueNames(); leagueSync();
+ bindPush(); bindTransfer(); const wc=document.getElementById('wkCard'); if(wc){ wc.onclick=weeklyCard; fillLeagueNames(); leagueSync(); }
+ const rt=document.getElementById('rmTime'); if(!rt) return; rt.onchange=e=>{ S.remind=e.target.value; save(); };
  $('#rmAdd').onclick=async()=>{
   const [hh,mm]=($('#rmTime').value||'19:00').split(':'); S.remind=hh+':'+mm; save();
   const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -2710,7 +2728,7 @@ const ro=new ResizeObserver(resize); ro.observe(stage); resize();
 await kitFor(world);
 setTimeout(()=>Object.keys(KIT_NEED).forEach(kitFor),2500);
 syncCustom(); ensureWorld(world); badge();
-setWorld(world); fly(room,true); $('#paddy .pimg').innerHTML=PADDY; sbInit(); applyLight(); autoWeather(); leagueInit(); setInterval(applyLight,600000); flame(); checkAch(); hideSplash();
+setWorld(world); fly(room,true); $('#paddy .pimg').innerHTML=PADDY; sbInit(); acctBadge(); welcomeCheck(); applyLight(); autoWeather(); leagueInit(); setInterval(applyLight,600000); flame(); checkAch(); hideSplash();
 const ease=t=>1-(1-t)**3;
 renderer.setAnimationLoop(now=>{
  if(anim){ const k=Math.min(1,(now-anim.t0)/750), e=ease(k); controls.target.lerpVectors(anim.ft,anim.t,e); camera.position.lerpVectors(anim.fp,anim.p,e); if(k>=1) anim=null; }

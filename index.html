@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="English House">
+<script src="vendor/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1052,6 +1053,7 @@ function pushCloud(){ if(!(dbDoc&&dbReady)) return Promise.resolve(false); clear
 function save(){
  stamp(); writeLocal();
  if(dbDoc&&dbReady){ dirty=true; setSaveState('Salvando…'); clearTimeout(saveT); saveT=setTimeout(pushCloud,400); }
+ else if(typeof sbUser!=='undefined'&&sbUser){ setSaveState('Salvando…'); sbSchedule(); }
  else setSaveState(PWA?'Salvo neste aparelho ✓':'Salvo neste aparelho');
 }
 function flushSave(){ writeLocal(); if(dirty) pushCloud(); }
@@ -2294,6 +2296,39 @@ function setupAnims(){
 }
 
 
+
+/* ---------- cloud sync (Supabase, installed app only) ---------- */
+const SB_URL='https://xykaxbwqbleokjzdimzu.supabase.co', SB_KEY='sb_publishable_holx9KOMomUepvrrc7wQLw_xyC4J5Py';
+let sb=null, sbUser=null, sbPushT=null, sbBusy=false;
+function sbInit(){ if(!PWA||!window.supabase) return; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); }catch(e){ sb=null; return; }
+ sb.auth.onAuthStateChange((ev,session)=>{ const was=sbUser&&sbUser.id; sbUser=session&&session.user||null; if(sbUser&&sbUser.id!==was) sbPull(true); renderAcct(); });
+ sb.auth.getSession().then(({data})=>{ sbUser=data&&data.session&&data.session.user||null; if(sbUser) sbPull(true); renderAcct(); }); }
+async function sbPull(push){ if(!sb||!sbUser) return; try{ setSaveState('Sincronizando…'); const {data,error}=await sb.from('progress').select('state,updated_at').eq('user_id',sbUser.id).maybeSingle(); if(error) throw error;
+  if(data&&data.state&&data.state.learned){ S=mergeAll(S,data.state); applyLoaded(); writeLocal(); }
+  if(push) await sbPush(); else setSaveState('Sincronizado ✓'); }catch(e){ setSaveState('Salvo neste aparelho (sem conexão)'); } }
+async function sbPush(){ if(!sb||!sbUser||sbBusy) return; sbBusy=true; try{ const {error}=await sb.from('progress').upsert({user_id:sbUser.id,state:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()}); setSaveState(error?'Salvo neste aparelho':'Sincronizado ✓'); }catch(e){ setSaveState('Salvo neste aparelho'); } sbBusy=false; }
+function sbSchedule(){ if(!sbUser) return; clearTimeout(sbPushT); sbPushT=setTimeout(sbPush,1500); }
+document.addEventListener('visibilitychange',()=>{ if(!sbUser) return; if(document.visibilityState==='visible') sbPull(false); else { clearTimeout(sbPushT); sbPush(); } });
+function acctHTML(){
+ if(!PWA) return `<p class="muted" style="margin:4px 0 0">A sincronização automática entre aparelhos funciona no app instalado (mtsrikel.github.io/english-house). Aqui, o progresso fica na sua conta do Claude.</p>`;
+ if(!sb) return `<p class="muted" style="margin:4px 0 0">Sincronização indisponível agora (sem internet). Tente de novo mais tarde.</p>`;
+ if(sbUser) return `<div class="tip" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1"><b>Conectado:</b> ${esc(sbUser.email||'')}<br><span class="muted">Seu progresso sincroniza sozinho entre iPhone, iPad e computador.</span></span></div><div class="row"><button class="btn pri" id="sbNow">Sincronizar agora</button><button class="btn" id="sbOut">Sair da conta</button></div>`;
+ return `<p class="muted" style="margin:4px 0 0">Entre com e-mail e senha para salvar seu progresso na nuvem e usar em outros aparelhos.</p>
+ <div class="adf"><label class="wide">E-mail<input type="email" id="sbEmail" autocomplete="email" placeholder="voce@email.com"></label><label class="wide">Senha (mín. 6 caracteres)<input type="password" id="sbPass" autocomplete="current-password"></label></div>
+ <div class="row"><button class="btn pri" id="sbIn">Entrar</button><button class="btn" id="sbUp">Criar conta</button></div><p class="muted" id="sbMsg" style="margin:6px 0 0"></p>`;
+}
+function renderAcct(){ const el=document.getElementById('acct'); if(el){ el.innerHTML=acctHTML(); bindAcct(); } }
+function bindAcct(){
+ const on=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; }, msg=t=>{ const m=document.getElementById('sbMsg'); if(m) m.textContent=t; };
+ const creds=()=>({email:($('#sbEmail').value||'').trim(),password:$('#sbPass').value||''});
+ on('sbIn',async()=>{ const c=creds(); if(!c.email||c.password.length<6){ msg('Preencha e-mail e senha (mín. 6).'); return; } msg('Entrando…'); const {error}=await sb.auth.signInWithPassword(c);
+  if(error) msg(/confirm/i.test(error.message)?'Confirme seu e-mail primeiro: abra o link que enviamos e depois toque em Entrar aqui.':/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Erro: '+error.message); else { toast('Conectado! Sincronizando…'); } });
+ on('sbUp',async()=>{ const c=creds(); if(!c.email||c.password.length<6){ msg('Preencha e-mail e senha (mín. 6).'); return; } msg('Criando conta…'); const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error) msg('Erro: '+error.message); else if(data&&data.session) toast('Conta criada e conectada!'); else msg('Conta criada! Abra o e-mail de confirmação, toque no link e depois volte aqui e toque em Entrar.'); });
+ on('sbNow',()=>sbPull(true));
+ on('sbOut',async()=>{ if(!await askConfirm('Sair da conta? Seu progresso continua salvo neste aparelho e na nuvem.','Sair')) return; await sb.auth.signOut(); sbUser=null; renderAcct(); toast('Saiu da conta'); });
+}
+
 /* ---------- progress transfer code ---------- */
 async function packState(){ const j=JSON.stringify(S); try{ if(window.CompressionStream){ const cs=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip')); const buf=await new Response(cs).arrayBuffer(); return 'EH1'+b64u(buf); } }catch(e){} return 'EH0'+b64u(new TextEncoder().encode(j)); }
 async function unpackState(code){ code=(code||'').trim().replace(/\s+/g,''); const kind=code.slice(0,3), bytes=b64uToBytes(code.slice(3)); let txt;
@@ -2616,6 +2651,8 @@ function progressHTML(){
  <p class="muted" style="margin:4px 0 0">Escolha um horário e adicione ao calendário do celular. Ele avisa todo dia, com o link para abrir o app.</p>
  <div class="field"><input type="time" id="rmTime" value="${esc(S.remind||'19:00')}" aria-label="Horário do lembrete"><button class="btn pri" id="rmAdd" style="flex:1">Adicionar ao calendário</button></div>
  <p class="muted" id="rmMsg"></p>
+ <h3 style="font-size:16px;margin-top:18px">Conta e sincronização</h3>
+ <div id="acct">${acctHTML()}</div>
  <h3 style="font-size:16px;margin-top:18px">Seu progresso em outro lugar</h3>
  <p class="muted" style="margin:4px 0 0">${PWA?"O app instalado e a versão no Claude guardam o progresso separado. Para juntar, copie o código lá e cole aqui (ou o contrário).":"Esta versão salva na sua conta do Claude. O app instalado no iPhone guarda separado: copie o código aqui e cole lá."}</p>
  <div class="row"><button class="btn pri" id="xCopy">Copiar código de progresso</button><button class="btn" id="xPaste">Colar código</button></div>
@@ -2625,7 +2662,7 @@ function progressHTML(){
 }
 function bindProgress(){
   $('#rmTime').onchange=e=>{ S.remind=e.target.value; save(); };
- bindPush(); bindTransfer(); const wc=document.getElementById('wkCard'); if(wc) wc.onclick=weeklyCard; fillLeagueNames(); leagueSync();
+ bindPush(); bindTransfer(); bindAcct(); const wc=document.getElementById('wkCard'); if(wc) wc.onclick=weeklyCard; fillLeagueNames(); leagueSync();
  $('#rmAdd').onclick=async()=>{
   const [hh,mm]=($('#rmTime').value||'19:00').split(':'); S.remind=hh+':'+mm; save();
   const d=new Date(); const ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -2642,7 +2679,7 @@ function bindProgress(){
 function resize(){ document.documentElement.style.setProperty('--tabh',$('#tabs').offsetHeight+'px'); const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); labelR.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
 syncCustom(); ensureWorld(world); badge();
-setWorld(world); fly(room,true); $('#paddy .pimg').innerHTML=PADDY; applyLight(); autoWeather(); leagueInit(); setInterval(applyLight,600000); flame(); checkAch(); hideSplash();
+setWorld(world); fly(room,true); $('#paddy .pimg').innerHTML=PADDY; sbInit(); applyLight(); autoWeather(); leagueInit(); setInterval(applyLight,600000); flame(); checkAch(); hideSplash();
 const ease=t=>1-(1-t)**3;
 renderer.setAnimationLoop(now=>{
  if(anim){ const k=Math.min(1,(now-anim.t0)/750), e=ease(k); controls.target.lerpVectors(anim.ft,anim.t,e); camera.position.lerpVectors(anim.fp,anim.p,e); if(k>=1) anim=null; }

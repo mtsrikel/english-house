@@ -26,6 +26,7 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.offrow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)}.offrow span{display:flex;flex-direction:column}.offrow small{opacity:.7;font-size:12px}.btn.sm{min-height:36px;padding:6px 14px;font-size:14px;flex:0 0 auto}.offbar{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:8px}.offbar i{display:block;height:100%;background:#ff7a59;transition:width .3s}
 </style>
 </head>
 <body>
@@ -1970,7 +1971,7 @@ $('#cLearn').onclick=()=>{
  if(!had&&canQuiz(cw)&&!S.passed[cw]&&ORDER.indexOf(cw)<ORDER.length-1) setTimeout(()=>toast('Prova liberada! Veja em Fases'),1300);
  setLearnBtn(); refreshMarks();
 };
-function refreshAi(){ $('#cMore').style.display=cap.sample?'':'none'; const cc=document.getElementById('cClaude'); if(cc) cc.style.display=(PWA&&!cap.sample)?'':'none'; const tb=document.getElementById('trGo'); if(tb) tb.disabled=!cap.sample; }
+function refreshAi(){ $('#cMore').style.display=cap.sample?'':'none'; const cc=document.getElementById('cClaude'); if(cc) cc.style.display=(PWA&&!cap.sample)?'':'none'; const tb=document.getElementById('trGo'); if(tb&&!PWA) tb.disabled=!cap.sample; }
 $('#cMore').onclick=async()=>{
  if(!cap.sample) return; const w=W[cardId], id=cardId, box=$('#cAi'), btn=$('#cMore');
  btn.disabled=true; box.innerHTML='<p class="muted"><span class="spin"></span> Criando frases…</p>';
@@ -2649,28 +2650,132 @@ function trHistHTML(){ const h=(S.trh||[]).slice(0,10); return h.length?`<h3 sty
 function addTrHist(q,a){ S.trh=[{q,a,at:Date.now()}].concat((S.trh||[]).filter(r=>r.q!==q)).slice(0,30); save(); const el=document.getElementById('trHist'); if(el) el.innerHTML=trHistHTML(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-trh]'); if(!b) return; const r=(S.trh||[])[+b.dataset.trh]; if(!r) return; const i=document.getElementById('trIn'); if(i){ i.value=r.q; const o=document.getElementById('trOut'); if(o){ o.innerHTML=`<div class="out"><div class="big"><span style="flex:1"></span></div></div>`; o.querySelector('.big span').textContent=r.a; } } });
 function translateHTML(){
- return `<div class="pg"><h2>Tradutor</h2><p class="muted">Tradução rápida e gratuita. Para explicações e jeitos mais naturais de falar, use a versão com IA no Claude.</p>
+ return `<div class="pg"><h2>Tradutor</h2><p class="muted">Funciona com internet e, depois de baixar o pacote abaixo, também sem internet.</p>
  <textarea id="trIn" placeholder="Ex.: Posso remarcar a reunião para amanhã?"></textarea>
  <div class="field"><select id="trTo" aria-label="Direção"><option value="pt|en">Português → Inglês</option><option value="en|pt">Inglês → Português</option><option value="pt|es">Português → Espanhol</option><option value="pt|fr">Português → Francês</option></select>
  <button class="btn pri" id="trGo" style="flex:1">Traduzir</button></div>
- <div id="trOut"></div><div id="trHist">${trHistHTML()}</div>
- <p class="muted" style="margin-top:14px"><a href="${APP_URL}" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">Abrir tradutor com IA no Claude</a></p></div>`;
+ <div id="trOut"></div>
+ <div class="setbox" id="offBox" style="margin-top:16px">${offBoxHTML()}</div>
+ <div id="trHist">${trHistHTML()}</div></div>`;
 }
+/* ---- engines ---- */
+const OFF_MODELS={ toEn:'Xenova/opus-mt-ROMANCE-en', fromEn:'Xenova/opus-mt-en-ROMANCE' };
+const OFF_TAG={pt:'>>pt_br<< ',es:'>>es<< ',fr:'>>fr<< '};
+function offHas(k){ try{ return localStorage.getItem('eh.off.'+k)==='1'; }catch(e){ return false; } }
+function offSet(k,v){ try{ v?localStorage.setItem('eh.off.'+k,'1'):localStorage.removeItem('eh.off.'+k); }catch(e){} }
+let TJS=null; const offPipe={};
+async function tjs(){
+ if(TJS) return TJS;
+ const T=await import('./vendor/tjs/transformers.min.js');
+ T.env.allowLocalModels=false; T.env.useBrowserCache=true;
+ T.env.backends.onnx.wasm.wasmPaths=new URL('./vendor/tjs/',location.href).href;
+ T.env.backends.onnx.wasm.numThreads=1; T.env.backends.onnx.wasm.proxy=false;
+ return TJS=T;
+}
+async function offLoad(k,onp){
+ if(offPipe[k]) return offPipe[k];
+ const T=await tjs();
+ offPipe[k]=await T.pipeline('translation',OFF_MODELS[k],{dtype:'q8',device:'wasm',progress_callback:onp});
+ return offPipe[k];
+}
+async function offRun(k,text){ const p=await offLoad(k); const r=await p(text,{max_new_tokens:256}); return (r&&r[0]&&r[0].translation_text||'').trim(); }
+async function offTranslate(txt,pair){
+ const [from,to]=pair.split('|'); const parts=splitSent(txt); const res=[];
+ for(const s of parts){
+  let en=s;
+  if(from!=='en'){ if(!offHas('toEn')) throw new Error('need-toEn'); en=await offRun('toEn',s); }
+  if(to==='en'){ res.push(en); continue; }
+  if(!offHas('fromEn')) throw new Error('need-fromEn');
+  res.push(await offRun('fromEn',(OFF_TAG[to]||'')+en));
+ }
+ return res.join(' ');
+}
+function splitSent(t){ return (t.match(/[^.!?\n]+[.!?]*\s*/g)||[t]).map(x=>x.trim()).filter(Boolean); }
+async function withTimeout(p,ms){ let id; const t=new Promise((_,rej)=>id=setTimeout(()=>rej(new Error('timeout')),ms)); try{ return await Promise.race([p,t]); } finally{ clearTimeout(id); } }
+async function onlineGoogle(txt,pair){
+ const [sl,tl]=pair.split('|');
+ const r=await withTimeout(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(txt.slice(0,2000))).then(x=>{ if(!x.ok) throw 0; return x.json(); }),8000);
+ const s=(r&&r[0]||[]).map(x=>x&&x[0]||'').join('').trim(); if(!s) throw 0; return s;
+}
+async function onlineMyMemory(txt,pair){
+ const r=await withTimeout(fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(txt.slice(0,450))+'&langpair='+encodeURIComponent(pair)).then(x=>x.json()),8000);
+ const s=(r&&r.responseData&&r.responseData.translatedText)||''; if(!s||/MYMEMORY WARNING|QUERY LENGTH/i.test(s)) throw 0; return s;
+}
+/* ---- app vocabulary (always offline) ---- */
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[“”"'’.,!?;:()]/g,' ').replace(/\s+/g,' ').trim();
+const ART=/^(the|a|an|o|a|os|as|um|uma|uns|umas|el|la|los|las|le|les|un|une|des)\s+/;
+let VIDX=null;
+function vocabIdx(){
+ if(VIDX) return VIDX; VIDX={en:{},pt:{},ex:{}};
+ Object.values(W).forEach(w=>{
+  [w.en,w.us].forEach(e=>{ if(e){ const k=nrm(e).replace(ART,''); (VIDX.en[k]=VIDX.en[k]||w); } });
+  String(w.pt||'').split(/[\/,]/).forEach(p=>{ const k=nrm(p).replace(ART,''); if(k&&!VIDX.pt[k]) VIDX.pt[k]=w; });
+  if(w.exEn&&w.exPt){ VIDX.ex[nrm(w.exEn)]={a:w.exPt}; VIDX.ex[nrm(w.exPt)]={a:w.exEn}; }
+ });
+ return VIDX;
+}
+function vocabTranslate(txt,pair){
+ const [from,to]=pair.split('|'), I=vocabIdx(), n=nrm(txt);
+ if(I.ex[n] && (from==='en'||to==='en')) return {full:I.ex[n].a};
+ const pick=w=>to==='en'?w.en:(w[to]||w.pt);
+ const whole=(from==='en'?I.en:I.pt)[n.replace(ART,'')]; if(whole) return {full:pick(whole)};
+ const toks=n.split(' '), found=[], seen=new Set();
+ for(let i=0;i<toks.length;i++){ for(const L of [3,2,1]){ const k=toks.slice(i,i+L).join(' '); const w=(from==='en'?I.en:I.pt)[k]; if(w&&!seen.has(w.id)){ seen.add(w.id); found.push(w); i+=L-1; break; } } }
+ return found.length?{words:found.map(w=>({a:from==='en'?w.en:(w.pt||''),b:pick(w)}))}:null;
+}
+/* ---- offline package UI ---- */
+function offBoxHTML(){
+ const a=offHas('toEn'), b=offHas('fromEn');
+ const row=(k,lab,ok)=>`<div class="offrow"><span><b>${lab}</b><small>${ok?'Baixado ✓ funciona sem internet':'cerca de 120 MB'}</small></span>${ok?`<button class="btn sm" data-offrm="${k}">Remover</button>`:`<button class="btn sm pri" data-offdl="${k}">Baixar</button>`}</div>`;
+ return `<h3 style="font-size:16px;margin:0 0 4px">Tradutor offline</h3><p class="muted" style="margin:0 0 8px">Baixe uma vez (use Wi-Fi) e traduza frases mesmo sem internet. Espanhol e francês precisam dos dois pacotes.</p>
+ ${row('toEn','Para o inglês (PT, ES, FR → EN)',a)}${row('fromEn','Do inglês (EN → PT, ES, FR)',b)}<div id="offProg"></div>`;
+}
+let offBusy=false;
+document.addEventListener('click',async e=>{
+ const d=e.target.closest('[data-offdl]'), r=e.target.closest('[data-offrm]');
+ if(r){ const k=r.dataset.offrm; offSet(k,false); delete offPipe[k]; try{ const c=await caches.open('transformers-cache'); const ks=await c.keys(); await Promise.all(ks.filter(q=>q.url.includes(OFF_MODELS[k])).map(q=>c.delete(q))); }catch(err){} const box=document.getElementById('offBox'); if(box) box.innerHTML=offBoxHTML(); toast('Pacote removido'); return; }
+ if(!d||offBusy) return; const k=d.dataset.offdl;
+ if(!navigator.onLine){ toast('Conecte à internet para baixar'); return; }
+ offBusy=true; d.disabled=true; const prog=document.getElementById('offProg'); const files={};
+ const paint=()=>{ let l=0,t=0; Object.values(files).forEach(f=>{ l+=f.l; t+=f.t; }); const p=t?Math.round(l/t*100):0; if(prog) prog.innerHTML=`<div class="offbar"><i style="width:${p}%"></i></div><p class="muted" style="margin:6px 0 0">Baixando… ${p}% (${(l/1048576).toFixed(0)} de ${(t/1048576).toFixed(0)} MB). Deixe o app aberto.</p>`; };
+ try{
+  try{ navigator.storage&&navigator.storage.persist&&await navigator.storage.persist(); }catch(err){}
+  if(prog) prog.innerHTML='<p class="muted"><span class="spin"></span> Preparando…</p>';
+  await offLoad(k,ev=>{ if(ev&&ev.status==='progress'&&ev.total){ files[ev.file]={l:ev.loaded||0,t:ev.total}; paint(); } });
+  const test=await offRun(k,k==='toEn'?'Bom dia':'>>pt_br<< Good morning'); if(!test) throw new Error('empty');
+  offSet(k,true); toast('Tradutor offline pronto!');
+ }catch(err){ console.warn(err); delete offPipe[k]; if(prog) prog.innerHTML='<p class="muted">Não deu para baixar agora. Verifique a internet e o espaço livre e tente de novo.</p>'; offBusy=false; d.disabled=false; return; }
+ offBusy=false; const box=document.getElementById('offBox'); if(box) box.innerHTML=offBoxHTML();
+});
 function bindTranslate(){
  $('#trGo').onclick=async()=>{
   const txt=$('#trIn').value.trim(); if(!txt) return; const pair=$('#trTo').value, out=$('#trOut'), b=$('#trGo');
-  if(!navigator.onLine){ out.innerHTML='<p class="muted">O tradutor precisa de internet.</p>'; return; }
   b.disabled=true; out.innerHTML='<p class="muted"><span class="spin"></span> Traduzindo…</p>';
-  try{
-   const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(txt.slice(0,450))+'&langpair='+encodeURIComponent(pair)).then(x=>x.json());
-   const tr=(r&&r.responseData&&r.responseData.translatedText)||''; if(!tr) throw 0;
-   const isEn=pair.endsWith('|en');
-   out.innerHTML=`<div class="out"><div class="big"><span style="flex:1" id="trMain"></span>${isEn?`<button class="say sm" id="trSay" aria-label="Ouvir">${SPK}</button>`:''}</div><div class="row"><button class="btn" id="trCopy">Copiar tradução</button></div></div>`;
+  let tr='', via='';
+  if(navigator.onLine){
+   try{ tr=await onlineGoogle(txt,pair); via='online'; }catch(e){ try{ tr=await onlineMyMemory(txt,pair); via='online'; }catch(e2){} }
+  }
+  let need='';
+  if(!tr){
+   const [from,to]=pair.split('|'); const ok=(from==='en'||offHas('toEn'))&&(to==='en'||offHas('fromEn'));
+   if(ok){ try{ out.innerHTML='<p class="muted"><span class="spin"></span> Traduzindo no aparelho…</p>'; tr=await offTranslate(txt,pair); via='offline'; }catch(e){ console.warn(e); } }
+   else need=(from!=='en'&&!offHas('toEn'))?'Para o inglês':'Do inglês';
+  }
+  const isEn=pair.endsWith('|en');
+  if(tr){
+   out.innerHTML=`<div class="out"><div class="big"><span style="flex:1" id="trMain"></span>${isEn?`<button class="say sm" id="trSay" aria-label="Ouvir">${SPK}</button>`:''}</div><p class="muted" style="margin:6px 0 0;font-size:12px">${via==='offline'?'Traduzido no aparelho, sem internet':'Traduzido online'}</p><div class="row"><button class="btn" id="trCopy">Copiar tradução</button></div></div>`;
    $('#trMain').textContent=tr; addTrHist(txt,tr);
    if(isEn) $('#trSay').onclick=()=>deviceSay(tr,false,$('#trSay'));
    $('#trCopy').onclick=()=>navigator.clipboard.writeText(tr).then(()=>toast('Copiado!'),()=>toast('Não deu para copiar'));
    addXP(3,'tradução');
-  }catch(e){ out.innerHTML='<p class="muted">Não consegui traduzir agora. Tente de novo em instantes.</p>'; }
+  } else {
+   const v=vocabTranslate(txt,pair);
+   const why=navigator.onLine?'Não consegui falar com o serviço de tradução.':'Você está sem internet.';
+   const hint=need?` Baixe o pacote "${need}" abaixo para traduzir frases sem internet.`:'';
+   if(v&&v.full){ out.innerHTML=`<div class="out"><div class="big"><span style="flex:1" id="trMain"></span></div><p class="muted" style="margin:6px 0 0;font-size:12px">Do vocabulário do app</p></div>`; $('#trMain').textContent=v.full; addTrHist(txt,v.full); }
+   else if(v&&v.words){ out.innerHTML=`<p class="muted">${why}${hint}</p><p class="muted" style="margin:8px 0 4px"><b>Palavras do app nesta frase</b></p><div class="words">${v.words.map(w=>`<button>${esc(w.a)} · ${esc(w.b)}</button>`).join('')}</div>`; }
+   else out.innerHTML=`<p class="muted">${why}${hint}</p>`;
+  }
   b.disabled=false;
  };
 }
